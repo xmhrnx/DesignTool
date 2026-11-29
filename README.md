@@ -65,7 +65,7 @@ designtool join -name Grace -token TOKEN 192.168.1.20:7700     # the app, joined
 | Edit | drag to move (into frames too), Alt+drag duplicates, handles resize (Shift keeps ratio, Alt from center), drag just outside a corner to rotate, arrows nudge |
 | Structure | Ctrl/⌘+G group, Ctrl/⌘+Alt+G frame, Shift+A auto layout, Ctrl/⌘+Alt+K component, Alt+Shift+U/S/I/X boolean union/subtract/intersect/exclude |
 | Vectors | Enter edits points, Ctrl/⌘+E flattens a shape to a vector |
-| View | Ctrl/⌘+Alt+O outline, Shift+M minimap, Shift+R rulers (drag guides out of them), Ctrl/⌘+Alt+Enter present |
+| View | Ctrl+⌘+F (macOS) or F11 full screen, Ctrl/⌘+Alt+O outline, Shift+M minimap, Shift+R rulers (drag guides out of them), Ctrl/⌘+Alt+Enter present |
 | Versions | Ctrl/⌘+Alt+Shift+S saves a version; File ▸ Version history restores one |
 | Comments | C to place one, Shift+C to show or hide pins, Ctrl/⌘+Alt+C for the Chat tab |
 | Share | Ctrl/⌘+Alt+S to host or join a live session |

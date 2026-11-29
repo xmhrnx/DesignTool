@@ -19,6 +19,13 @@ func (r *Registry) viewCommands() {
 	r.add(&Command{ID: "view.rulers", Label: "Rulers", Group: g, Shortcut: "Shift+R", Run: c.ToggleRulers, Checked: c.Rulers})
 	r.add(&Command{ID: "view.present", Label: "Present prototype", Group: g, Shortcut: "Mod+Alt+Enter", Icon: "play", Run: h.Present})
 	r.add(&Command{ID: "view.outline", Label: "Outline mode", Group: g, Shortcut: "Mod+Alt+O", Run: c.ToggleOutline, Checked: c.Outline})
+	fullKey := "F11"
+	if giode.IsPlatform(giode.PlatformMacOS) {
+		fullKey = "Mod+Ctrl+F"
+	}
+	r.add(&Command{ID: "view.fullscreen", Label: "Full screen", Group: g, Shortcut: fullKey,
+		Run:     func() { r.s.App.SetFullscreen(!r.s.App.Fullscreen()) },
+		Checked: func() bool { return r.s.App != nil && r.s.App.Fullscreen() }})
 	r.add(&Command{ID: "view.minimap", Label: "Minimap", Group: g, Shortcut: "Shift+M", Run: c.ToggleMinimap, Checked: c.Minimap})
 	r.add(&Command{ID: "view.guidesClear", Label: "Remove all guides", Group: g, Run: func() { r.s.Editor.SetGuides(nil) }})
 	r.add(&Command{ID: "view.grids", Label: "Layout grids", Group: g, Shortcut: "Ctrl+G", Run: c.ToggleGrids, Checked: c.Grids})
