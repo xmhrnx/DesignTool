@@ -2,21 +2,22 @@ package right
 
 import (
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/components/dropdown"
 	"github.com/xmhrnx/giode/components/scroll"
-	"github.com/xmhrnx/giode/components/segmented"
 
 	"designtool/internal/codegen"
 	"designtool/ui/session"
+	"designtool/ui/theme"
 	"designtool/ui/widgets"
 )
 
-// codeFormats are the formats the Code tab shows, in tab order.
-var codeFormats = []codegen.Format{codegen.FormatHTML, codegen.FormatReact, codegen.FormatGiode, codegen.FormatSVG, codegen.FormatTokens}
+// codeFormats are the formats the Code tab offers, in menu order.
+var codeFormats = []codegen.Format{codegen.FormatHTML, codegen.FormatCSS, codegen.FormatReact, codegen.FormatGiode, codegen.FormatSVG, codegen.FormatTokens}
 
 // CodeTab shows generated code for the selection.
 type CodeTab struct {
 	s      *session.Session
-	format *segmented.Control
+	format *dropdown.Select
 	scroll *scroll.Scroll
 	copy   *widgets.TextButton
 	cache  codeCache
@@ -35,9 +36,8 @@ type codeCache struct {
 // NewCodeTab builds the tab once.
 func NewCodeTab(s *session.Session) *CodeTab {
 	c := &CodeTab{s: s}
-	c.format = giode.Input.Segmented("HTML", "React", "Giode", "SVG", "Tokens")
-	c.format.Styles(giode.Styles{Width: -1, FontSize: 11})
-	c.copy = widgets.NewTextButton("Copy code", "copy", true, func() {
+	c.format = theme.Select("HTML", "CSS", "React (TSX)", "Giode (Go)", "SVG", "Design tokens (JSON)")
+	c.copy = widgets.NewTextButton("Copy", "copy", true, func() {
 		if c.cache.text != "" {
 			s.App.SetClipboard(c.cache.text)
 			s.Notify("Code copied")
@@ -70,8 +70,10 @@ func (c *CodeTab) generate() {
 		return
 	}
 	c.cache.text = out.Primary
-	if f == codegen.FormatHTML && len(out.Files) > 0 {
+	switch {
+	case f == codegen.FormatHTML && len(out.Files) > 0:
 		c.cache.text = out.Files[0].Content
+	case f == codegen.FormatReact:
 		for _, file := range out.Files[1:] {
 			c.cache.text += "\n\n/* " + file.Name + " */\n" + file.Content
 		}
@@ -93,7 +95,8 @@ func (c *CodeTab) code() giode.Element {
 func (c *CodeTab) Layout(gtx giode.Context) giode.Dimensions {
 	c.generate()
 	return giode.Stack(giode.Styles{Width: -1, Height: -1},
-		giode.Stack(giode.Styles{Width: -1, Padding: giode.UniformInset(10), Gap: 8}, c.format, c.copy),
+		giode.Row(giode.Styles{Width: -1, Padding: giode.UniformInset(10), Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
+			giode.Box(giode.Styles{FlexGrow: 1}, c.format), c.copy),
 		giode.Box(giode.Styles{Width: -1, FlexGrow: 1, Background: "theme.code"}, c.scroll),
 	).Layout(gtx)
 }
