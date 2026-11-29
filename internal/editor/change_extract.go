@@ -73,7 +73,7 @@ func ids(list []*model.Node) []string {
 }
 
 func pageRecord(p *model.Page) PageRecord {
-	return PageRecord{ID: p.ID, Name: p.Name, Background: p.Background, FlowStarts: p.FlowStarts}
+	return PageRecord{ID: p.ID, Name: p.Name, Background: p.Background, FlowStarts: p.FlowStarts, Guides: p.Guides}
 }
 
 // metaChange diffs the document-level lists.

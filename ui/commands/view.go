@@ -17,6 +17,9 @@ func (r *Registry) viewCommands() {
 	r.add(&Command{ID: "view.fit", Label: "Zoom to fit", Group: g, Shortcut: "Shift+1", Run: c.ZoomToFit})
 	r.add(&Command{ID: "view.fitSelection", Label: "Zoom to selection", Group: g, Shortcut: "Shift+2", Enabled: r.hasSelection, Run: c.ZoomToSelection})
 	r.add(&Command{ID: "view.rulers", Label: "Rulers", Group: g, Shortcut: "Shift+R", Run: c.ToggleRulers, Checked: c.Rulers})
+	r.add(&Command{ID: "view.outline", Label: "Outline mode", Group: g, Shortcut: "Mod+Alt+O", Run: c.ToggleOutline, Checked: c.Outline})
+	r.add(&Command{ID: "view.minimap", Label: "Minimap", Group: g, Shortcut: "Shift+M", Run: c.ToggleMinimap, Checked: c.Minimap})
+	r.add(&Command{ID: "view.guidesClear", Label: "Remove all guides", Group: g, Run: func() { r.s.Editor.SetGuides(nil) }})
 	r.add(&Command{ID: "view.grids", Label: "Layout grids", Group: g, Shortcut: "Ctrl+G", Run: c.ToggleGrids, Checked: c.Grids})
 	r.add(&Command{ID: "view.comments", Label: "Comment pins", Group: g, Shortcut: "Shift+C",
 		Run:     func() { cm := c.Comments(); cm.Show = !cm.Show },

@@ -8,6 +8,8 @@ type Page struct {
 	Children   []*Node `json:"children"`
 	// FlowStarts are the frames prototypes start from.
 	FlowStarts []FlowStart `json:"flowStarts,omitempty"`
+	// Guides are ruler guides across the page.
+	Guides []Guide `json:"guides,omitempty"`
 	rev        uint64
 }
 
@@ -15,6 +17,13 @@ type Page struct {
 type FlowStart struct {
 	NodeID string `json:"nodeId"`
 	Name   string `json:"name"`
+}
+
+// Guide is a ruler guide: a vertical line at X = At, or a horizontal
+// one at Y = At.
+type Guide struct {
+	Vertical bool    `json:"vertical,omitempty"`
+	At       float64 `json:"at"`
 }
 
 // Rev changes whenever anything on the page changes.

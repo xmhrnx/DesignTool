@@ -55,6 +55,8 @@ type Canvas struct {
 	origin    image.Point // canvas position in the window, pixels
 	onMenu    func(window f32.Point)
 	comments  Comments
+	guide     guideDrag
+	mini      minimap
 	people    func() ([]team.Participant, string)
 	onPointer func(at *geom.Vec)
 }
@@ -167,6 +169,7 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 		ShowComments: c.comments.Show, ActiveThread: c.comments.Active, Draft: c.draftPoint(),
 		CommentAt: c.ed.CommentPosition, People: c.participants(),
 	})
+	c.drawMinimap(gtx)
 	c.scheduleMarkExpiry(gtx)
 	event.Op(gtx.Ops, c)
 	c.cursor.Add(gtx.Ops)

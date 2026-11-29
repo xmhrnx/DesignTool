@@ -65,6 +65,9 @@ func (c *Canvas) pointer(gtx giode.Context, e pointer.Event) {
 			return
 		}
 		p.Clicks = c.countClick(s)
+		if c.miniPress(s) || c.startGuide(s) {
+			return
+		}
 		if id := c.pinAt(s); id != "" {
 			c.OpenThread(id)
 			if c.comments.OnOpen != nil {
@@ -74,6 +77,14 @@ func (c *Canvas) pointer(gtx giode.Context, e pointer.Event) {
 		}
 		c.tool.Press(p)
 	case pointer.Drag:
+		if c.guide.active {
+			c.moveGuide(s, nil)
+			return
+		}
+		if c.mini.dragging {
+			c.miniMove(s)
+			return
+		}
 		if c.pan.active {
 			c.vp.Pan = c.vp.Pan.Add(s.Sub(c.pan.last))
 			c.pan.last = s
@@ -81,6 +92,14 @@ func (c *Canvas) pointer(gtx giode.Context, e pointer.Event) {
 		}
 		c.tool.Drag(p)
 	case pointer.Release:
+		if c.guide.active {
+			c.endGuide(s)
+			return
+		}
+		if c.mini.dragging {
+			c.mini.dragging = false
+			return
+		}
 		if c.pan.active {
 			c.pan.active = false
 			return
@@ -110,10 +129,15 @@ func (c *Canvas) updateCursor(p tools.Pointer) {
 		c.cursor = pointer.CursorGrabbing
 	case c.space:
 		c.cursor = pointer.CursorGrab
+	case c.guide.active:
+		c.cursor, _ = c.guideCursor(p.Screen)
 	case c.pinAt(p.Screen) != "":
 		c.cursor = pointer.CursorPointer
 	default:
 		c.cursor = c.tool.Cursor(p)
+		if cur, ok := c.guideCursor(p.Screen); ok && c.kind == tools.Select {
+			c.cursor = cur
+		}
 	}
 }
 

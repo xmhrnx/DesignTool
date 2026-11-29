@@ -52,6 +52,7 @@ type PageRecord struct {
 	Name       string            `json:"name"`
 	Background model.Color       `json:"background"`
 	FlowStarts []model.FlowStart `json:"flowStarts,omitempty"`
+	Guides     []model.Guide     `json:"guides,omitempty"`
 }
 
 // Empty reports whether the change carries nothing.

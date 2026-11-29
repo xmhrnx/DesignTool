@@ -39,6 +39,13 @@ func collectTargets(page *model.Page, moving []*model.Node) snapTargets {
 			t.add(n.WorldBounds())
 		}
 	}
+	for _, g := range page.Guides {
+		if g.Vertical {
+			t.xs = append(t.xs, snapLine{at: g.At, from: -1e7, to: 1e7})
+		} else {
+			t.ys = append(t.ys, snapLine{at: g.At, from: -1e7, to: 1e7})
+		}
+	}
 	return t
 }
 

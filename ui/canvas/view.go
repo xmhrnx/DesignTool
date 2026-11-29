@@ -61,3 +61,9 @@ func (c *Canvas) later(fn func()) { c.pending = append(c.pending, fn) }
 // DocCenter is the document point at the middle of the canvas, where
 // inserted content goes.
 func (c *Canvas) DocCenter() geom.Vec { return c.vp.ToDoc(c.center()) }
+
+// ToggleOutline switches outline mode.
+func (c *Canvas) ToggleOutline() { c.scene.Outline = !c.scene.Outline }
+
+// Outline reports whether outline mode is on.
+func (c *Canvas) Outline() bool { return c.scene.Outline }

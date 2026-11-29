@@ -61,6 +61,7 @@ func Draw(c *Context) {
 		layoutGrids(c)
 	}
 	pixelGrid(c)
+	pageGuides(c)
 	frameLabels(c)
 	hover(c)
 	dropTarget(c)

@@ -186,7 +186,7 @@ func (e *Editor) applyPages(c Change) {
 			p = &model.Page{ID: r.ID, Children: []*model.Node{}}
 			d.Pages = append(d.Pages, p)
 		}
-		p.Name, p.Background, p.FlowStarts = r.Name, r.Background, r.FlowStarts
+		p.Name, p.Background, p.FlowStarts, p.Guides = r.Name, r.Background, r.FlowStarts, r.Guides
 	}
 	if len(c.PageOrder) == 0 {
 		return

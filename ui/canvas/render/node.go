@@ -1,6 +1,8 @@
 package render
 
 import (
+	"image/color"
+
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
@@ -16,6 +18,10 @@ func (pt *painter) drawNode(n *model.Node, text *TextEngine, skip *model.Node) {
 	}
 	t := op.Affine(affine(n.LocalTransform())).Push(pt.ops)
 	defer t.Pop()
+	if pt.hairline > 0 {
+		pt.drawOutline(n, text, skip)
+		return
+	}
 	if o := n.EffectiveOpacity(); o < 1 {
 		defer paint.PushOpacity(pt.ops, float32(o)).Pop()
 	}
@@ -62,5 +68,25 @@ func (pt *painter) drawText(n *model.Node, text *TextEngine) {
 			text.paint(pt.ops, n, paint.ColorOp{Color: nrgba(c, f.EffectiveOpacity())}, nil)
 			return
 		}
+	}
+}
+
+// outlineInk is the color of outline mode.
+var outlineInk = color.NRGBA{R: 0x55, G: 0x55, B: 0x60, A: 0xff}
+
+// drawOutline draws a layer as a hairline (text as glyphs) and its
+// children, in its own coordinates already pushed.
+func (pt *painter) drawOutline(n *model.Node, text *TextEngine, skip *model.Node) {
+	if n.Type == model.TypeText {
+		text.paint(pt.ops, n, paint.ColorOp{Color: outlineInk}, nil)
+	} else if shape := Outline(n, 0); len(shape) > 0 && n.Type != model.TypeGroup {
+		spec := openPathSpec(pt.ops, shape)
+		st := clip.Stroke{Path: spec, Width: float32(pt.hairline)}.Op().Push(pt.ops)
+		paint.ColorOp{Color: outlineInk}.Add(pt.ops)
+		paint.PaintOp{}.Add(pt.ops)
+		st.Pop()
+	}
+	for _, c := range n.Children {
+		pt.drawNode(c, text, skip)
 	}
 }

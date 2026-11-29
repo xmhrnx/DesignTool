@@ -1,6 +1,8 @@
 package render
 
 import (
+	"math"
+
 	"gioui.org/op"
 
 	"designtool/internal/geom"
@@ -9,6 +11,9 @@ import (
 
 // Scene draws pages, caching each top-level layer's recording.
 type Scene struct {
+	// Outline draws every layer as a hairline outline, ignoring fills
+	// and effects, to see structure and hidden overlaps.
+	Outline bool
 	Text    *TextEngine
 	images  *imageCache
 	entries map[*model.Node]*entry
@@ -25,6 +30,7 @@ type entry struct {
 	bounds    geom.Rect
 	boundsRev uint64
 	hasBounds bool
+	outline   float64 // the hairline width it was recorded with, 0 for normal
 }
 
 // evictAfter is how many frames an unused recording is kept.
@@ -62,8 +68,12 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 		if sk != nil && sk != n && !model.IsAncestor(n, sk) {
 			sk = nil
 		}
-		if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk {
-			s.record(e, doc, n, sk)
+		hair := 0.0
+		if s.Outline {
+			hair = 1 / math.Max(view.A, 1e-6)
+		}
+		if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk || e.outline != hair {
+			s.record(e, doc, n, sk, hair)
 		}
 		e.used = s.frame
 		e.call.Add(ops)
@@ -74,13 +84,13 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 	return drawn
 }
 
-func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model.Node) {
+func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model.Node, hair float64) {
 	e.ops.Reset()
 	m := op.Record(&e.ops)
-	pt := painter{ops: &e.ops, doc: doc, images: s.images}
+	pt := painter{ops: &e.ops, doc: doc, images: s.images, hairline: hair}
 	pt.drawNode(n, s.Text, skip)
 	e.call = m.Stop()
-	e.rev, e.skip = n.Rev(), skip
+	e.rev, e.skip, e.outline = n.Rev(), skip, hair
 }
 
 func (s *Scene) evict() {

@@ -15,9 +15,10 @@ import (
 
 // painter draws one layer's paints; ops is the recording list.
 type painter struct {
-	ops    *op.Ops
-	doc    *model.Document
-	images *imageCache
+	ops      *op.Ops
+	doc      *model.Document
+	images   *imageCache
+	hairline float64 // outline mode: stroke width in document units
 }
 
 // fill paints p over the current clip, which covers the box w × h.
