@@ -2,6 +2,7 @@ package dialogs
 
 import (
 	"context"
+	"designtool/internal/codegen/pdf"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -29,12 +30,12 @@ type Export struct {
 }
 
 // exportFormats are the formats offered, in tab order.
-var exportFormats = []string{"png", "svg", "html", "react", "giode", "tokens"}
+var exportFormats = []string{"png", "pdf", "svg", "html", "react", "giode", "tokens"}
 
 // NewExport builds the dialog once.
 func NewExport(s *session.Session) *Export {
 	d := &Export{s: s}
-	d.format = giode.Input.Segmented("PNG", "SVG", "HTML", "React", "Giode", "Tokens")
+	d.format = giode.Input.Segmented("PNG", "PDF", "SVG", "HTML", "React", "Giode", "Tokens")
 	d.format.Styles(giode.Styles{Width: -1, FontSize: 12})
 	d.scale = giode.Input.Segmented("1×", "2×", "3×", "4×")
 	d.scale.SetSelected(1)
@@ -109,6 +110,15 @@ func (d *Export) export() {
 			return
 		}
 		d.saveOne(name+".png", data)
+		return
+	}
+	if f == "pdf" {
+		data, err := pdf.Generate(doc, nodes, pdf.Options{Title: doc.Name})
+		if err != nil {
+			d.s.Error(err)
+			return
+		}
+		d.saveOne(name+".pdf", data)
 		return
 	}
 	out, err := codegen.Export(doc, nodes, codegen.Format(f), codegen.Options{})

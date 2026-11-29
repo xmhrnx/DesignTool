@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"designtool/internal/codegen/pdf"
 	"encoding/base64"
 	"fmt"
 	"os"
@@ -25,6 +26,11 @@ type renderArgs struct {
 	IDs   []string `json:"ids,omitempty" description:"layers to render; the whole current page when empty"`
 	Scale float64  `json:"scale,omitempty" description:"pixel density, 1 by default (max 4)"`
 	Out   string   `json:"out,omitempty" description:"PNG file to write; the image is returned when empty"`
+}
+
+type pdfArgs struct {
+	IDs []string `json:"ids,omitempty" description:"layers to export; the page's top-level layers when empty"`
+	Out string   `json:"out" description:"PDF file to write"`
 }
 
 type importArgs struct {
@@ -75,6 +81,18 @@ func (t *tools) exportTools() {
 				return fmt.Sprintf("wrote %s (%dx%d)", in.Out, img.Bounds().Dx(), img.Bounds().Dy()), os.WriteFile(in.Out, png, 0o644)
 			}
 			return mcp.Image(png, "image/png"), nil
+		})
+	add(t, "export_pdf", "Writes layers (or the page) to a vector PDF file, one page per layer.",
+		func(e *editor.Editor, in pdfArgs) (any, error) {
+			nodes, err := exportNodes(e, in.IDs)
+			if err != nil {
+				return nil, err
+			}
+			data, err := pdf.Generate(e.Doc, nodes, pdf.Options{Title: e.Doc.Name})
+			if err != nil {
+				return nil, err
+			}
+			return fmt.Sprintf("wrote %s (%d pages, %d bytes)", in.Out, len(nodes), len(data)), os.WriteFile(in.Out, data, 0o644)
 		})
 	add(t, "import", "Imports an SVG, PNG/JPEG, Figma JSON (REST files endpoint), Sketch or .dtool file, or inline SVG/JSON, into the current page.",
 		func(e *editor.Editor, in importArgs) (any, error) {

@@ -17,7 +17,7 @@ Usage:
   designtool [-name N] [file]           open the app (with a .dtool, Figma JSON, Sketch or SVG file)
   designtool mcp [-stdio] [-addr host:port] [file]
                                         serve the design tools to AI agents without a window
-  designtool export -format html|react|giode|svg|png|tokens [-node id] [-out path] file
+  designtool export -format html|react|giode|svg|png|pdf|tokens [-node id] [-out path] file
                                         export layers of a file
   designtool serve [-addr 0.0.0.0:7700] [-token T] [-tls-cert C -tls-key K] file.dtool
                                         host a shared session for people and agents, headless

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"designtool/internal/codegen/pdf"
 	"flag"
 	"fmt"
 	"os"
@@ -15,7 +16,7 @@ import (
 // runExport writes code or a PNG for layers of a file.
 func runExport(args []string) error {
 	fs := flag.NewFlagSet("export", flag.ContinueOnError)
-	format := fs.String("format", "html", "html, css, react, giode, svg, tokens or png")
+	format := fs.String("format", "html", "html, css, react, giode, svg, tokens, png or pdf")
 	nodeID := fs.String("node", "", "layer ID (default: the first page's top-level layers)")
 	out := fs.String("out", "", "output directory (or .png file); stdout when empty")
 	scale := fs.Float64("scale", 2, "PNG pixel density")
@@ -37,8 +38,18 @@ func runExport(args []string) error {
 		}
 		nodes = []*model.Node{n}
 	}
-	if *format == "png" {
+	switch *format {
+	case "png":
 		return exportPNG(r.Doc, nodes, *scale, *out)
+	case "pdf":
+		if *out == "" {
+			return fmt.Errorf("pdf export needs -out file.pdf")
+		}
+		data, err := pdf.Generate(r.Doc, nodes, pdf.Options{Title: r.Doc.Name})
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(*out, data, 0o644)
 	}
 	o, err := codegen.Export(r.Doc, nodes, codegen.Format(*format), codegen.Options{})
 	if err != nil {
