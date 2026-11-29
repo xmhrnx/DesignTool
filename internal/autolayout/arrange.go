@@ -216,7 +216,7 @@ func (p *Pass) setSize(n *model.Node, a axis, v float64) {
 		}
 	}
 	if n.HasAutoLayout() {
-		p.arrange(n)
+		p.layoutFrame(n)
 	}
 }
 

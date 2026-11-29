@@ -217,11 +217,20 @@ func applyLayout(n *model.Node, s Node) error {
 	case "row", "horizontal", "h":
 	case "column", "col", "vertical", "v", "stack":
 		l.Mode = model.LayoutVertical
+	case "grid":
+		l.Mode, l.Columns, l.Rows = model.LayoutGridMode, s.Columns, s.Rows
+		if l.Columns <= 0 {
+			l.Columns = 2
+		}
 	default:
-		return fmt.Errorf("layout %q: use row or column", s.Layout)
+		return fmt.Errorf("layout %q: use row, column or grid", s.Layout)
 	}
 	if strings.HasPrefix(strings.ToLower(s.Layout), "r") || strings.HasPrefix(strings.ToLower(s.Layout), "h") {
 		l.Mode = model.LayoutHorizontal
+	}
+	l.CounterGap = s.RowGap
+	if g, ok := s.Gap.(float64); ok && l.Mode == model.LayoutGridMode && s.RowGap == 0 {
+		l.CounterGap = g
 	}
 	switch g := s.Gap.(type) {
 	case nil:

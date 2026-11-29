@@ -5,6 +5,7 @@ import (
 
 	"designtool/internal/codegen/common"
 	"designtool/internal/codegen/common/format"
+	"designtool/internal/model"
 )
 
 // position writes position, offsets and flex-child properties.
@@ -16,6 +17,15 @@ func (c Context) position(el *common.Element, d []Decl) []Decl {
 	case common.PosFlow:
 		if s.Container {
 			d = append(d, Decl{"position", "relative"})
+		}
+		if s.InGrid {
+			if s.Width.Mode == model.SizingFill {
+				d = append(d, Decl{"justify-self", "stretch"})
+			}
+			if s.Height.Mode == model.SizingFill {
+				d = append(d, Decl{"align-self", "stretch"})
+			}
+			return d
 		}
 		if s.Grow {
 			d = append(d, Decl{"flex", "1 1 0"}, Decl{"min-width", "0"})

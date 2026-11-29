@@ -11,12 +11,13 @@ import (
 
 // layoutSection edits a frame's auto layout.
 type layoutSection struct {
-	c                ctx
-	add, remove      *widgets.IconButton
-	dir              *segmented.Control
-	gap, padH, padV  *widgets.NumberField
-	primary, counter *widgets.SelectField
-	wrap, clip       *widgets.IconButton
+	c                  ctx
+	add, remove        *widgets.IconButton
+	dir                *segmented.Control
+	gap, padH, padV    *widgets.NumberField
+	cols, rows, rowGap *widgets.NumberField
+	primary, counter   *widgets.SelectField
+	wrap, clip         *widgets.IconButton
 }
 
 var (
@@ -52,14 +53,17 @@ func newLayoutSection(c ctx) *layoutSection {
 			n.LayoutChild.SizingH, n.LayoutChild.SizingV = model.SizingFixed, model.SizingFixed
 		}, "layout")
 	}).Size(24)
-	l.dir = giode.Input.Segmented("Down", "Right").OnChange(func(i int) {
+	l.dir = giode.Input.Segmented("Down", "Right", "Grid").OnChange(func(i int) {
 		withLayout("Direction", func(a *model.AutoLayout) {
-			a.Mode = model.LayoutVertical
-			if i == 1 {
-				a.Mode = model.LayoutHorizontal
+			a.Mode = []model.LayoutMode{model.LayoutVertical, model.LayoutHorizontal, model.LayoutGridMode}[i]
+			if a.Mode == model.LayoutGridMode && a.Columns == 0 {
+				a.Columns, a.CounterGap = 3, a.Gap
 			}
 		})
 	})
+	l.cols = layoutNum("Cols", func(a *model.AutoLayout) float64 { return float64(max(1, a.Columns)) }, func(a *model.AutoLayout, v float64) { a.Columns = max(1, int(v)) })
+	l.rows = layoutNum("Rows", func(a *model.AutoLayout) float64 { return float64(a.Rows) }, func(a *model.AutoLayout, v float64) { a.Rows = int(v) })
+	l.rowGap = layoutNum("↕", func(a *model.AutoLayout) float64 { return a.CounterGap }, func(a *model.AutoLayout, v float64) { a.CounterGap = v })
 	l.dir.Styles(giode.Styles{Width: -1, FontSize: 11})
 	l.gap = layoutNum("↔", func(a *model.AutoLayout) float64 { return a.Gap }, func(a *model.AutoLayout, v float64) { a.Gap = v })
 	l.padH = layoutNum("⇿", func(a *model.AutoLayout) float64 { return a.Padding.Left }, func(a *model.AutoLayout, v float64) { a.Padding.Left, a.Padding.Right = v, v })
@@ -103,11 +107,24 @@ func (l *layoutSection) view() giode.Element {
 		return widgets.Section("Auto layout", []giode.Element{l.clip, l.add})
 	}
 	want := 0
-	if n.Layout.Mode == model.LayoutHorizontal {
+	switch n.Layout.Mode {
+	case model.LayoutHorizontal:
 		want = 1
+	case model.LayoutGridMode:
+		want = 2
 	}
 	if l.dir.Selected() != want {
 		l.dir.SetSelected(want)
+	}
+	if want == 2 {
+		return widgets.Section("Auto layout", []giode.Element{l.clip, l.remove},
+			l.dir,
+			widgets.Grid2(l.cols, l.rows),
+			widgets.Grid2(l.gap, l.rowGap),
+			widgets.Grid2(l.padH, l.padV),
+			widgets.Labeled("Across", l.primary),
+			widgets.Labeled("Down", l.counter),
+		)
 	}
 	return widgets.Section("Auto layout", []giode.Element{l.wrap, l.clip, l.remove},
 		l.dir,

@@ -59,7 +59,7 @@ width/height: number | "hug" | "fill"   (frames with layout default to hug)
 fill: "#rrggbb[aa]" | {type:"linear"|"radial", angle:180, stops:["#..","#.."]} | list | "none"
 stroke: "#color", strokeWidth, strokeAlign: inside|center|outside
 radius: n | [tl,tr,br,bl]; shadow: "sm"|"md"|"lg"|"xl"|{x,y,blur,spread,color,inner}; blur: n; clip: bool
-Auto layout (frames/components): layout:"row"|"column", gap:n|"auto", padding:n|[v,h]|[t,r,b,l],
+Auto layout (frames/components): layout:"row"|"column"|"grid" (grid takes columns, rows, rowGap), gap:n|"auto", padding:n|[v,h]|[t,r,b,l],
   justify (main axis): start|center|end|between, align (cross axis): start|center|end|stretch, wrap:bool
 Children in auto layout: grow:true (fill main axis), width/height:"fill", absolute:true
 Text: text, fontSize, fontWeight (100-900|"bold"|"semibold"|"medium"), font, italic, lineHeight (px, or multiplier <4), textAlign, color

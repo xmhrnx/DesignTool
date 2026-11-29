@@ -40,8 +40,10 @@ func layoutFields(el *common.Element) []field {
 func sizeFields(el *common.Element) []field {
 	s := el.Style
 	mainIsWidth := false
+	inGrid := false
 	if p := el.Node.Parent(); p != nil && p.HasAutoLayout() {
 		mainIsWidth = p.Layout.Mode == model.LayoutHorizontal
+		inGrid = p.Layout.IsGrid()
 	}
 	var f []field
 	grow := false
@@ -55,7 +57,7 @@ func sizeFields(el *common.Element) []field {
 		case model.SizingFixed:
 			f = append(f, field{a.name, dp(a.size.Value)})
 		case model.SizingFill:
-			if a.isMain && s.Position == common.PosFlow {
+			if a.isMain && s.Position == common.PosFlow && !inGrid {
 				grow = true
 			} else {
 				f = append(f, field{a.name, fillSize})

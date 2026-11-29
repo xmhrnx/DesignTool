@@ -35,6 +35,9 @@ func (w *writer) element(el *common.Element, merge bool) (string, error) {
 		if f.Column {
 			ctor = "giode.Stack"
 		}
+		if f.Grid {
+			ctor = "giode.Grid"
+		}
 	}
 	return ctor + "(" + w.styles(append(layout, boxFields(el)...), merge) + kids + ")", nil
 }

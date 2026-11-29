@@ -12,6 +12,9 @@ func (c Context) flex(s common.Style, d []Decl) []Decl {
 	if f == nil {
 		return d
 	}
+	if f.Grid {
+		return c.grid(f, d)
+	}
 	dir := "row"
 	if f.Column {
 		dir = "column"

@@ -1,6 +1,8 @@
 package widgets
 
 import (
+	"unicode/utf8"
+
 	"github.com/xmhrnx/giode"
 	"github.com/xmhrnx/giode/components/input"
 
@@ -56,7 +58,11 @@ func (f *NumberField) labelView(s giode.PressState) giode.Element {
 	if s.Hovered || s.Dragging {
 		col = "theme.text"
 	}
-	return giode.Box(giode.Styles{Width: 18, Height: 26, Align: giode.AlignCenter, Cursor: giode.CursorEWResize},
+	st := giode.Styles{Width: 18, Height: 26, Align: giode.AlignCenter, Cursor: giode.CursorEWResize}
+	if utf8.RuneCountInString(f.text) > 2 {
+		st.Width = 28
+	}
+	return giode.Box(st,
 		giode.Text(f.text, giode.Styles{Color: col, FontSize: theme.FontSmall}))
 }
 

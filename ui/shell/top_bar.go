@@ -32,7 +32,7 @@ func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string, logo 
 		s.Editor.RenameDocument(v)
 	})
 	t.name.Input().Styles(giode.Styles{FontSize: theme.FontTitle, FontWeight: giode.FontWeightSemiBold, Color: "theme.text",
-		Background: "transparent", BorderColor: "transparent", Padding: giode.SymmetricInset(6, 4), Width: 120, TextAlign: giode.TextAlignEnd})
+		Background: "transparent", BorderColor: "transparent", Padding: giode.SymmetricInset(6, 4), Width: 96, TextAlign: giode.TextAlignEnd})
 	t.export = widgets.NewIconButton("download", "Export  "+giode.FormatShortcut("Mod+Shift+E"), func() { reg.Exec("file.export") })
 	t.share = widgets.NewTextButton("Share", "share", true, func() { reg.Exec("file.share") })
 
@@ -72,7 +72,7 @@ func (t *TopBar) leading() giode.Element {
 // trailing is what comes before the window controls.
 func (t *TopBar) trailing() giode.Element {
 	return giode.Raw(func(gtx giode.Context) giode.Dimensions {
-		return giode.Row(giode.Styles{Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Padding: giode.Inset{Right: 6}},
+		return giode.Row(giode.Styles{Gap: 4, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Padding: giode.Inset{Right: 4}},
 			t.name, dirtyDot(t.s.Editor.Dirty), peopleStack(t.s), t.ai, t.zoom, t.export, t.share).Layout(gtx)
 	})
 }

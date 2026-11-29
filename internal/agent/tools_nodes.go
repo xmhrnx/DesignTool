@@ -198,8 +198,17 @@ func updateFromSpec(e *editor.Editor, in updateArgs) (any, error) {
 	s.Type, s.Children = string(n.Type), nil
 	if s.Layout == "" && n.HasAutoLayout() {
 		s.Layout = "row"
-		if n.Layout.Mode == model.LayoutVertical {
+		switch n.Layout.Mode {
+		case model.LayoutVertical:
 			s.Layout = "column"
+		case model.LayoutGridMode:
+			s.Layout = "grid"
+			if s.Columns == 0 {
+				s.Columns = n.Layout.Columns
+			}
+			if _, ok := given["rows"]; !ok {
+				s.Rows = n.Layout.Rows
+			}
 		}
 	}
 	built, err := spec.Build(s, spec.DocResolver{Doc: e.Doc})
@@ -229,7 +238,7 @@ func updateFromSpec(e *editor.Editor, in updateArgs) (any, error) {
 // mergeKey copies what spec key sets from built into next.
 func mergeKey(next, built *model.Node, key string) {
 	switch key {
-	case "layout", "gap", "padding", "align", "justify", "wrap":
+	case "layout", "gap", "padding", "align", "justify", "wrap", "columns", "rows", "rowGap":
 		if built.Layout == nil {
 			return
 		}
@@ -242,7 +251,7 @@ func mergeKey(next, built *model.Node, key string) {
 		l, b := next.Layout, built.Layout
 		switch key {
 		case "layout":
-			l.Mode = b.Mode
+			l.Mode, l.Columns, l.Rows = b.Mode, b.Columns, b.Rows
 		case "gap":
 			l.Gap = b.Gap
 			if b.PrimaryAlign == model.AlignSpaceBetween {
@@ -256,6 +265,10 @@ func mergeKey(next, built *model.Node, key string) {
 			l.PrimaryAlign = b.PrimaryAlign
 		case "wrap":
 			l.Wrap = b.Wrap
+		case "columns", "rows":
+			l.Columns, l.Rows = b.Columns, b.Rows
+		case "rowGap":
+			l.CounterGap = b.CounterGap
 		}
 	case "text", "fontSize", "fontWeight", "font", "italic", "lineHeight", "textAlign":
 		if next.Text == nil || built.Text == nil {
@@ -351,7 +364,7 @@ var specFields = map[string][]string{
 	"rotation": {"rotation"}, "opacity": {"opacity"}, "hidden": {"hidden"},
 	"fill": {"fills"}, "stroke": {"strokes", "stroke"}, "strokeWidth": {"stroke"}, "strokeAlign": {"stroke"},
 	"radius": {"cornerRadius", "cornerRadii"}, "shadow": {"effects"}, "blur": {"effects"}, "clip": {"clipContent"},
-	"layout": {"layout"}, "gap": {"layout"}, "padding": {"layout"}, "align": {"layout"}, "justify": {"layout"}, "wrap": {"layout"},
+	"layout": {"layout"}, "gap": {"layout"}, "padding": {"layout"}, "align": {"layout"}, "justify": {"layout"}, "wrap": {"layout"}, "columns": {"layout"}, "rows": {"layout"}, "rowGap": {"layout"},
 	"text": {"text"}, "fontSize": {"text"}, "fontWeight": {"text"}, "font": {"text"}, "italic": {"text"},
 	"lineHeight": {"text"}, "textAlign": {"text"}, "color": {"fills"},
 	"points": {"pointCount"}, "inner": {"innerRadius"}, "path": {"pathData"},

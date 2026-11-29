@@ -27,14 +27,17 @@ type Node struct {
 	Clip     *bool   `json:"clip,omitempty"`
 
 	// Auto layout (frames).
-	Layout   string `json:"layout,omitempty" description:"row or column"`
-	Gap      any    `json:"gap,omitempty" description:"number or 'auto' (space between)"`
-	Padding  any    `json:"padding,omitempty" description:"number, [v,h] or [t,r,b,l]"`
-	Align    string `json:"align,omitempty" description:"cross axis: start, center, end, stretch"`
-	Justify  string `json:"justify,omitempty" description:"main axis: start, center, end, between"`
-	Wrap     bool   `json:"wrap,omitempty"`
-	Absolute bool   `json:"absolute,omitempty" description:"ignore the parent's auto layout"`
-	Grow     bool   `json:"grow,omitempty" description:"fill the parent's main axis"`
+	Layout   string  `json:"layout,omitempty" description:"row, column or grid"`
+	Columns  int     `json:"columns,omitempty" description:"grid: number of equal columns"`
+	Rows     int     `json:"rows,omitempty" description:"grid: rows (0: as many as needed)"`
+	RowGap   float64 `json:"rowGap,omitempty" description:"gap between wrapped lines or grid rows"`
+	Gap      any     `json:"gap,omitempty" description:"number or 'auto' (space between)"`
+	Padding  any     `json:"padding,omitempty" description:"number, [v,h] or [t,r,b,l]"`
+	Align    string  `json:"align,omitempty" description:"cross axis: start, center, end, stretch"`
+	Justify  string  `json:"justify,omitempty" description:"main axis: start, center, end, between"`
+	Wrap     bool    `json:"wrap,omitempty"`
+	Absolute bool    `json:"absolute,omitempty" description:"ignore the parent's auto layout"`
+	Grow     bool    `json:"grow,omitempty" description:"fill the parent's main axis"`
 
 	// Text.
 	Text       string  `json:"text,omitempty"`

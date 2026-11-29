@@ -1,6 +1,8 @@
 package giode
 
 import (
+	"strconv"
+
 	"math"
 	"strings"
 
@@ -42,6 +44,17 @@ func flexFields(fl *common.Flex) []field {
 	var f []field
 	if fl.Gap != 0 {
 		f = append(f, field{"Gap", dp(fl.Gap)})
+	}
+	if fl.Grid {
+		f = append(f, field{"GridColumns", strconv.Quote("repeat(" + strconv.Itoa(max(1, fl.Columns)) + ", 1fr)")})
+		if fl.CounterGap != 0 {
+			f = append(f, field{"RowGap", dp(fl.CounterGap)})
+		}
+		if p := fl.Padding; p != [4]float64{} {
+			f = append(f, field{"Padding", "giode.Inset{Top: " + dp(p[0]) + ", Right: " + dp(p[1]) +
+				", Bottom: " + dp(p[2]) + ", Left: " + dp(p[3]) + "}"})
+		}
+		return append(f, field{"Align", align(fl.Align)})
 	}
 	if p := fl.Padding; p != [4]float64{} {
 		f = append(f, field{"Padding", "giode.Inset{Top: " + dp(p[0]) + ", Right: " + dp(p[1]) +

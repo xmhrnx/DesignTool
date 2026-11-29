@@ -16,4 +16,9 @@ type Flex struct {
 	Justify    model.LayoutAlign
 	Align      model.LayoutAlign
 	Wrap       bool
+	// Grid lays children in Columns equal columns (and Rows rows, 0 for
+	// as many as needed); CounterGap is then the row gap.
+	Grid    bool
+	Columns int
+	Rows    int
 }

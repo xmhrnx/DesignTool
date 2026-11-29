@@ -36,7 +36,10 @@ func (r *Resolver) resolveSize(n *model.Node, _ bool, s *Style) error {
 	s.Height = Size{Mode: modeH, Value: h, Var: hv}
 	lc := n.LayoutChild
 	s.MinW, s.MaxW, s.MinH, s.MaxH = lc.MinW, lc.MaxW, lc.MinH, lc.MaxH
-	if s.Position == PosFlow {
+	if s.Position == PosFlow && n.Parent().Layout.IsGrid() {
+		s.InGrid = true
+		s.Grow, s.Stretch = false, false
+	} else if s.Position == PosFlow {
 		column := n.Parent().Layout.Mode == model.LayoutVertical
 		mainFill, crossFill := modeW == model.SizingFill, modeH == model.SizingFill
 		if column {
@@ -96,6 +99,7 @@ func (r *Resolver) resolveFlex(n *model.Node, _ bool, s *Style) error {
 	f := &Flex{
 		Column: l.Mode == model.LayoutVertical, Gap: gap, GapVar: gapVar,
 		CounterGap: l.CounterGap, Justify: l.PrimaryAlign, Align: l.CounterAlign, Wrap: l.Wrap,
+		Grid: l.IsGrid(), Columns: max(1, l.Columns), Rows: l.Rows,
 		Padding: [4]float64{l.Padding.Top, l.Padding.Right, l.Padding.Bottom, l.Padding.Left},
 	}
 	if pv, pvar, err := r.boundNumber(n, model.BindPadding, 0); err != nil {

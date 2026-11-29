@@ -8,6 +8,9 @@ const (
 	LayoutNone       LayoutMode = "NONE"
 	LayoutHorizontal LayoutMode = "HORIZONTAL"
 	LayoutVertical   LayoutMode = "VERTICAL"
+	// LayoutGridMode places children in the cells of equal columns, row
+	// by row, like a CSS grid.
+	LayoutGridMode LayoutMode = "GRID"
 )
 
 // LayoutAlign places children along an axis.
@@ -55,7 +58,14 @@ type AutoLayout struct {
 	CounterAlign LayoutAlign `json:"counterAlign,omitempty"`
 	Wrap         bool        `json:"wrap,omitempty"`
 	Reverse      bool        `json:"reverse,omitempty"` // last child on top (z-order)
+	// Grid mode: the number of columns (at least 1) and of rows (0 for as
+	// many as the children need). CounterGap is the row gap.
+	Columns int `json:"columns,omitempty"`
+	Rows    int `json:"rows,omitempty"`
 }
+
+// IsGrid reports whether the layout is a grid.
+func (l *AutoLayout) IsGrid() bool { return l != nil && l.Mode == LayoutGridMode }
 
 // LayoutChild is how a layer behaves inside an auto layout parent.
 type LayoutChild struct {

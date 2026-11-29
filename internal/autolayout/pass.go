@@ -23,7 +23,7 @@ func (p *Pass) Run(n *model.Node) {
 	case n.Type == model.TypeText:
 		p.sizeText(n)
 	case n.HasAutoLayout():
-		p.arrange(n)
+		p.layoutFrame(n)
 	case n.Type == model.TypeGroup:
 		p.fitGroup(n)
 	}
@@ -76,4 +76,13 @@ func (p *Pass) fitGroup(g *model.Node) {
 		}
 	}
 	p.set(g, g.X+minX, g.Y+minY, maxX-minX, maxY-minY)
+}
+
+// layoutFrame lays out an auto layout frame, a row, a column or a grid.
+func (p *Pass) layoutFrame(n *model.Node) {
+	if n.Layout.IsGrid() {
+		p.arrangeGrid(n)
+		return
+	}
+	p.arrange(n)
 }

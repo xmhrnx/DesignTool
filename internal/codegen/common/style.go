@@ -39,6 +39,8 @@ type Style struct {
 
 	Text *Typography
 	Flex *Flex
+	// InGrid is set for children placed by a grid parent.
+	InGrid bool
 	// Modes lists the variable mode names chosen on this layer.
 	Modes []string
 }

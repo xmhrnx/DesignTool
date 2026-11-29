@@ -52,9 +52,13 @@ func Describe(n *model.Node, depth int) Node {
 	if n.HasAutoLayout() {
 		l := n.Layout
 		s.Layout = "column"
-		if l.Mode == model.LayoutHorizontal {
+		switch l.Mode {
+		case model.LayoutHorizontal:
 			s.Layout = "row"
+		case model.LayoutGridMode:
+			s.Layout, s.Columns, s.Rows = "grid", l.Columns, l.Rows
 		}
+		s.RowGap = l.CounterGap
 		if l.Gap != 0 {
 			s.Gap = l.Gap
 		}
