@@ -41,7 +41,8 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 	r.reg = commands.Build(s, r)
 	r.top = shell.NewTopBar(s, r.reg, mcpAddr, logo)
 	r.status = shell.NewStatusBar(s)
-	r.left = left.New(s)
+	canvasMenu := shell.NewCanvasMenu(r.reg)
+	r.left = left.New(s, canvasMenu)
 	r.export = dialogs.NewExport(s)
 	r.variables = dialogs.NewVariables(s)
 	r.palette = dialogs.NewPalette(r.reg)
@@ -58,8 +59,7 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 		}
 	}
 	s.Canvas.OnPresence(s.Collab.SetPresence, func() ([]team.Participant, string) { return s.Team.List(), s.Collab.MeID() })
-	menu := shell.NewCanvasMenu(r.reg)
-	s.Canvas.OnContextMenu(func(at f32.Point) { menu.OpenAt(at) })
+	s.Canvas.OnContextMenu(func(at f32.Point) { canvasMenu.OpenAt(at) })
 	s.Editor.OnChange(func() {
 		if s.App != nil {
 			s.App.Window().Invalidate()

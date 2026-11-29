@@ -2,6 +2,7 @@ package left
 
 import (
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/components/menu"
 	"github.com/xmhrnx/giode/components/segmented"
 
 	"designtool/ui/session"
@@ -18,8 +19,8 @@ type Panel struct {
 }
 
 // New builds the panel once.
-func New(s *session.Session) *Panel {
-	p := &Panel{pages: NewPagesList(s), Layers: NewLayersTree(s), assets: NewAssetsList(s), kit: NewKitList(s)}
+func New(s *session.Session, layerMenu *menu.Menu) *Panel {
+	p := &Panel{pages: NewPagesList(s), Layers: NewLayersTree(s, layerMenu), assets: NewAssetsList(s), kit: NewKitList(s)}
 	p.tabs = giode.Input.Segmented("Layers", "Assets", "Kit")
 	p.tabs.Styles(giode.Styles{Width: -1, FontSize: theme.FontBody})
 	return p

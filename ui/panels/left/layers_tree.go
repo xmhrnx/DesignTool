@@ -2,6 +2,7 @@ package left
 
 import (
 	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/components/menu"
 	"github.com/xmhrnx/giode/components/treeview"
 
 	"designtool/internal/model"
@@ -19,13 +20,17 @@ type LayersTree struct {
 	rename   *widgets.TextField
 	shown    string // selection last revealed
 	doc      *model.Document
+	rows     []flatRow
+	index    map[string]int
+	drop     *giode.DropTargetElement
+	menu     *menu.Menu
 }
 
 // NewLayersTree builds the tree once.
-func NewLayersTree(s *session.Session) *LayersTree {
-	t := &LayersTree{s: s, cache: newNodeCache()}
+func NewLayersTree(s *session.Session, m *menu.Menu) *LayersTree {
+	t := &LayersTree{s: s, cache: newNodeCache(), menu: m}
 	t.tree = giode.TreeView(t.roots, func(n giode.TreeNode, st giode.TreeRowState) giode.Element {
-		return layerRow(s, t, n.(*layerNode).n, st)
+		return t.row(n.(*layerNode).n, st)
 	}, giode.Styles{Height: theme.RowHeight, BorderColor: "theme.active", Color: "theme.muted",
 		ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}).
 		OnSelect(func(n giode.TreeNode) {
@@ -36,6 +41,14 @@ func NewLayersTree(s *session.Session) *LayersTree {
 			}
 		}).
 		OnActivate(func(n giode.TreeNode) { t.startRename(n.(*layerNode).n) })
+	t.drop = giode.DropTarget(func(giode.DropState) giode.Element { return t.tree }).
+		List(giode.DragAxisVertical).
+		Accept(giode.DragAccept[layerID]()).
+		OnDrop(func(e giode.DropEvent) {
+			if id, ok := giode.DragPayload[layerID](e.Payload); ok {
+				t.dropAt(string(id), e.Index)
+			}
+		})
 	t.rename = widgets.NewTextField("Layer name", func() string {
 		if n := s.Editor.Node(t.renaming); n != nil {
 			return n.Name
@@ -99,5 +112,37 @@ func (t *LayersTree) Layout(gtx giode.Context) giode.Dimensions {
 	if len(t.s.Editor.Page().Children) == 0 {
 		return widgets.Empty("Layers you add show here.").Layout(gtx)
 	}
-	return t.tree.Layout(gtx)
+	t.flatten()
+	return t.drop.Layout(gtx)
+}
+
+// row wraps a layer's row so it can be dragged to another place in
+// the tree and right-clicked for the layer menu.
+func (t *LayersTree) row(n *model.Node, st giode.TreeRowState) giode.Element {
+	id := n.ID
+	r := giode.Keyed("layer-row", id, func() *rowHandle { return t.newRowHandle(id) })
+	r.content = layerRow(t.s, t, n, st)
+	return giode.DropListItem(t.index[id], r.drag)
+}
+
+// rowHandle holds a row's drag and press state between frames.
+type rowHandle struct {
+	drag    *giode.DraggableElement
+	press   *giode.PressableElement
+	content giode.Element
+}
+
+func (t *LayersTree) newRowHandle(id string) *rowHandle {
+	r := &rowHandle{}
+	r.press = giode.Pressable(func(giode.PressState) giode.Element { return r.content }).
+		Focusable(false).
+		OnSecondaryClick(func(e giode.ClickEvent) {
+			if !t.s.Editor.IsSelected(id) {
+				t.s.Editor.Select(id)
+			}
+			t.menu.OpenAtClick(e)
+		})
+	r.drag = giode.Draggable(layerID(id), func(giode.DragState) giode.Element { return r.press }).
+		LockAxis(giode.DragAxisVertical)
+	return r
 }
