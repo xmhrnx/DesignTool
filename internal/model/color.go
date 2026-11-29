@@ -178,3 +178,9 @@ var namedColors = map[string]string{
 	"crimson": "#dc143c", "slategray": "#708090", "lightgray": "#d3d3d3", "darkgray": "#a9a9a9",
 	"whitesmoke": "#f5f5f5", "skyblue": "#87ceeb", "royalblue": "#4169e1",
 }
+
+// Opaque returns c with full alpha.
+func (c Color) Opaque() Color {
+	c.A = 1
+	return c
+}

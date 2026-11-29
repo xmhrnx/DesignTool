@@ -24,6 +24,7 @@ type Inspector struct {
 	fill       *fillSection
 	stroke     *strokeSection
 	effects    *effectsSection
+	grids      *gridsSection
 	bindings   *bindingsSection
 	export     *exportSection
 }
@@ -42,7 +43,7 @@ func New(s *session.Session, reg *commands.Registry, h Hooks) *Inspector {
 		transform: newTransformSection(c), layout: newLayoutSection(c), sizing: newSizingSection(c),
 		instance: newInstanceSection(c), component: newComponentSection(c), appearance: newAppearanceSection(c),
 		text: newTextSection(c), fill: newFillSection(c), stroke: newStrokeSection(c), effects: newEffectsSection(c),
-		bindings: newBindingsSection(c), export: newExportSection(h.Export),
+		bindings: newBindingsSection(c), grids: newGridsSection(c), export: newExportSection(h.Export),
 	}
 	in.scroll = giode.Scroll(in.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}})
 	return in
@@ -56,7 +57,7 @@ func (in *Inspector) content() giode.Element {
 	for _, el := range []giode.Element{
 		in.align.view(), in.instance.view(), in.component.view(), in.transform.view(), in.layout.view(),
 		in.sizing.view(), in.appearance.view(), in.text.view(), in.fill.view(), in.stroke.view(),
-		in.effects.view(), in.bindings.view(), in.export.view(),
+		in.effects.view(), in.grids.view(), in.bindings.view(), in.export.view(),
 	} {
 		if el != nil {
 			kids = append(kids, el)

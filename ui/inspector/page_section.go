@@ -20,7 +20,7 @@ type pageSection struct {
 func newPageSection(c ctx, showVariables func()) *pageSection {
 	p := &pageSection{c: c}
 	p.bg = widgets.NewColorField(func() (model.Color, bool) { return c.ed().Page().Background, true },
-		func(col model.Color) { c.ed().SetPageBackground(c.ed().PageID, col) })
+		func(col model.Color) { c.ed().SetPageBackground(c.ed().PageID, col) }).Palette(c.docColors)
 	p.variables = widgets.NewTextButton("Open variables", "variable", false, showVariables)
 	return p
 }

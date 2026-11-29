@@ -17,6 +17,7 @@ type paintList struct {
 	get   func(*model.Node) *[]model.Paint
 	add   *widgets.IconButton
 	extra func() []giode.Element
+	head  func() []giode.Element
 }
 
 // paintRow is the controls of one paint.
@@ -88,7 +89,7 @@ func (l *paintList) row(i int) *paintRow {
 			return paintColor(p), ok
 		}, func(c model.Color) {
 			l.edit(i, "Color", func(p *model.Paint) { setPaintColor(p, c) })
-		}).Trailing(r.eye, r.remove)
+		}).Trailing(r.eye, r.remove).Palette(l.c.docColors)
 		r.kind = widgets.NewSelectField(paintLabels, paintValues, func() string {
 			p, _ := l.paint(i)
 			return string(p.Type)
@@ -106,6 +107,9 @@ func (l *paintList) view(title string) giode.Element {
 	}
 	list := *l.get(n)
 	var rows []giode.Element
+	if l.head != nil {
+		rows = append(rows, l.head()...)
+	}
 	for i := range list {
 		r := l.row(i)
 		if list[i].Hidden {

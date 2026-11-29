@@ -17,6 +17,7 @@ type textSection struct {
 	size, line, spacing *widgets.NumberField
 	weight, deco, tcase *widgets.SelectField
 	align, resize       *segmented.Control
+	style               *stylePicker
 }
 
 var (
@@ -27,7 +28,7 @@ var (
 )
 
 func newTextSection(c ctx) *textSection {
-	t := &textSection{c: c}
+	t := &textSection{c: c, style: newStylePicker(c, model.StyleText)}
 	style := func(label string, fn func(*model.TextStyle)) {
 		c.all(label, func(n *model.Node) {
 			if n.Text != nil {
@@ -124,6 +125,7 @@ func (t *textSection) view() giode.Element {
 		}
 	}
 	return widgets.Section("Text", nil,
+		t.style.view(),
 		t.family,
 		widgets.Grid2(t.weight, t.size),
 		widgets.Grid2(t.line, t.spacing),

@@ -9,8 +9,9 @@ import (
 
 // effectsSection lists shadows and blurs.
 type effectsSection struct {
-	c   ctx
-	add *widgets.IconButton
+	c     ctx
+	add   *widgets.IconButton
+	style *stylePicker
 }
 
 // effectRow is the controls of one effect.
@@ -27,7 +28,7 @@ var (
 )
 
 func newEffectsSection(c ctx) *effectsSection {
-	e := &effectsSection{c: c}
+	e := &effectsSection{c: c, style: newStylePicker(c, model.StyleEffect)}
 	e.add = widgets.NewIconButton("plus", "Add effect", func() {
 		c.all("Add effect", func(n *model.Node) {
 			n.Effects = append(n.Effects, model.DropShadow(model.MustColor("#00000040"), 0, 4, 12, 0))
@@ -82,7 +83,7 @@ func (e *effectsSection) row(i int) *effectRow {
 		r.color = widgets.NewColorField(func() (model.Color, bool) {
 			fx, ok := e.effect(i)
 			return fx.Color, ok
-		}, func(c model.Color) { e.edit(i, "Effect color", func(fx *model.Effect) { fx.Color = c }) })
+		}, func(c model.Color) { e.edit(i, "Effect color", func(fx *model.Effect) { fx.Color = c }) }).Palette(e.c.docColors)
 		return r
 	})
 }
@@ -92,7 +93,7 @@ func (e *effectsSection) view() giode.Element {
 	if n == nil {
 		return nil
 	}
-	var rows []giode.Element
+	rows := []giode.Element{e.style.view()}
 	for i, fx := range n.Effects {
 		r := e.row(i)
 		rows = append(rows, giode.Row(giode.Styles{Width: -1, Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},

@@ -14,22 +14,28 @@ import (
 // ColorField edits a color: a swatch that opens a picker below the row,
 // a hex field, and an opacity percentage. Create it once per color.
 type ColorField struct {
-	swatch *giode.PressableElement
-	hex    *input.Input
-	alpha  *NumberField
-	picker *colorpicker.ColorPicker
-	open   bool
-	get    func() (model.Color, bool)
-	set    func(model.Color)
-	shown  string
-	extra  []giode.Element
+	swatch  *giode.PressableElement
+	hex     *input.Input
+	alpha   *NumberField
+	picker  *colorpicker.ColorPicker
+	open    bool
+	get     func() (model.Color, bool)
+	set     func(model.Color)
+	shown   string
+	extra   []giode.Element
+	palette func() []string
 }
 
 // NewColorField returns a field; get reports the color and whether
 // there is a single one, set applies a new one.
 func NewColorField(get func() (model.Color, bool), set func(model.Color)) *ColorField {
 	f := &ColorField{get: get, set: set}
-	f.swatch = giode.Pressable(f.swatchView).Label("Pick color").OnClick(func(giode.ClickEvent) { f.open = !f.open })
+	f.swatch = giode.Pressable(f.swatchView).Label("Pick color").OnClick(func(giode.ClickEvent) {
+		f.open = !f.open
+		if f.open && f.palette != nil {
+			f.picker.Presets(f.palette()...)
+		}
+	})
 	st := theme.Field
 	f.hex = giode.Input.Text("", st).Label("Hex color")
 	f.hex.Submit(func(string) { f.applyHex() }).OnBlur(f.applyHex)
@@ -53,6 +59,13 @@ func NewColorField(get func() (model.Color, bool), set func(model.Color)) *Color
 		f.shown = mc.Hex()
 		f.set(mc)
 	})
+	return f
+}
+
+// Palette sets where the picker's swatches come from (the document's
+// colors), read each time it opens.
+func (f *ColorField) Palette(fn func() []string) *ColorField {
+	f.palette = fn
 	return f
 }
 
@@ -85,7 +98,7 @@ func (f *ColorField) swatchView(s giode.PressState) giode.Element {
 	c, ok := f.get()
 	fill := "transparent"
 	if ok {
-		fill = c.WithAlpha(1).Hex()
+		fill = c.Opaque().Hex()
 	}
 	return giode.Box(giode.Styles{Width: 22, Height: 22, BorderRadius: 5, Background: fill,
 		BorderWidth: 1, BorderColor: "theme.border", Cursor: giode.CursorPointer})
@@ -96,13 +109,13 @@ func (f *ColorField) Layout(gtx giode.Context) giode.Dimensions {
 	c, ok := f.get()
 	hex := "Mixed"
 	if ok {
-		hex = strings.TrimPrefix(strings.ToUpper(c.WithAlpha(1).Hex()), "#")
+		hex = strings.TrimPrefix(strings.ToUpper(c.Opaque().Hex()), "#")
 	}
 	if !f.hex.Focused() && f.hex.Text() != hex {
 		f.hex.SetText(hex)
 	}
-	if ok && f.shown != c.WithAlpha(1).Hex() {
-		f.shown = c.WithAlpha(1).Hex()
+	if ok && f.shown != c.Opaque().Hex() {
+		f.shown = c.Opaque().Hex()
 		f.picker.SetValue(f.shown)
 	}
 	row := []giode.Element{f.swatch, giode.Box(giode.Styles{FlexGrow: 1}, f.hex), giode.Box(giode.Styles{Width: 64}, f.alpha)}
