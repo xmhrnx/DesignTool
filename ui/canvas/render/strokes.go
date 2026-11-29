@@ -37,6 +37,19 @@ func (pt *painter) strokes(n *model.Node) {
 	if len(path) == 0 {
 		return
 	}
+	if bands := rectStrokeBands(n, w); bands != nil {
+		b := path.Bounds().Inset(w)
+		for _, r := range bands {
+			st := pushRect(pt.ops, r)
+			for _, p := range n.Strokes {
+				if p.Visible() {
+					pt.fill(p, b.W, b.H)
+				}
+			}
+			st.Pop()
+		}
+		return
+	}
 	if len(n.Stroke.Dashes) > 0 {
 		path = geom.Dash(geom.Flatten(path, 0.25), n.Stroke.Dashes)
 	}

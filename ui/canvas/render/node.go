@@ -33,7 +33,7 @@ func (pt *painter) drawNode(n *model.Node, text *TextEngine, skip *model.Node) {
 	}
 	shape := Outline(n, 0)
 	if len(shape) > 0 && !IsOpenPath(n) && len(n.Fills) > 0 {
-		st := clip.Outline{Path: pathSpec(pt.ops, shape)}.Op().Push(pt.ops)
+		st := pushShape(pt.ops, n, shape)
 		for _, f := range n.Fills {
 			if f.Visible() {
 				pt.fill(f, n.W, n.H)
@@ -45,7 +45,7 @@ func (pt *painter) drawNode(n *model.Node, text *TextEngine, skip *model.Node) {
 	if len(n.Children) > 0 {
 		var cl clip.Stack
 		if n.ClipContent && len(shape) > 0 {
-			cl = clip.Outline{Path: pathSpec(pt.ops, shape)}.Op().Push(pt.ops)
+			cl = pushShape(pt.ops, n, shape)
 		}
 		for _, c := range n.Children {
 			pt.drawNode(c, text, skip)
