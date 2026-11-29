@@ -14,6 +14,7 @@ var toolGroups = [][]string{
 	{"tool.rect", "tool.ellipse", "tool.line", "tool.polygon", "tool.star"},
 	{"tool.pen", "tool.text", "tool.comment"},
 	{"insert.component", "insert.autolayout"},
+	{"view.present"},
 }
 
 // ToolStrip is the row of tool buttons in the top bar.

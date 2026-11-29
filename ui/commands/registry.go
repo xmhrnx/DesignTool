@@ -39,6 +39,7 @@ type Host interface {
 	OpenRecent(path string)
 	ShowShare()
 	ShowComments()
+	Present()
 }
 
 // Registry holds the commands in menu order.

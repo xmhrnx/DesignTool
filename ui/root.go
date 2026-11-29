@@ -13,6 +13,7 @@ import (
 	"designtool/ui/inspector"
 	"designtool/ui/panels/left"
 	"designtool/ui/panels/right"
+	"designtool/ui/present"
 	"designtool/ui/session"
 	"designtool/ui/shell"
 )
@@ -31,6 +32,8 @@ type root struct {
 	shortcuts *dialogs.Shortcuts
 	about     *dialogs.About
 	share     *dialogs.Share
+	player    *present.Player
+	playing   bool
 	showLeft  bool
 	showRight bool
 	mcpAddr   string
@@ -49,6 +52,7 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 	r.shortcuts = dialogs.NewShortcuts(r.reg)
 	r.about = dialogs.NewAbout(logo, mcpAddr)
 	r.share = dialogs.NewShare(s)
+	r.player = present.New(s, s.Canvas.Scene(), func() { r.playing = false })
 	design := inspector.New(s, r.reg, inspector.Hooks{ShowVariables: r.ShowVariables, Export: r.Export})
 	r.right = right.New(design, right.NewPrototypeTab(s), right.NewCodeTab(s), right.NewCommentsTab(s))
 	s.Canvas.Comments().OnOpen = func() {
@@ -70,6 +74,14 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 
 // view is the whole window, rebuilt every frame.
 func (r *root) view() giode.Element {
+	if r.playing {
+		giode.Shortcuts(
+			giode.Shortcut("Esc", r.player.Exit),
+			giode.Shortcut("Backspace", func() { r.player.Back() }),
+			giode.Shortcut("R", r.player.Restart),
+		)
+		return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: "#1b1b1f"}, r.top, r.player, r.s.Toaster)
+	}
 	r.reg.Shortcuts()
 	r.watchKeys()
 	middle := []giode.Element{}
@@ -108,6 +120,15 @@ func (r *root) ShowPalette() { r.palette.Show() }
 
 // ShowShortcuts opens the shortcuts list.
 func (r *root) ShowShortcuts() { r.shortcuts.Show() }
+
+// Present plays the prototype from the selected frame or a flow start.
+func (r *root) Present() {
+	if !r.player.Start("") {
+		r.s.Notify("Add a frame to present")
+		return
+	}
+	r.playing = true
+}
 
 // ShowShare opens the share dialog.
 func (r *root) ShowShare() { r.share.Show() }

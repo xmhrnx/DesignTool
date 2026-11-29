@@ -130,3 +130,22 @@ func abs(f float64) float64 {
 	}
 	return f
 }
+
+// DrawNode adds one top-level layer to ops under view (its page
+// coordinates to screen pixels), using the same cached recording as the
+// page. For presenting single frames.
+func (s *Scene) DrawNode(ops *op.Ops, doc *model.Document, n *model.Node, view geom.Affine) {
+	s.frame++
+	e := s.entries[n]
+	if e == nil {
+		e = &entry{}
+		s.entries[n] = e
+	}
+	if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != nil || e.outline != 0 {
+		s.record(e, doc, n, nil, 0)
+	}
+	e.used = s.frame
+	t := op.Affine(affine(view)).Push(ops)
+	e.call.Add(ops)
+	t.Pop()
+}

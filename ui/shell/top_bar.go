@@ -35,6 +35,7 @@ func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string, logo 
 		Background: "transparent", BorderColor: "transparent", Padding: giode.SymmetricInset(6, 4), Width: 120, TextAlign: giode.TextAlignEnd})
 	t.export = widgets.NewIconButton("download", "Export  "+giode.FormatShortcut("Mod+Shift+E"), func() { reg.Exec("file.export") })
 	t.share = widgets.NewTextButton("Share", "share", true, func() { reg.Exec("file.share") })
+
 	t.ai = aiBadge(mcpAddr)
 	t.frame = giode.TitleBar(s.App, "", giode.Styles{Background: "theme.chrome", Height: theme.TopBarHeight,
 		BorderWidth: 1, BorderColor: "theme.border"}).

@@ -2,6 +2,7 @@ package canvas
 
 import (
 	"designtool/internal/geom"
+	"designtool/ui/canvas/render"
 	"designtool/ui/canvas/viewport"
 )
 
@@ -67,3 +68,6 @@ func (c *Canvas) ToggleOutline() { c.scene.Outline = !c.scene.Outline }
 
 // Outline reports whether outline mode is on.
 func (c *Canvas) Outline() bool { return c.scene.Outline }
+
+// Scene is the renderer, shared with the prototype player.
+func (c *Canvas) Scene() *render.Scene { return c.scene }
