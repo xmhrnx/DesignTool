@@ -62,7 +62,7 @@ radius: n | [tl,tr,br,bl]; shadow: "sm"|"md"|"lg"|"xl"|{x,y,blur,spread,color,in
 Auto layout (frames/components): layout:"row"|"column"|"grid" (grid takes columns, rows, rowGap), gap:n|"auto", padding:n|[v,h]|[t,r,b,l],
   justify (main axis): start|center|end|between, align (cross axis): start|center|end|stretch, wrap:bool
 Children in auto layout: grow:true (fill main axis), width/height:"fill", absolute:true
-Text: text, fontSize, fontWeight (100-900|"bold"|"semibold"|"medium"), font, italic, lineHeight (px, or multiplier <4), textAlign, color
+Text: text, fontSize, fontWeight (100-900|"bold"|"semibold"|"medium"), font, italic, lineHeight (px, or multiplier <4), letterSpacing (px), textAlign, color
 Shapes: points (polygon/star), inner (star inner radius 0-1), path (vector: SVG path data in the layer box)
 Instances: component (ID or name), props {propName: value}
 Constraints (non auto layout parents): constrainH: left|right|both|center|scale, constrainV: top|bottom|both|center|scale

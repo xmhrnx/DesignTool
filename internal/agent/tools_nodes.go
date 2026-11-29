@@ -270,7 +270,7 @@ func mergeKey(next, built *model.Node, key string) {
 		case "rowGap":
 			l.CounterGap = b.CounterGap
 		}
-	case "text", "fontSize", "fontWeight", "font", "italic", "lineHeight", "textAlign":
+	case "text", "fontSize", "fontWeight", "font", "italic", "lineHeight", "letterSpacing", "textAlign":
 		if next.Text == nil || built.Text == nil {
 			return
 		}
@@ -286,6 +286,8 @@ func mergeKey(next, built *model.Node, key string) {
 			t.Style.FontFamily = b.Style.FontFamily
 		case "italic":
 			t.Style.Italic = b.Style.Italic
+		case "letterSpacing":
+			t.Style.LetterSpacing = b.Style.LetterSpacing
 		case "lineHeight":
 			t.Style.LineHeight = b.Style.LineHeight
 		case "textAlign":
@@ -366,7 +368,7 @@ var specFields = map[string][]string{
 	"radius": {"cornerRadius", "cornerRadii"}, "shadow": {"effects"}, "blur": {"effects"}, "clip": {"clipContent"},
 	"layout": {"layout"}, "gap": {"layout"}, "padding": {"layout"}, "align": {"layout"}, "justify": {"layout"}, "wrap": {"layout"}, "columns": {"layout"}, "rows": {"layout"}, "rowGap": {"layout"},
 	"text": {"text"}, "fontSize": {"text"}, "fontWeight": {"text"}, "font": {"text"}, "italic": {"text"},
-	"lineHeight": {"text"}, "textAlign": {"text"}, "color": {"fills"},
+	"lineHeight": {"text"}, "letterSpacing": {"text"}, "textAlign": {"text"}, "color": {"fills"},
 	"points": {"pointCount"}, "inner": {"innerRadius"}, "path": {"pathData"},
 	"constrainH": {"constraints"}, "constrainV": {"constraints"}, "bind": {"bindings"},
 	"absolute": {"layoutChild"}, "grow": {"layoutChild"},

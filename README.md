@@ -30,6 +30,9 @@ Packages for Windows, macOS and Linux build with the Giode CLI, which reads `gio
 giode build desktop
 ```
 
+Builds made this way use Giode's patched Gio, which delivers trackpad pinches on macOS and
+Linux; with `go run`, pinch-to-zoom only works on Windows (Ctrl/⌘+scroll zooms everywhere).
+
 ## Working together
 
 **Share** (top bar) hosts the open file: other people join with the address and token it shows

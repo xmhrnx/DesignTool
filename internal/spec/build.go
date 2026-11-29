@@ -282,6 +282,7 @@ func applyText(n *model.Node, s Node) error {
 		st.FontFamily = s.Font
 	}
 	st.Italic = s.Italic
+	st.LetterSpacing = s.LetterSpacing
 	if s.LineHeight > 0 {
 		st.LineHeight = s.LineHeight
 		if s.LineHeight < 4 {

@@ -33,6 +33,7 @@ func Describe(n *model.Node, depth int) Node {
 			s.FontWeight = w
 		}
 		s.Italic = n.Text.Style.Italic
+		s.LetterSpacing = n.Text.Style.LetterSpacing
 		if a := n.Text.Style.Align; a != "" && a != model.TextLeft {
 			s.TextAlign = strings.ToLower(string(a))
 		}

@@ -86,14 +86,17 @@ func (t *TextEngine) layout(s string, st model.TextStyle, maxWidth float64) text
 	case model.TextRight:
 		align = text.End
 	}
-	mw := math.MaxInt32 / 4
+	mw, minW := math.MaxInt32/4, 0
 	if maxWidth > 0 {
+		// Gio aligns lines within MinWidth.
 		mw = int(math.Ceil(maxWidth))
+		minW = mw
 	}
 	t.shaper.LayoutString(text.Parameters{
 		Font:       fontOf(st),
 		PxPerEm:    fixed.Int26_6(size * 64),
 		MaxWidth:   mw,
+		MinWidth:   minW,
 		Alignment:  align,
 		WrapPolicy: text.WrapWords,
 		LineHeight: fixed.Int26_6(lh * 64),
@@ -117,6 +120,11 @@ func (t *TextEngine) layout(s string, st model.TextStyle, maxWidth float64) text
 	if len(cur.glyphs) > 0 {
 		out.lines = append(out.lines, cur)
 	}
+	if ls := float32(st.LetterSpacing); ls != 0 {
+		for i := range out.lines {
+			spaceLine(&out.lines[i], ls, st.Align, maxWidth > 0)
+		}
+	}
 	for _, l := range out.lines {
 		out.width = math.Max(out.width, float64(l.width))
 	}
@@ -125,6 +133,30 @@ func (t *TextEngine) layout(s string, st model.TextStyle, maxWidth float64) text
 		out.width = math.Max(out.width, maxWidth)
 	}
 	return out
+}
+
+// spaceLine adds ls after every glyph but the last of a line, as the
+// line was already broken without it, and keeps its alignment.
+func spaceLine(l *textLine, ls float32, align model.TextAlign, wrapped bool) {
+	n := len(l.glyphs)
+	if n < 2 {
+		return
+	}
+	added := ls * float32(n-1)
+	shift := float32(0)
+	if wrapped {
+		switch align {
+		case model.TextCenter:
+			shift = -added / 2
+		case model.TextRight:
+			shift = -added
+		}
+	}
+	for k := range l.glyphs {
+		l.glyphs[k].X += fixed.Int26_6((shift + ls*float32(k)) * 64)
+	}
+	l.origin.X += shift
+	l.width += added
 }
 
 // Measure implements autolayout.Measurer.

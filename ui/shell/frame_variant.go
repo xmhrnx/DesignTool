@@ -1,13 +1,10 @@
 package shell
 
-import "github.com/xmhrnx/giode"
+import (
+	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/components/titlebar"
+)
 
 // frameVariant picks the window frame of the platform: traffic lights on
-// the left on macOS, caption buttons on the right elsewhere. Giode has
-// no Linux (GNOME/KDE) look yet, so Linux uses the Windows-style one.
-func frameVariant() giode.TitleBarVariant {
-	if giode.IsPlatform(giode.PlatformMacOS) {
-		return giode.TitleBarMac
-	}
-	return giode.TitleBarWindows
-}
+// macOS, a GNOME or KDE title bar on Linux, caption buttons on Windows.
+func frameVariant() giode.TitleBarVariant { return titlebar.SystemVariant() }

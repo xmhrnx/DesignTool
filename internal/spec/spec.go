@@ -40,14 +40,15 @@ type Node struct {
 	Grow     bool    `json:"grow,omitempty" description:"fill the parent's main axis"`
 
 	// Text.
-	Text       string  `json:"text,omitempty"`
-	FontSize   float64 `json:"fontSize,omitempty"`
-	FontWeight any     `json:"fontWeight,omitempty" description:"100-900 or 'bold', 'semibold', 'medium'"`
-	Font       string  `json:"font,omitempty"`
-	Italic     bool    `json:"italic,omitempty"`
-	LineHeight float64 `json:"lineHeight,omitempty"`
-	TextAlign  string  `json:"textAlign,omitempty" description:"left, center, right"`
-	Color      string  `json:"color,omitempty" description:"text color"`
+	Text          string  `json:"text,omitempty"`
+	FontSize      float64 `json:"fontSize,omitempty"`
+	FontWeight    any     `json:"fontWeight,omitempty" description:"100-900 or 'bold', 'semibold', 'medium'"`
+	Font          string  `json:"font,omitempty"`
+	Italic        bool    `json:"italic,omitempty"`
+	LineHeight    float64 `json:"lineHeight,omitempty"`
+	LetterSpacing float64 `json:"letterSpacing,omitempty" description:"extra px after each character; negative tightens"`
+	TextAlign     string  `json:"textAlign,omitempty" description:"left, center, right"`
+	Color         string  `json:"color,omitempty" description:"text color"`
 
 	// Shapes.
 	Points int     `json:"points,omitempty"`

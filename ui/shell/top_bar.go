@@ -41,8 +41,8 @@ func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string, logo 
 		BorderWidth: 1, BorderColor: "theme.border"}).
 		Variant(frameVariant()).
 		Icon(giode.IconImage(logo, giode.Styles{Width: 22, Height: 22})).
-		Leading(t.leading()).
-		Trailing(t.trailing())
+		Leading(t.leading()...).
+		Trailing(t.trailing()...)
 	return t
 }
 
@@ -62,19 +62,21 @@ func (t *TopBar) Layout(gtx giode.Context) giode.Dimensions {
 	return t.frame.Layout(gtx)
 }
 
-// leading is what follows the window controls: the logo, the menus and
-// the tools.
-func (t *TopBar) leading() giode.Element {
-	return giode.Row(giode.Styles{Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-		t.menus, giode.Box(giode.Styles{Width: 1, Height: 18, Background: "theme.divider", Margin: giode.SymmetricInset(6, 0)}), t.tools)
+// leading is what follows the window controls: the menus and the
+// tools, as separate elements so the title bar can move what doesn't
+// fit into its overflow panel.
+func (t *TopBar) leading() []giode.Element {
+	return []giode.Element{t.menus, giode.Box(giode.Styles{Width: 1, Height: 18, Background: "theme.divider"}), t.tools}
 }
 
-// trailing is what comes before the window controls.
-func (t *TopBar) trailing() giode.Element {
-	return giode.Raw(func(gtx giode.Context) giode.Dimensions {
-		return giode.Row(giode.Styles{Gap: 4, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, Padding: giode.Inset{Right: 4}},
-			t.name, dirtyDot(t.s.Editor.Dirty), peopleStack(t.s), t.ai, t.zoom, t.export, t.share).Layout(gtx)
-	})
+// trailing is what comes before the window controls, one element each.
+func (t *TopBar) trailing() []giode.Element {
+	return []giode.Element{
+		t.name,
+		giode.Raw(func(gtx giode.Context) giode.Dimensions { return dirtyDot(t.s.Editor.Dirty).Layout(gtx) }),
+		giode.Raw(func(gtx giode.Context) giode.Dimensions { return peopleStack(t.s).Layout(gtx) }),
+		t.ai, t.zoom, t.export, t.share,
+	}
 }
 
 // dirtyDot marks unsaved changes.

@@ -24,7 +24,7 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 - [ ] Shared team libraries (publish and consume components, variables, styles)
 
 ## 2. Canvas and navigation
-- [x] Infinite GPU canvas (Gio): pan with scroll, space+drag, middle drag or the hand tool; zoom with Ctrl/⌘+scroll (trackpad pinch needs gesture support in Giode)
+- [x] Infinite GPU canvas (Gio): pan with scroll, space+drag, middle drag or the hand tool; zoom with Ctrl/⌘+scroll or a trackpad pinch (pinch on macOS and Linux needs a build made with `giode build`)
 - [x] Zoom in/out steps, 100 %, zoom to fit, zoom to selection; camera remembered per page
 - [x] Rulers (Shift+R) that mark the selection's extent
 - [x] Pixel grid from 800 % up
@@ -42,7 +42,7 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 - [x] Rectangles with per-corner radii, ellipses, lines, polygons, stars
 - [x] Vector paths (any SVG path data); pen tool with curves (drag to pull handles; Shift constrains to 45°); Enter edits the points of any vector, Ctrl/⌘+E flattens shapes to vectors
 - [x] Text: family, size, weight, italic, line height, alignment, decoration, case, auto width / auto height / fixed
-- [~] Letter spacing is stored and exported but not drawn on the canvas
+- [x] Letter spacing, drawn on the canvas and exported
 - [x] Images as image fills (fill, fit, crop, tile, stretch), from file import, paste or drag and drop
 - [x] Layers panel: virtualized tree, rename (double click), show/hide, lock, select, reveal the canvas selection
 - [x] Reordering and reparenting on the canvas (drag into frames, auto-layout reordering), with the Arrange commands, and by drag and drop in the layers tree
@@ -149,7 +149,7 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 ## 13. App
 - [x] White light theme by default, dark theme (Ctrl/⌘+Shift+D or View ▸ Theme)
 - [x] Following the system theme (View ▸ Theme ▸ System)
-- [x] Custom window frame per OS (macOS traffic lights, Windows caption buttons; Linux uses the Windows style until Giode has a Linux variant)
+- [x] Custom window frame per OS (macOS traffic lights, Windows caption buttons; GNOME or KDE title bars on Linux); items that don't fit move into an overflow menu
 - [x] App icon on a white tile (SVG source and PNGs from 16 to 1024 px)
 - [~] Desktop packages through the Giode CLI (`giode build desktop`); built and run on Linux here, not yet packaged for Windows/macOS
 - [ ] Web build
