@@ -2,8 +2,9 @@
 
 A desktop tool for designing interfaces, written in Go with the [Giode](https://github.com/xmhrnx/giode)
 UI library. It covers pages, frames, auto layout, components with variants, variables with
-modes, a wireframe kit, prototyping links, import from SVG and Figma, and export to HTML/CSS,
-React, Giode Go code, SVG, PNG and design tokens. AI agents can drive all of it over MCP, in
+modes, a wireframe kit, prototyping with a play mode, whiteboarding (sticky notes, connectors), version history, import
+from SVG, Figma and Sketch, and export to HTML/CSS, React, Giode Go code, SVG, PNG, PDF and design
+tokens. AI agents can drive all of it over MCP, in
 the open app or headless.
 
 ![icon](assets/icon/icon-128.png)
@@ -49,6 +50,7 @@ designtool file.dtool           # the app, with a file
 designtool mcp --stdio file.dtool   # headless MCP server for agents
 designtool export -format react -out ./out file.dtool
 designtool export -format png -scale 2 -out shot.png file.dtool
+designtool export -format pdf -out screens.pdf file.dtool
 designtool serve -addr 0.0.0.0:7700 -token TOKEN file.dtool   # shared session, headless
 designtool join -name Grace -token TOKEN 192.168.1.20:7700     # the app, joined to a session
 ```
@@ -57,11 +59,14 @@ designtool join -name Grace -token TOKEN 192.168.1.20:7700     # the app, joined
 
 | Do | How |
 | --- | --- |
-| Tools | V move, F frame, Shift+S section, R rectangle, O ellipse, L line, Shift+P polygon, Shift+X star, P pen, T text, H hand |
+| Tools | V move, F frame, Shift+S section, R rectangle, O ellipse, L line, Shift+P polygon, Shift+X star, P pen, T text, S sticky note, X connector, C comment, H hand |
 | Navigate | scroll to pan, space+drag or middle drag, Ctrl/⌘+scroll to zoom, Shift+1 fit, Shift+2 selection, Ctrl/⌘+0 100 % |
 | Select | click, Shift+click, drag a marquee, double click to go inside groups or edit text, Ctrl/⌘+click to pick the innermost layer, Esc to go back out |
 | Edit | drag to move (into frames too), Alt+drag duplicates, handles resize (Shift keeps ratio, Alt from center), drag just outside a corner to rotate, arrows nudge |
-| Structure | Ctrl/⌘+G group, Ctrl/⌘+Alt+G frame, Shift+A auto layout, Ctrl/⌘+Alt+K component |
+| Structure | Ctrl/⌘+G group, Ctrl/⌘+Alt+G frame, Shift+A auto layout, Ctrl/⌘+Alt+K component, Alt+Shift+U/S/I/X boolean union/subtract/intersect/exclude |
+| Vectors | Enter edits points, Ctrl/⌘+E flattens a shape to a vector |
+| View | Ctrl/⌘+Alt+O outline, Shift+M minimap, Shift+R rulers (drag guides out of them), Ctrl/⌘+Alt+Enter present |
+| Versions | Ctrl/⌘+Alt+Shift+S saves a version; File ▸ Version history restores one |
 | Comments | C to place one, Shift+C to show or hide pins, Ctrl/⌘+Alt+C for the Chat tab |
 | Share | Ctrl/⌘+Alt+S to host or join a live session |
 | Everything else | Ctrl/⌘+K command palette, Ctrl/⌘+/ shortcut list, right click on the canvas |
@@ -77,15 +82,16 @@ main.go                 entry point → internal/cli
 assets/                 app icon (SVG + PNGs on a white tile), UI icon set (SVG)
 docs/                   feature list, AI guide
 internal/               no UI imports; unit tested
-  geom/                 vectors, rectangles, affine transforms, SVG path parsing, flattening, dashes
+  geom/                 vectors, rectangles, affine transforms, SVG path parsing, flattening, dashes,
+                        boolean operations, path point editing
   model/                the document: pages, nodes, paints, effects, text, auto layout, components, variables, styles
   editor/               every change: transactions, undo/redo, structure, components, variables, styles, clipboard
   autolayout/           auto layout engine, group fitting, constraints, text measuring interface
   spec/                 the compact layer spec agents and templates build with
   hittest/              picking layers under the pointer and in marquees
   wireframe/            wireframe blocks, screen templates, device presets
-  codegen/              HTML/CSS, React, Giode, SVG, tokens generators (+ shared helpers)
-  importer/             SVG and Figma JSON importers
+  codegen/              HTML/CSS, React, Giode, SVG, PDF, tokens generators (+ shared helpers)
+  importer/             SVG, Figma JSON and Sketch importers
   raster/               headless renderer for PNG export and agents
   ingest/               opening files and importing them into a document
   agent/                MCP tools over the editor, with per-agent identity

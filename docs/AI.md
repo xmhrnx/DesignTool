@@ -82,8 +82,8 @@ Every change is one undo step; `undo` and `redo` work for agents too.
 - Sizes are numbers, `"hug"` or `"fill"`; frames with a `layout` hug their content unless sized.
 - `fill` is a color, a gradient `{"type": "linear", "angle": 90, "stops": ["#..", "#.."]}`, or a list.
 - `shadow` is `sm`, `md`, `lg`, `xl` or `{x, y, blur, spread, color, inner}`.
-- `layout` is `row` or `column`; `justify` is start/center/end/between; `align` is
-  start/center/end/stretch; `gap: "auto"` spaces children apart.
+- `layout` is `row`, `column` or `grid` (with `columns`, `rows`, `rowGap`); `justify` is
+  start/center/end/between; `align` is start/center/end/stretch; `gap: "auto"` spaces children apart.
 - Instances: `{"type": "instance", "component": "Button", "props": {"Label": "Buy"}}`.
 - Variables: `"bind": {"fill": "color/brand"}`.
 
@@ -96,7 +96,11 @@ Document and pages: `document_info`, `spec_reference`, `add_page`, `set_page`, `
 
 Layers: `get_tree`, `get_node`, `find_layers`, `build`, `update`, `patch_node`, `set_bounds`,
 `delete`, `select`, `get_selection`, `move_layers`, `nudge`, `rotate`, `duplicate`, `group`,
-`ungroup`, `align`, `reorder`.
+`ungroup`, `align`, `reorder`, `boolean` (union/subtract/intersect/exclude), `flatten`.
+
+Whiteboarding: `add_sticky`, `connect` (connectors follow the layers they join).
+
+Versions: `save_version` (do this before large changes), `list_versions`, `restore_version`.
 
 Components: `create_component`, `create_instance`, `detach_instance`, `reset_instance`,
 `add_component_property`, `set_instance_property`, `combine_as_variants`, `set_variant`,
@@ -112,8 +116,8 @@ Comments and team: `list_comments`, `get_comment`, `add_comment`, `reply_comment
 
 Wireframes: `list_wireframe_kit`, `insert_wireframe`, `insert_template`, `create_frame`.
 
-Files and output: `import` (SVG, PNG, JPEG, Figma JSON, `.dtool`, or inline SVG/JSON),
-`export_code`, `render_png`, `save`, `open`, `undo`, `redo`, `zoom`.
+Files and output: `import` (SVG, PNG, JPEG, Figma JSON, Sketch, `.dtool`, or inline SVG/JSON),
+`export_code`, `render_png`, `export_pdf`, `save`, `open`, `undo`, `redo`, `zoom`.
 
 In the app, Giode adds `ui_snapshot`, `screenshot`, `ui_click`, `ui_type`, `ui_pointer`,
 `ui_key`, `set_theme`, `window`, `frame_stats` and more, so an agent can also use the
