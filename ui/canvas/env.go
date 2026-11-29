@@ -33,6 +33,8 @@ func (c *Canvas) Escape() {
 	switch {
 	case c.text.editing != nil:
 		c.text.finish()
+	case c.kind == tools.Vector:
+		c.SetTool(tools.Select)
 	case c.kind != tools.Select:
 		c.SetTool(tools.Select)
 	case c.scope != nil:

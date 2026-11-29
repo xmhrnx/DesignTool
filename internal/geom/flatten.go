@@ -106,3 +106,23 @@ func polyline(l []Vec) Path {
 	}
 	return p
 }
+
+// TightBounds is the box of the drawn path itself, not of its control
+// points, measured on a fine flattening.
+func (p Path) TightBounds() Rect {
+	var b Rect
+	first := true
+	for _, line := range Flatten(p, 0.05) {
+		for _, v := range line {
+			r := Rect{X: v.X, Y: v.Y}
+			if first {
+				b, first = r, false
+				continue
+			}
+			x0, y0 := math.Min(b.X, r.X), math.Min(b.Y, r.Y)
+			x1, y1 := math.Max(b.X+b.W, r.X), math.Max(b.Y+b.H, r.Y)
+			b = Rect{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
+		}
+	}
+	return b
+}

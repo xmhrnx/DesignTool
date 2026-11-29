@@ -10,7 +10,7 @@ type Page struct {
 	FlowStarts []FlowStart `json:"flowStarts,omitempty"`
 	// Guides are ruler guides across the page.
 	Guides []Guide `json:"guides,omitempty"`
-	rev        uint64
+	rev    uint64
 }
 
 // FlowStart names a prototype entry point.

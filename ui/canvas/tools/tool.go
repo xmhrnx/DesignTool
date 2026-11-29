@@ -28,6 +28,7 @@ const (
 	Text      Kind = "text"
 	Hand      Kind = "hand"
 	Comment   Kind = "comment"
+	Vector    Kind = "vector" // editing a vector's points
 )
 
 // Pointer is one pointer event as tools see it.
@@ -50,6 +51,7 @@ type Env interface {
 	SetScope(n *model.Node)
 	Feedback() *Feedback
 	NewComment(at geom.Vec, anchor *model.Node)
+	EditPath() bool
 }
 
 // Tool handles the pointer for one tool.
@@ -60,6 +62,14 @@ type Tool interface {
 	Move(p Pointer)
 	Cancel()
 	Cursor(p Pointer) pointer.Cursor
+}
+
+// AnchorMark is a path point to draw, with its handles, in page
+// coordinates.
+type AnchorMark struct {
+	At, In, Out   geom.Vec
+	HasIn, HasOut bool
+	Selected      bool
 }
 
 // Guide is a snapping line to draw, in document units.
@@ -74,8 +84,8 @@ type Feedback struct {
 	Hover     *model.Node
 	Marquee   *geom.Rect
 	Guides    []Guide
-	PenPoints []geom.Vec
-	PenHover  *geom.Vec
+	PenPath   geom.Path    // the path being drawn or edited, page coordinates
+	Anchors   []AnchorMark // its points and handles
 	DropInto  *model.Node
 	Insert    *[2]geom.Vec // auto layout insertion line
 	Measuring bool

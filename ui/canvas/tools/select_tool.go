@@ -84,6 +84,11 @@ func (t *selectTool) doubleClick(hit *model.Node, p Pointer) {
 		t.env.EditText(hit)
 		return
 	}
+	if hit.Type == model.TypeVector {
+		e.Select(hit.ID)
+		t.env.EditPath()
+		return
+	}
 	if len(hit.Children) > 0 {
 		t.env.SetScope(hit)
 		if inner := hittest.At(e.Page(), p.Doc, hittest.Options{Scope: hit}); inner != nil && inner != hit {

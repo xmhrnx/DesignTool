@@ -45,19 +45,3 @@ func insertion(c *Context) {
 		line(c.Ops, c.toScreen(l[0]), c.toScreen(l[1]), 2.5*c.Px, accent)
 	}
 }
-
-// pen draws the path being drawn and the rubber band to the pointer.
-func pen(c *Context) {
-	pts := c.Feedback.PenPoints
-	for i, p := range pts {
-		s := c.toScreen(p)
-		if i > 0 {
-			line(c.Ops, c.toScreen(pts[i-1]), s, 1.5*c.Px, accent)
-		}
-		circle(c.Ops, s, 4*c.Px, accent)
-		circle(c.Ops, s, 2.5*c.Px, white)
-	}
-	if h := c.Feedback.PenHover; h != nil && len(pts) > 0 {
-		line(c.Ops, c.toScreen(pts[len(pts)-1]), c.toScreen(*h), c.Px, withAlpha(accent, 0xa0))
-	}
-}

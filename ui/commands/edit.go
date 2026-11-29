@@ -23,10 +23,19 @@ func (r *Registry) editCommands() {
 	r.add(&Command{ID: "edit.paste", Label: "Paste", Group: g, Shortcut: "Mod+V", Run: h.PasteFromSystem})
 	r.add(&Command{ID: "edit.duplicate", Label: "Duplicate", Group: g, Shortcut: "Mod+D", Enabled: r.hasSelection,
 		Run: func() { e.Duplicate(10, 10) }})
-	r.add(&Command{ID: "edit.delete", Label: "Delete", Group: g, Shortcut: "Delete", Icon: "trash", Enabled: r.hasSelection,
-		Run: func() { e.Delete(e.Selection()...) }})
-	r.add(&Command{ID: "edit.backspace", Label: "Delete", Group: "hidden", Shortcut: "Backspace", Enabled: r.hasSelection,
-		Run: func() { e.Delete(e.Selection()...) }})
+	del := func() {
+		if s.Canvas.EditingPath() {
+			s.Canvas.DeletePathPoint()
+			return
+		}
+		e.Delete(e.Selection()...)
+	}
+	r.add(&Command{ID: "edit.delete", Label: "Delete", Group: g, Shortcut: "Delete", Icon: "trash", Enabled: r.hasSelection, Run: del})
+	r.add(&Command{ID: "edit.backspace", Label: "Delete", Group: "hidden", Shortcut: "Backspace", Enabled: r.hasSelection, Run: del})
+	r.add(&Command{ID: "edit.path", Label: "Edit points", Group: g, Shortcut: "Enter", Icon: "pen", Enabled: r.hasSelection,
+		Run: func() { s.Canvas.EditPath() }})
+	r.add(&Command{ID: "edit.flatten", Label: "Flatten to vector", Group: g, Shortcut: "Mod+E", Enabled: r.hasSelection,
+		Run: func() { e.Flatten(e.Selection()...) }})
 	r.add(&Command{ID: "edit.selectAll", Label: "Select all", Group: g, Shortcut: "Mod+A", Run: e.SelectAll})
 	r.add(&Command{ID: "edit.deselect", Label: "Deselect / leave", Group: g, Shortcut: "Esc", Run: s.Canvas.Escape})
 	r.add(&Command{ID: "edit.palette", Label: "Command palette…", Group: g, Shortcut: "Mod+K", Icon: "search", Run: h.ShowPalette})
