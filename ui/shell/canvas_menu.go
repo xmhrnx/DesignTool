@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"designtool/ui/theme"
 	"github.com/xmhrnx/giode/components/menu"
 
 	"designtool/ui/commands"
@@ -19,7 +19,7 @@ var canvasMenuItems = []string{
 
 // NewCanvasMenu builds the canvas's right-click menu once.
 func NewCanvasMenu(reg *commands.Registry) *menu.Menu {
-	m := giode.Menu()
+	m := theme.Menu()
 	for _, id := range canvasMenuItems {
 		if id == "" {
 			m.Separator()

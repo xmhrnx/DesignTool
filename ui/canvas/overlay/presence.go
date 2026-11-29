@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"image/color"
+	"time"
 
 	"gioui.org/f32"
 	"gioui.org/op/clip"
@@ -15,6 +16,9 @@ import (
 func remoteSelections(c *Context) {
 	for _, p := range c.People.List {
 		if p.ID == c.People.Me || p.Page != c.Editor.PageID || len(p.Selection) == 0 {
+			continue
+		}
+		if p.Kind == model.AuthorAgent && time.Since(p.EditedAt) > AgentMarkTime {
 			continue
 		}
 		col := parseHex(p.Color)
@@ -36,6 +40,9 @@ func remoteSelections(c *Context) {
 		}
 	}
 }
+
+// AgentMarkTime is how long an agent's last edit stays outlined.
+const AgentMarkTime = 10 * time.Second
 
 // remoteCursors draws the other people's pointers.
 func remoteCursors(c *Context) {

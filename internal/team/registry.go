@@ -116,9 +116,10 @@ func (r *Registry) Agent(name, action string, nodes []string, page string) {
 		r.next++
 		r.people[cur.ID] = cur
 	}
-	cur.Action, cur.LastSeen = strings.ReplaceAll(action, "_", " "), time.Now()
+	cur.LastSeen = time.Now()
 	if len(nodes) > 0 {
-		cur.Selection, cur.Page = nodes, page
+		cur.Action = strings.ReplaceAll(action, "_", " ")
+		cur.Selection, cur.Page, cur.EditedAt = nodes, page, time.Now()
 	}
 	r.mu.Unlock()
 	r.changed()

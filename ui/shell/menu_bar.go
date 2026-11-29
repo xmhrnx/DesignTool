@@ -32,7 +32,7 @@ func NewMenuBar(reg *commands.Registry) *MenuBar {
 }
 
 func buildMenu(reg *commands.Registry, group string) *menu.Menu {
-	mn := giode.Menu()
+	mn := theme.Menu()
 	prevSection := ""
 	for _, c := range reg.Group(group) {
 		cmd := c
@@ -54,7 +54,7 @@ func buildMenu(reg *commands.Registry, group string) *menu.Menu {
 	}
 	if group == "File" {
 		if recent := prefs.Recent(); len(recent) > 0 {
-			sub := giode.Menu()
+			sub := theme.Menu()
 			for _, path := range recent {
 				p := path
 				sub.Item(filepath.Base(p), func() { reg.OpenRecent(p) })
@@ -65,7 +65,7 @@ func buildMenu(reg *commands.Registry, group string) *menu.Menu {
 	}
 	if group == "Insert" {
 		mn.Separator()
-		tools := giode.Menu()
+		tools := theme.Menu()
 		for _, c := range reg.Group("Tools") {
 			cmd := c
 			tools.Item(cmd.Label, cmd.Run).Shortcut(cmd.Shortcut)

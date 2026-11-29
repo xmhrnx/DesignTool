@@ -102,3 +102,32 @@ func SetName(name string) error {
 	}
 	return os.WriteFile(filepath.Join(dir, "name"), []byte(name), 0o644)
 }
+
+// Theme modes the user can pick.
+const (
+	ThemeSystem = "system"
+	ThemeLight  = "light"
+	ThemeDark   = "dark"
+)
+
+// Theme returns the chosen theme mode, ThemeSystem by default.
+func Theme() string {
+	if dir, err := Dir(); err == nil {
+		if data, err := os.ReadFile(filepath.Join(dir, "theme")); err == nil {
+			switch t := string(data); t {
+			case ThemeLight, ThemeDark:
+				return t
+			}
+		}
+	}
+	return ThemeSystem
+}
+
+// SetTheme saves the theme mode.
+func SetTheme(mode string) error {
+	dir, err := Dir()
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "theme"), []byte(mode), 0o644)
+}

@@ -1,6 +1,11 @@
 package commands
 
-import "github.com/xmhrnx/giode"
+import (
+	"github.com/xmhrnx/giode"
+
+	"designtool/internal/prefs"
+	"designtool/ui/theme"
+)
 
 func (r *Registry) viewCommands() {
 	c, h := r.s.Canvas, r.h
@@ -20,6 +25,18 @@ func (r *Registry) viewCommands() {
 	r.add(&Command{ID: "view.left", Label: "Layers panel", Group: g, Shortcut: "Mod+\\", Run: h.ToggleLeftPanel})
 	r.add(&Command{ID: "view.right", Label: "Inspector panel", Group: g, Shortcut: "Mod+Shift+\\", Run: h.ToggleRightPanel})
 	r.add(&Command{ID: "view.theme", Label: "Dark mode", Group: g, Shortcut: "Mod+Shift+D", Icon: "moon",
-		Run:     func() { giode.ToggleMode() },
+		Run: func() {
+			dark := giode.CurrentMode() != giode.ModeDark
+			theme.ApplyMode(dark)
+			r.s.Error(prefs.SetTheme(map[bool]string{true: prefs.ThemeDark, false: prefs.ThemeLight}[dark]))
+		},
 		Checked: func() bool { return giode.CurrentMode() == giode.ModeDark }})
+	r.add(&Command{ID: "view.themeSystem", Label: "Match system theme", Group: g,
+		Run: func() {
+			r.s.Error(prefs.SetTheme(prefs.ThemeSystem))
+			if dark, err := giode.SystemDarkMode(); err == nil {
+				theme.ApplyMode(dark)
+			}
+		},
+		Checked: func() bool { return prefs.Theme() == prefs.ThemeSystem }})
 }

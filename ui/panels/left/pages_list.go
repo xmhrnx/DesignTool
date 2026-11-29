@@ -37,7 +37,7 @@ func NewPagesList(s *session.Session) *PagesList {
 		p.renaming = ""
 		s.Editor.RenamePage(id, v)
 	})
-	p.menu = giode.Menu().
+	p.menu = theme.Menu().
 		Item("Rename", func() { p.startRename(p.menuFor) }).
 		Item("Duplicate", func() { s.Editor.DuplicatePage(p.menuFor) }).
 		Item("Move up", func() { p.move(-1) }).

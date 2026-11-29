@@ -32,6 +32,16 @@ func Run(o Options) error {
 		return err
 	}
 	theme.Install()
+	switch prefs.Theme() {
+	case prefs.ThemeDark:
+		theme.ApplyMode(true)
+	case prefs.ThemeLight:
+		theme.ApplyMode(false)
+	default:
+		if dark, err := giode.SystemDarkMode(); err == nil {
+			theme.ApplyMode(dark)
+		}
+	}
 	logo, _, err := image.Decode(bytes.NewReader(assets.AppIcon))
 	if err != nil {
 		return err
@@ -47,9 +57,15 @@ func Run(o Options) error {
 	if mcpEnabled() {
 		addr = mcpAddr()
 	}
-	root := newRoot(s, logo, addr)
+	var root *root
 	app := giode.New(giode.Config{
-		OnFileDrop: root.dropFiles,
+		OnFileDrop: func(paths []string) { root.dropFiles(paths) },
+		Frameless:  true,
+		OnSystemThemeChange: func(dark bool) {
+			if prefs.Theme() == prefs.ThemeSystem {
+				theme.ApplyMode(dark)
+			}
+		},
 		Title:      "Design Tool",
 		Size:       image.Pt(1440, 900),
 		MinSize:    image.Pt(900, 560),
@@ -60,6 +76,7 @@ func Run(o Options) error {
 		MCPOptions: giode.MCPOptions{Addr: mcpAddr()},
 	})
 	s.App = app
+	root = newRoot(s, logo, addr)
 	switch {
 	case o.Join != "":
 		root.share.JoinNow(o.Join, o.Token)

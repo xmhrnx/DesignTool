@@ -18,9 +18,7 @@ type SelectField struct {
 // and set applies a choice.
 func NewSelectField(labels, values []string, get func() string, set func(string)) *SelectField {
 	f := &SelectField{values: values, get: get}
-	st := theme.Field
-	st.Padding = giode.SymmetricInset(8, 5)
-	f.sel = giode.Input.Select(st, labels...)
+	f.sel = theme.Select(labels...)
 	f.sel.OnChange(func(i int) {
 		if i >= 0 && i < len(values) {
 			set(values[i])

@@ -21,6 +21,7 @@ type Participant struct {
 	Selection []string         `json:"selection,omitempty"` // layers selected or last edited
 	Action    string           `json:"action,omitempty"`    // what an agent last did
 	Host      bool             `json:"host,omitempty"`
+	EditedAt  time.Time        `json:"editedAt,omitzero"` // an agent's last change
 	LastSeen  time.Time        `json:"lastSeen"`
 }
 

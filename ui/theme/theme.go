@@ -46,3 +46,12 @@ func Install() {
 
 // Dark reports whether the dark mode is on.
 func Dark() bool { return giode.CurrentMode() == giode.ModeDark }
+
+// ApplyMode switches between the dark and light palettes.
+func ApplyMode(dark bool) {
+	if dark {
+		giode.SetMode(giode.ModeDark)
+	} else {
+		giode.SetMode(giode.ModeLight)
+	}
+}

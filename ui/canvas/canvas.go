@@ -10,6 +10,7 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/event"
 	"gioui.org/io/pointer"
+	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"image"
@@ -166,6 +167,7 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 		ShowComments: c.comments.Show, ActiveThread: c.comments.Active, Draft: c.draftPoint(),
 		CommentAt: c.ed.CommentPosition, People: c.participants(),
 	})
+	c.scheduleMarkExpiry(gtx)
 	event.Op(gtx.Ops, c)
 	c.cursor.Add(gtx.Ops)
 	c.text.layout(gtx)
@@ -232,4 +234,21 @@ func (c *Canvas) draftPoint() *geom.Vec {
 	}
 	at := c.comments.Draft.At
 	return &at
+}
+
+// scheduleMarkExpiry redraws when an agent's edit outline should fade.
+func (c *Canvas) scheduleMarkExpiry(gtx giode.Context) {
+	if c.people == nil {
+		return
+	}
+	list, _ := c.people()
+	var next time.Time
+	for _, p := range list {
+		if end := p.EditedAt.Add(overlay.AgentMarkTime); p.Kind == model.AuthorAgent && end.After(time.Now()) && (next.IsZero() || end.Before(next)) {
+			next = end
+		}
+	}
+	if !next.IsZero() {
+		gtx.Execute(op.InvalidateCmd{At: next})
+	}
 }

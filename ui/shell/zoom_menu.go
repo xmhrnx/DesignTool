@@ -19,7 +19,7 @@ type ZoomMenu struct {
 // NewZoomMenu builds the menu once.
 func NewZoomMenu(s *session.Session, reg *commands.Registry) *ZoomMenu {
 	z := &ZoomMenu{s: s}
-	m := giode.Menu()
+	m := theme.Menu()
 	for _, id := range []string{"view.zoomIn", "view.zoomOut", "view.zoom100", "view.fit", "view.fitSelection"} {
 		c := reg.Get(id)
 		m.Item(c.Label, func() { reg.Exec(c.ID) }).Shortcut(c.Shortcut)
