@@ -14,7 +14,7 @@ import (
 const usage = `Design Tool
 
 Usage:
-  designtool [-name N] [file]           open the app (with a .dtool, Figma JSON or SVG file)
+  designtool [-name N] [file]           open the app (with a .dtool, Figma JSON, Sketch or SVG file)
   designtool mcp [-stdio] [-addr host:port] [file]
                                         serve the design tools to AI agents without a window
   designtool export -format html|react|giode|svg|png|tokens [-node id] [-out path] file

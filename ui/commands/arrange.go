@@ -1,6 +1,9 @@
 package commands
 
-import "designtool/internal/editor"
+import (
+	"designtool/internal/editor"
+	"designtool/internal/geom/boolean"
+)
 
 func (r *Registry) arrangeCommands() {
 	e, s := r.s.Editor, r.s
@@ -15,6 +18,21 @@ func (r *Registry) arrangeCommands() {
 			_, err := e.Group(true)
 			s.Error(err)
 		}})
+	for _, b := range []struct {
+		id, label, key string
+		op             boolean.Op
+	}{
+		{"arrange.union", "Union selection", "Alt+Shift+U", boolean.Union},
+		{"arrange.subtract", "Subtract selection", "Alt+Shift+S", boolean.Subtract},
+		{"arrange.intersect", "Intersect selection", "Alt+Shift+I", boolean.Intersect},
+		{"arrange.exclude", "Exclude selection", "Alt+Shift+X", boolean.Exclude},
+	} {
+		r.add(&Command{ID: b.id, Label: b.label, Group: g, Shortcut: b.key, Enabled: r.hasMany,
+			Run: func() {
+				_, err := e.Boolean(b.op)
+				s.Error(err)
+			}})
+	}
 	r.add(&Command{ID: "arrange.ungroup", Label: "Ungroup", Group: g, Shortcut: "Mod+Shift+G", Enabled: r.hasSelection, Run: e.Ungroup})
 	order := []struct {
 		id, label, key string

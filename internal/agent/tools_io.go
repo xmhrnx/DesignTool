@@ -17,7 +17,7 @@ func (t *tools) ioTools() {
 		}
 		return "saved", t.h.Save(in.Path)
 	})
-	add(t, "open", "Opens a .dtool, Figma JSON or SVG file, replacing the document.", func(e *editor.Editor, in pathArgs) (any, error) {
+	add(t, "open", "Opens a .dtool, Figma JSON, Sketch or SVG file, replacing the document.", func(e *editor.Editor, in pathArgs) (any, error) {
 		if t.h.Open == nil {
 			return nil, fmt.Errorf("opening isn't available here")
 		}

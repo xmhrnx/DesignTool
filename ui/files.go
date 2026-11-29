@@ -25,7 +25,7 @@ func (r *root) NewDocument() {
 func (r *root) Open() {
 	app := r.s.App
 	go func() {
-		files, err := app.PickFiles(context.Background(), giode.PickOptions{Types: []string{".dtool", ".json", ".svg"}})
+		files, err := app.PickFiles(context.Background(), giode.PickOptions{Types: []string{".dtool", ".json", ".svg", ".sketch"}})
 		if err != nil || len(files) == 0 {
 			app.Post(func() { r.reportPick(err) })
 			return
@@ -136,7 +136,7 @@ func (r *root) Import() {
 	app := r.s.App
 	go func() {
 		files, err := app.PickFiles(context.Background(), giode.PickOptions{Multiple: true,
-			Types: []string{".svg", ".png", ".jpg", ".jpeg", ".json", ".dtool"}})
+			Types: []string{".svg", ".png", ".jpg", ".jpeg", ".json", ".dtool", ".sketch"}})
 		if err != nil {
 			app.Post(func() { r.reportPick(err) })
 			return

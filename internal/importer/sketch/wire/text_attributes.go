@@ -7,6 +7,13 @@ const (
 	TransformLower = 2
 )
 
+// Vertical alignments (textStyleVerticalAlignmentKey).
+const (
+	VAlignTop    = 0
+	VAlignMiddle = 1
+	VAlignBottom = 2
+)
+
 // TextAttributes are the attributes of a text run, or of a text style.
 type TextAttributes struct {
 	Font              *FontDescriptor `json:"MSAttributedStringFontAttribute"`

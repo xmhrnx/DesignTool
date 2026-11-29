@@ -11,6 +11,7 @@ import (
 var canvasMenuItems = []string{
 	"edit.copy", "edit.cut", "edit.paste", "edit.duplicate", "edit.delete", "",
 	"arrange.group", "arrange.frame", "arrange.ungroup", "insert.autolayout", "",
+	"arrange.union", "arrange.subtract", "arrange.intersect", "arrange.exclude", "edit.flatten", "",
 	"arrange.front", "arrange.forward", "arrange.backward", "arrange.back", "",
 	"insert.component", "insert.detach", "",
 	"arrange.flipH", "arrange.flipV", "arrange.lock", "arrange.hide", "",

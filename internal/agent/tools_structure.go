@@ -11,6 +11,11 @@ type selectArgs struct {
 	IDs []string `json:"ids" description:"layer IDs; empty clears the selection"`
 }
 
+type booleanArgs struct {
+	IDs []string `json:"ids" description:"two or more layers, in any order; the bottom one gives the result its look"`
+	Op  string   `json:"op" description:"union, subtract (later layers cut the bottom one), intersect or exclude"`
+}
+
 type groupArgs struct {
 	IDs     []string `json:"ids"`
 	AsFrame bool     `json:"asFrame,omitempty" description:"wrap in a frame instead of a group"`
@@ -97,6 +102,22 @@ func (t *tools) structureTools() {
 			return nil, err
 		}
 		return map[string]string{"id": g.ID}, nil
+	})
+	add(t, "boolean", "Combines layers' outlines into one vector layer that replaces them.", func(e *editor.Editor, in booleanArgs) (any, error) {
+		op, ok := editor.BooleanOps[in.Op]
+		if !ok {
+			return nil, fmt.Errorf("op %q: use union, subtract, intersect or exclude", in.Op)
+		}
+		e.Select(in.IDs...)
+		v, err := e.Boolean(op)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]string{"id": v.ID}, nil
+	})
+	add(t, "flatten", "Turns shapes (rectangles, ellipses, polygons, stars, lines) into editable vector layers.", func(e *editor.Editor, in idsArgs) (any, error) {
+		e.Flatten(in.IDs...)
+		return in.IDs, nil
 	})
 	add(t, "ungroup", "Replaces groups or frames by their children.", func(e *editor.Editor, in idsArgs) (any, error) {
 		e.Select(in.IDs...)

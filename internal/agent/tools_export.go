@@ -28,7 +28,7 @@ type renderArgs struct {
 }
 
 type importArgs struct {
-	Path    string  `json:"path,omitempty" description:"file to import (SVG, PNG, JPEG, Figma JSON, .dtool)"`
+	Path    string  `json:"path,omitempty" description:"file to import (SVG, PNG, JPEG, Figma JSON, .sketch, .dtool)"`
 	Content string  `json:"content,omitempty" description:"inline SVG markup or Figma/node JSON instead of a path"`
 	Name    string  `json:"name,omitempty" description:"file name hint for inline content, e.g. logo.svg"`
 	X       float64 `json:"x,omitempty"`
@@ -76,7 +76,7 @@ func (t *tools) exportTools() {
 			}
 			return mcp.Image(png, "image/png"), nil
 		})
-	add(t, "import", "Imports an SVG, PNG/JPEG, Figma JSON (REST files endpoint) or .dtool file, or inline SVG/JSON, into the current page.",
+	add(t, "import", "Imports an SVG, PNG/JPEG, Figma JSON (REST files endpoint), Sketch or .dtool file, or inline SVG/JSON, into the current page.",
 		func(e *editor.Editor, in importArgs) (any, error) {
 			data, name := []byte(in.Content), in.Name
 			if in.Path != "" {

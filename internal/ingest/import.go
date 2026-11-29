@@ -16,6 +16,7 @@ import (
 	"designtool/internal/geom"
 	"designtool/internal/importer"
 	"designtool/internal/importer/figma"
+	"designtool/internal/importer/sketch"
 	"designtool/internal/importer/svg"
 	"designtool/internal/model"
 )
@@ -42,6 +43,13 @@ func Import(e *editor.Editor, name string, data []byte, at geom.Vec) ([]string, 
 		return ids, nil, err
 	case importer.KindFigma:
 		r, err := figma.Import(data)
+		if err != nil {
+			return nil, nil, err
+		}
+		ids, err := insertDoc(e, r.Doc, at)
+		return ids, r.Warnings, err
+	case importer.KindSketch:
+		r, err := sketch.Import(data)
 		if err != nil {
 			return nil, nil, err
 		}

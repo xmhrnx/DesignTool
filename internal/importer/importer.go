@@ -1,6 +1,6 @@
 // Package importer is the entry point for bringing outside files into a
 // design document: it recognizes a file's format so the caller can pick
-// the matching importer (svg, figma) or decoder (fileio, image).
+// the matching importer (svg, figma, sketch) or decoder (fileio, image).
 package importer
 
 import (
@@ -21,6 +21,7 @@ const (
 	KindDtool   Format = "dtool" // native design file
 	KindPNG     Format = "png"
 	KindJPEG    Format = "jpeg"
+	KindSketch  Format = "sketch" // Sketch document (a zip of JSON)
 )
 
 // sniffLen is how many leading bytes are searched for an <svg tag.
@@ -43,6 +44,8 @@ func Detect(name string, data []byte) Format {
 		return KindJPEG
 	case ".json":
 		return KindFigma
+	case ".sketch":
+		return KindSketch
 	}
 	return KindUnknown
 }
@@ -54,6 +57,8 @@ func sniff(data []byte) Format {
 		return KindPNG
 	case bytes.HasPrefix(data, []byte{0xff, 0xd8, 0xff}):
 		return KindJPEG
+	case bytes.HasPrefix(data, []byte("PK\x03\x04")) && bytes.Contains(data[:min(len(data), 1<<16)], []byte("document.json")):
+		return KindSketch
 	case bytes.HasPrefix(data, []byte{0x1f, 0x8b}):
 		return KindDtool // design files may be gzip-compressed
 	}

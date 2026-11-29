@@ -12,6 +12,7 @@ import (
 	"designtool/internal/fileio"
 	"designtool/internal/importer"
 	"designtool/internal/importer/figma"
+	"designtool/internal/importer/sketch"
 	"designtool/internal/importer/svg"
 	"designtool/internal/model"
 )
@@ -23,7 +24,7 @@ type Result struct {
 	Warnings []string
 }
 
-// Open reads a .dtool, Figma JSON or SVG file as a document.
+// Open reads a .dtool, Figma JSON, Sketch or SVG file as a document.
 func Open(path string) (*Result, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -39,6 +40,15 @@ func Open(path string) (*Result, error) {
 		return &Result{Doc: d, Native: true}, nil
 	case importer.KindFigma:
 		r, err := figma.Import(data)
+		if err != nil {
+			return nil, err
+		}
+		if r.Doc.Name == "" {
+			r.Doc.Name = name
+		}
+		return &Result{Doc: r.Doc, Warnings: r.Warnings}, nil
+	case importer.KindSketch:
+		r, err := sketch.Import(data)
 		if err != nil {
 			return nil, err
 		}
