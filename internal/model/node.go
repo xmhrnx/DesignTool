@@ -45,10 +45,11 @@ type Node struct {
 	ClipContent  bool        `json:"clipContent,omitempty"`
 
 	// Shapes.
-	PointCount  int     `json:"pointCount,omitempty"`  // polygons and stars
-	InnerRadius float64 `json:"innerRadius,omitempty"` // stars, 0-1
-	PathData    string  `json:"pathData,omitempty"`    // vectors: SVG path in the node's box
-	EvenOdd     bool    `json:"evenOdd,omitempty"`
+	PointCount  int        `json:"pointCount,omitempty"`  // polygons and stars
+	InnerRadius float64    `json:"innerRadius,omitempty"` // stars, 0-1
+	PathData    string     `json:"pathData,omitempty"`    // vectors: SVG path in the node's box
+	EvenOdd     bool       `json:"evenOdd,omitempty"`
+	Connector   *Connector `json:"connector,omitempty"` // vectors that join two layers
 
 	Text *Text `json:"text,omitempty"`
 

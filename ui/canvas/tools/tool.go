@@ -28,6 +28,8 @@ const (
 	Text      Kind = "text"
 	Hand      Kind = "hand"
 	Comment   Kind = "comment"
+	Sticky    Kind = "sticky"
+	Connector Kind = "connector"
 	Vector    Kind = "vector" // editing a vector's points
 )
 
@@ -104,6 +106,10 @@ func New(k Kind, env Env) Tool {
 		return &handTool{env: env}
 	case Comment:
 		return &commentTool{env: env}
+	case Sticky:
+		return &stickyTool{env: env}
+	case Connector:
+		return &connectorTool{env: env}
 	}
 	return newSelectTool(env)
 }

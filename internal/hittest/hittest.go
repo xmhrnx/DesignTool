@@ -66,7 +66,7 @@ func pickFrom(path []*model.Node) *model.Node {
 }
 
 func isArtboard(n *model.Node) bool {
-	return n.Parent() == nil && (n.Type == model.TypeFrame || n.Type == model.TypeSection ||
+	return n.Parent() == nil && !n.IsSticky() && (n.Type == model.TypeFrame || n.Type == model.TypeSection ||
 		n.Type == model.TypeComponentSet) && len(n.Children) > 0
 }
 

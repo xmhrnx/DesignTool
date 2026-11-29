@@ -33,6 +33,14 @@ func (n *Node) Clone() *Node {
 		v := *n.CornerRadii
 		c.CornerRadii = &v
 	}
+	if n.Connector != nil {
+		k := *n.Connector
+		if k.Origin != nil {
+			o := *k.Origin
+			k.Origin = &o
+		}
+		c.Connector = &k
+	}
 	if n.Text != nil {
 		t := *n.Text
 		c.Text = &t

@@ -20,6 +20,8 @@ var toolDefs = []struct {
 	{tools.Pen, "Pen", "P", "pen"},
 	{tools.Text, "Text", "T", "text"},
 	{tools.Hand, "Hand", "H", "hand"},
+	{tools.Sticky, "Sticky note", "S", "sticky"},
+	{tools.Connector, "Connector (Shift: elbow)", "X", "connector"},
 	{tools.Comment, "Comment", "C", "comment"},
 }
 

@@ -42,6 +42,9 @@ func (e *Editor) Flush() {
 	for r := range roots {
 		pass.Run(r)
 	}
+	if len(t.dirty) > 0 {
+		e.routeConnectors()
+	}
 
 	rev := e.Doc.Bump()
 	for n := range t.before.nodes {

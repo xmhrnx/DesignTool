@@ -45,6 +45,9 @@ func frameLabels(c *Context) {
 }
 
 func labelled(n *model.Node) bool {
+	if n.IsSticky() {
+		return false
+	}
 	switch n.Type {
 	case model.TypeFrame, model.TypeSection, model.TypeComponent, model.TypeComponentSet, model.TypeInstance:
 		return true

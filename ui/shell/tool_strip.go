@@ -11,8 +11,8 @@ import (
 var toolGroups = [][]string{
 	{"tool.select", "tool.hand"},
 	{"tool.frame", "tool.section"},
-	{"tool.rect", "tool.ellipse", "tool.line", "tool.polygon", "tool.star"},
-	{"tool.pen", "tool.text", "tool.comment"},
+	{"shapes", "tool.pen", "tool.text"},
+	{"tool.sticky", "tool.connector", "tool.comment"},
 	{"insert.component", "insert.autolayout"},
 	{"view.present"},
 }
@@ -28,6 +28,10 @@ func NewToolStrip(reg *commands.Registry) *ToolStrip {
 	for _, g := range toolGroups {
 		var row []giode.Element
 		for _, id := range g {
+			if id == "shapes" {
+				row = append(row, NewShapePicker(reg))
+				continue
+			}
 			c := reg.Get(id)
 			if c == nil {
 				continue

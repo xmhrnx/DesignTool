@@ -16,6 +16,7 @@ type Inspector struct {
 	align      *alignSection
 	transform  *transformSection
 	layout     *layoutSection
+	connector  *connectorSection
 	sizing     *sizingSection
 	instance   *instanceSection
 	component  *componentSection
@@ -40,7 +41,7 @@ func New(s *session.Session, reg *commands.Registry, h Hooks) *Inspector {
 	c := ctx{s: s}
 	in := &Inspector{
 		c: c, page: newPageSection(c, h.ShowVariables), align: newAlignSection(reg),
-		transform: newTransformSection(c), layout: newLayoutSection(c), sizing: newSizingSection(c),
+		transform: newTransformSection(c), layout: newLayoutSection(c), connector: newConnectorSection(c), sizing: newSizingSection(c),
 		instance: newInstanceSection(c), component: newComponentSection(c), appearance: newAppearanceSection(c),
 		text: newTextSection(c), fill: newFillSection(c), stroke: newStrokeSection(c), effects: newEffectsSection(c),
 		bindings: newBindingsSection(c), grids: newGridsSection(c), export: newExportSection(h.Export),
@@ -55,7 +56,7 @@ func (in *Inspector) content() giode.Element {
 	}
 	var kids []giode.Element
 	for _, el := range []giode.Element{
-		in.align.view(), in.instance.view(), in.component.view(), in.transform.view(), in.layout.view(),
+		in.align.view(), in.instance.view(), in.component.view(), in.transform.view(), in.connector.view(), in.layout.view(),
 		in.sizing.view(), in.appearance.view(), in.text.view(), in.fill.view(), in.stroke.view(),
 		in.effects.view(), in.grids.view(), in.bindings.view(), in.export.view(),
 	} {
