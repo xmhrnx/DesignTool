@@ -235,6 +235,8 @@ func (e *Editor) applyMeta(c Change) {
 		})
 	d.Styles = upsert(d.Styles, c.Styles, gone, func(x *model.Style) string { return x.ID },
 		func(x *model.Style) *model.Style { y := *x; return &y })
+	d.Versions = upsert(d.Versions, c.Versions, gone, func(x *model.Version) string { return x.ID },
+		func(x *model.Version) *model.Version { y := *x; return &y })
 	for _, t := range c.Threads {
 		if cur := d.Thread(t.ID); cur != nil {
 			mergeThread(cur, t)

@@ -21,6 +21,7 @@ type docMeta struct {
 	styles      []*model.Style
 	images      map[string][]byte
 	comments    []*model.Thread
+	versions    []*model.Version
 	name        string
 }
 
@@ -33,7 +34,8 @@ func newState() state {
 }
 
 func captureMeta(d *model.Document) *docMeta {
-	m := &docMeta{pages: append([]*model.Page(nil), d.Pages...), images: map[string][]byte{}, name: d.Name}
+	m := &docMeta{pages: append([]*model.Page(nil), d.Pages...), images: map[string][]byte{}, name: d.Name,
+		versions: append([]*model.Version(nil), d.Versions...)}
 	for _, t := range d.Comments {
 		m.comments = append(m.comments, t.Clone())
 	}
@@ -97,6 +99,7 @@ func (s state) apply(d *model.Document) {
 		restored := captureMeta(&model.Document{Collections: s.meta.collections, Variables: s.meta.variables, Styles: s.meta.styles, Comments: s.meta.comments})
 		d.Collections, d.Variables, d.Styles, d.Comments = restored.collections, restored.variables, restored.styles, restored.comments
 		d.Name = s.meta.name
+		d.Versions = append([]*model.Version(nil), s.meta.versions...)
 	}
 	for p, fields := range s.pages {
 		kids := p.Children

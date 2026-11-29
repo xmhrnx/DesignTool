@@ -61,6 +61,7 @@ func Tools(h *Host) []mcp.Tool {
 	t.styleTools()
 	t.kitTools()
 	t.historyTools()
+	t.versionTools()
 	t.viewTools()
 	t.ioTools()
 	t.commentTools()

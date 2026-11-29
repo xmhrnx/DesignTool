@@ -19,6 +19,7 @@ type Document struct {
 	Styles      []*Style              `json:"styles,omitempty"`
 	Images      map[string][]byte     `json:"images,omitempty"` // hash -> PNG/JPEG bytes
 	Comments    []*Thread             `json:"comments,omitempty"`
+	Versions    []*Version            `json:"versions,omitempty"`
 	NextID      uint64                `json:"nextId"`
 
 	index map[string]indexEntry

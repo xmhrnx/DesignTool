@@ -38,6 +38,7 @@ type Host interface {
 	PasteFromSystem()
 	OpenRecent(path string)
 	ShowShare()
+	ShowVersions()
 	ShowComments()
 	Present()
 }

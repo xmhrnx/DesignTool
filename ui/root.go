@@ -32,6 +32,7 @@ type root struct {
 	shortcuts *dialogs.Shortcuts
 	about     *dialogs.About
 	share     *dialogs.Share
+	versions  *dialogs.Versions
 	player    *present.Player
 	playing   bool
 	showLeft  bool
@@ -52,6 +53,7 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 	r.shortcuts = dialogs.NewShortcuts(r.reg)
 	r.about = dialogs.NewAbout(logo, mcpAddr)
 	r.share = dialogs.NewShare(s)
+	r.versions = dialogs.NewVersions(s)
 	r.player = present.New(s, s.Canvas.Scene(), func() { r.playing = false })
 	design := inspector.New(s, r.reg, inspector.Hooks{ShowVariables: r.ShowVariables, Export: r.Export})
 	r.right = right.New(design, right.NewPrototypeTab(s), right.NewCodeTab(s), right.NewCommentsTab(s))
@@ -96,7 +98,7 @@ func (r *root) view() giode.Element {
 		r.top,
 		giode.Row(giode.Styles{Width: -1, FlexGrow: 1, Wrap: giode.WrapNoWrap}, middle...),
 		r.status,
-		r.export, r.variables, r.palette, r.shortcuts, r.about, r.share,
+		r.export, r.variables, r.palette, r.shortcuts, r.about, r.share, r.versions,
 		r.s.Toaster,
 	)
 }
@@ -132,6 +134,9 @@ func (r *root) Present() {
 
 // ShowShare opens the share dialog.
 func (r *root) ShowShare() { r.share.Show() }
+
+// ShowVersions opens the version history.
+func (r *root) ShowVersions() { r.versions.Show() }
 
 // ShowComments opens the comments panel.
 func (r *root) ShowComments() {

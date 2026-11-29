@@ -26,6 +26,7 @@ type Change struct {
 	Collections  []*model.VariableCollection `json:"collections,omitempty"`
 	Variables    []*model.Variable           `json:"variables,omitempty"`
 	Styles       []*model.Style              `json:"styles,omitempty"`
+	Versions     []*model.Version            `json:"versions,omitempty"`
 	Threads      []*model.Thread             `json:"threads,omitempty"`
 	DeletedMeta  []string                    `json:"deletedMeta,omitempty"` // collection, variable, style and thread IDs
 	Images       map[string][]byte           `json:"images,omitempty"`
@@ -58,7 +59,7 @@ type PageRecord struct {
 // Empty reports whether the change carries nothing.
 func (c Change) Empty() bool {
 	return len(c.Nodes) == 0 && len(c.Deleted) == 0 && len(c.Orders) == 0 && len(c.Pages) == 0 &&
-		len(c.PageOrder) == 0 && len(c.Collections) == 0 && len(c.Variables) == 0 && len(c.Styles) == 0 &&
+		len(c.PageOrder) == 0 && len(c.Collections) == 0 && len(c.Variables) == 0 && len(c.Styles) == 0 && len(c.Versions) == 0 &&
 		len(c.Threads) == 0 && len(c.DeletedMeta) == 0 && len(c.Images) == 0 && c.DocumentName == ""
 }
 

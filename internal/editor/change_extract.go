@@ -93,6 +93,7 @@ func (e *Editor) metaChange(c *Change, before, after *docMeta) {
 	c.Collections, c.DeletedMeta = diffByID(before.collections, after.collections, func(x *model.VariableCollection) string { return x.ID }, c.DeletedMeta)
 	c.Variables, c.DeletedMeta = diffByID(before.variables, after.variables, func(x *model.Variable) string { return x.ID }, c.DeletedMeta)
 	c.Styles, c.DeletedMeta = diffByID(before.styles, after.styles, func(x *model.Style) string { return x.ID }, c.DeletedMeta)
+	c.Versions, c.DeletedMeta = diffByID(before.versions, after.versions, func(x *model.Version) string { return x.ID }, c.DeletedMeta)
 	c.Threads, c.DeletedMeta = diffByID(before.comments, after.comments, func(x *model.Thread) string { return x.ID }, c.DeletedMeta)
 	for k, v := range after.images {
 		if _, ok := before.images[k]; !ok {
