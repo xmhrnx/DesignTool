@@ -1,0 +1,36 @@
+// Package team tracks who is working on a document: people in the app,
+// people connected from elsewhere and AI agents, with where they are
+// looking and what they last did.
+package team
+
+import (
+	"time"
+
+	"designtool/internal/geom"
+	"designtool/internal/model"
+)
+
+// Participant is one person or agent in a session.
+type Participant struct {
+	ID        string           `json:"id"`
+	Name      string           `json:"name"`
+	Kind      model.AuthorKind `json:"kind"`
+	Color     string           `json:"color"`
+	Page      string           `json:"page,omitempty"`
+	Cursor    *geom.Vec        `json:"cursor,omitempty"`    // page coordinates
+	Selection []string         `json:"selection,omitempty"` // layers selected or last edited
+	Action    string           `json:"action,omitempty"`    // what an agent last did
+	Host      bool             `json:"host,omitempty"`
+	LastSeen  time.Time        `json:"lastSeen"`
+}
+
+// Author is the participant as a comment or change author.
+func (p Participant) Author() model.Author { return model.Author{Name: p.Name, Kind: p.Kind} }
+
+// Initial is the letter shown in avatars.
+func (p Participant) Initial() string {
+	for _, r := range p.Name {
+		return string(r)
+	}
+	return "?"
+}

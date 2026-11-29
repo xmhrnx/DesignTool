@@ -1,0 +1,84 @@
+// Package ui is the desktop app: window setup and the root view.
+package ui
+
+import (
+	"bytes"
+	"image"
+	_ "image/png" // the app icon
+	"os"
+
+	"github.com/xmhrnx/giode"
+
+	"designtool/assets"
+	"designtool/internal/editor"
+	"designtool/internal/model"
+	"designtool/internal/prefs"
+	"designtool/ui/session"
+	"designtool/ui/theme"
+)
+
+// Options say what the window starts with.
+type Options struct {
+	File  string // a file to open
+	Join  string // a session address to join
+	Token string // the session's token
+	Name  string // the user's name in sessions
+}
+
+// Run opens the app window and blocks until it closes.
+func Run(o Options) error {
+	giode.UseGofont()
+	if err := giode.RegisterIconsFS(assets.Icons, "icons"); err != nil {
+		return err
+	}
+	theme.Install()
+	logo, _, err := image.Decode(bytes.NewReader(assets.AppIcon))
+	if err != nil {
+		return err
+	}
+	ed := editor.New(model.NewDocument("Untitled"))
+	name := o.Name
+	if name == "" {
+		name = prefs.Name()
+	}
+	ed.SetMe(model.Author{Name: name, Kind: model.AuthorHuman})
+	s := session.New(ed)
+	addr := ""
+	if mcpEnabled() {
+		addr = mcpAddr()
+	}
+	root := newRoot(s, logo, addr)
+	app := giode.New(giode.Config{
+		OnFileDrop: root.dropFiles,
+		Title:      "Design Tool",
+		Size:       image.Pt(1440, 900),
+		MinSize:    image.Pt(900, 560),
+		Resizable:  true,
+		Background: "theme.background",
+		Icon:       assets.AppIcon,
+		MCP:        mcpEnabled(),
+		MCPOptions: giode.MCPOptions{Addr: mcpAddr()},
+	})
+	s.App = app
+	switch {
+	case o.Join != "":
+		root.share.JoinNow(o.Join, o.Token)
+	case o.File != "":
+		root.openPath(o.File)
+	default:
+		root.offerRestore()
+	}
+	root.startAutosave()
+	root.installTools()
+	return app.Run(root.view)
+}
+
+// mcpEnabled is on unless DESIGNTOOL_MCP=0.
+func mcpEnabled() bool { return os.Getenv("DESIGNTOOL_MCP") != "0" }
+
+func mcpAddr() string {
+	if a := os.Getenv("DESIGNTOOL_MCP_ADDR"); a != "" {
+		return a
+	}
+	return "127.0.0.1:7600"
+}

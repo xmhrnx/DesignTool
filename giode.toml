@@ -1,0 +1,13 @@
+[app]
+name = "Design Tool"
+id = "app.designtool.desktop"
+version = "0.1.0"
+build = 1
+icon = "assets/icon.png"
+description = "A design tool for interfaces, built for people and AI agents."
+platforms = ["linux", "windows", "macos"]
+
+[[file_types]]
+name = "Design Tool document"
+extensions = ["dtool"]
+mime_types = ["application/x-designtool"]

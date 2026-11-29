@@ -1,0 +1,25 @@
+package commands
+
+import "github.com/xmhrnx/giode"
+
+func (r *Registry) viewCommands() {
+	c, h := r.s.Canvas, r.h
+	g := "View"
+	r.add(&Command{ID: "view.zoomIn", Label: "Zoom in", Group: g, Shortcut: "Mod+=", Icon: "zoom-in", Run: c.ZoomIn})
+	r.add(&Command{ID: "view.zoomInPlus", Label: "Zoom in", Group: "hidden", Shortcut: "Mod+Shift+=", Run: c.ZoomIn})
+	r.add(&Command{ID: "view.zoomOut", Label: "Zoom out", Group: g, Shortcut: "Mod+-", Run: c.ZoomOut})
+	r.add(&Command{ID: "view.zoom100", Label: "Zoom to 100%", Group: g, Shortcut: "Mod+0", Run: func() { c.SetZoom(1) }})
+	r.add(&Command{ID: "view.fit", Label: "Zoom to fit", Group: g, Shortcut: "Shift+1", Run: c.ZoomToFit})
+	r.add(&Command{ID: "view.fitSelection", Label: "Zoom to selection", Group: g, Shortcut: "Shift+2", Enabled: r.hasSelection, Run: c.ZoomToSelection})
+	r.add(&Command{ID: "view.rulers", Label: "Rulers", Group: g, Shortcut: "Shift+R", Run: c.ToggleRulers, Checked: c.Rulers})
+	r.add(&Command{ID: "view.grids", Label: "Layout grids", Group: g, Shortcut: "Ctrl+G", Run: c.ToggleGrids, Checked: c.Grids})
+	r.add(&Command{ID: "view.comments", Label: "Comment pins", Group: g, Shortcut: "Shift+C",
+		Run:     func() { cm := c.Comments(); cm.Show = !cm.Show },
+		Checked: func() bool { return c.Comments().Show }})
+	r.add(&Command{ID: "view.commentsPanel", Label: "Comments panel", Group: g, Shortcut: "Mod+Alt+C", Icon: "comment", Run: h.ShowComments})
+	r.add(&Command{ID: "view.left", Label: "Layers panel", Group: g, Shortcut: "Mod+\\", Run: h.ToggleLeftPanel})
+	r.add(&Command{ID: "view.right", Label: "Inspector panel", Group: g, Shortcut: "Mod+Shift+\\", Run: h.ToggleRightPanel})
+	r.add(&Command{ID: "view.theme", Label: "Dark mode", Group: g, Shortcut: "Mod+Shift+D", Icon: "moon",
+		Run:     func() { giode.ToggleMode() },
+		Checked: func() bool { return giode.CurrentMode() == giode.ModeDark }})
+}
