@@ -4,11 +4,12 @@ import (
 	"context"
 	"designtool/internal/codegen/pdf"
 	"fmt"
+	"github.com/xmhrnx/giode/system/files"
 	"os"
 	"path/filepath"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/segmented"
+	"github.com/xmhrnx/giode/ui/components/segmented"
 
 	"designtool/internal/codegen"
 	"designtool/internal/model"
@@ -138,7 +139,7 @@ func (d *Export) saveOne(name string, data []byte) {
 	d.busy = true
 	app := d.s.App
 	go func() {
-		w, err := app.SaveFile(context.Background(), name)
+		w, err := files.Save(context.Background(), app, name)
 		if err == nil {
 			_, err = w.Write(data)
 			if cerr := w.Close(); err == nil {
@@ -154,7 +155,7 @@ func (d *Export) saveMany(out codegen.Output) {
 	d.busy = true
 	app := d.s.App
 	go func() {
-		dir, err := app.PickFolder(context.Background(), giode.FolderOptions{})
+		dir, err := files.PickFolder(context.Background(), app, files.FolderOptions{})
 		if err == nil {
 			for _, f := range out.Files {
 				if err = os.WriteFile(filepath.Join(dir, filepath.Base(f.Name)), []byte(f.Content), 0o644); err != nil {

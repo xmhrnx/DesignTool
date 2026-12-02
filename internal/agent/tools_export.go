@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/xmhrnx/giode/mcp"
+	"github.com/xmhrnx/giode/services/mcp"
 
 	"designtool/internal/codegen"
 	"designtool/internal/editor"

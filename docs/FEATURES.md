@@ -149,7 +149,8 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 ## 13. App
 - [x] White light theme by default, dark theme (Ctrl/⌘+Shift+D or View ▸ Theme)
 - [x] Following the system theme (View ▸ Theme ▸ System)
-- [x] Custom window frame per OS (macOS traffic lights, Windows caption buttons; GNOME or KDE title bars on Linux); items that don't fit move into an overflow menu
+- [x] The system's own window frame, colored like the app (light or dark with the theme); on macOS the top bar runs under the title bar beside the traffic lights; the window title follows the document
+- [x] Installers in the app's look: a Windows setup with its own pictures, texts, shortcut choices and a firewall rule for sharing; a macOS disk image with a background
 - [x] App icon on a white tile (SVG source and PNGs from 16 to 1024 px)
 - [~] Desktop packages through the Giode CLI (`giode build desktop`); built and run on Linux here, not yet packaged for Windows/macOS
 - [ ] Web build

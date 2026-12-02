@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/checkbox"
-	"github.com/xmhrnx/giode/components/input"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/checkbox"
+	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"designtool/internal/collab"
 	"designtool/internal/model"

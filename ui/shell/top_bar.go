@@ -1,8 +1,6 @@
 package shell
 
 import (
-	"image"
-
 	"github.com/xmhrnx/giode"
 
 	"designtool/ui/commands"
@@ -11,7 +9,7 @@ import (
 	"designtool/ui/widgets"
 )
 
-// TopBar holds the logo, menus, tools, document name and view controls.
+// TopBar holds the menus, tools, document name and view controls.
 type TopBar struct {
 	s      *session.Session
 	menus  *MenuBar
@@ -21,13 +19,12 @@ type TopBar struct {
 	export *widgets.IconButton
 	share  *widgets.TextButton
 	ai     giode.Element
-	logo   image.Image
 	frame  *giode.TitleBarElement
 }
 
 // NewTopBar builds the bar once.
-func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string, logo image.Image) *TopBar {
-	t := &TopBar{s: s, logo: logo, menus: NewMenuBar(reg), tools: NewToolStrip(reg), zoom: NewZoomMenu(s, reg)}
+func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string) *TopBar {
+	t := &TopBar{s: s, menus: NewMenuBar(reg), tools: NewToolStrip(reg), zoom: NewZoomMenu(s, reg)}
 	t.name = widgets.NewTextField("Untitled", func() string { return s.Editor.Doc.Name }, func(v string) {
 		s.Editor.RenameDocument(v)
 	})
@@ -37,10 +34,11 @@ func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string, logo 
 	t.share = widgets.NewTextButton("Share", "share", true, func() { reg.Exec("file.share") })
 
 	t.ai = aiBadge(mcpAddr)
-	t.frame = giode.TitleBar(s.App, "", giode.Styles{Background: "theme.chrome", Height: theme.TopBarHeight,
-		BorderWidth: 1, BorderColor: "theme.border"}).
+	// The window keeps its native frame: the bar draws no window
+	// buttons, and on macOS leaves room for the traffic lights.
+	t.frame = giode.TitleBar(s.App, "", giode.Styles{Background: "theme.chrome", BorderWidth: 1, BorderColor: "theme.border"}).
 		Variant(frameVariant()).
-		Icon(giode.IconImage(logo, giode.Styles{Width: 22, Height: 22})).
+		NativeButtons().
 		Leading(t.leading()...).
 		Trailing(t.trailing()...)
 	return t

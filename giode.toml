@@ -11,3 +11,25 @@ platforms = ["linux", "windows", "macos"]
 name = "Design Tool document"
 extensions = ["dtool"]
 mime_types = ["application/x-designtool"]
+
+# Windows installer (giode build windows-installer), in the app's white and purple.
+[windows.installer]
+choose_shortcuts = true
+desktop_shortcut = true
+welcome_image = "assets/installer/side.png"
+header_image = "assets/installer/header.png"
+welcome_title = "Welcome to Design Tool"
+welcome_text = "This installs Design Tool, a design tool for interfaces that people and AI agents use together.\n\nClose Design Tool if it's running, then click Next."
+finish_title = "Design Tool is ready"
+finish_text = "Find it in the Start menu. Open .dtool, Figma, Sketch and SVG files, or press Share to work with others."
+firewall = true                  # sharing a file hosts a session other computers join
+firewall_ports = ["tcp:7700"]
+
+# The window the macOS disk image opens in (giode build dmg).
+[macos.dmg]
+background = "assets/installer/dmg-background.png"
+background_2x = "assets/installer/dmg-background@2x.png"
+window_size = [660, 400]
+icon_size = 112
+app_position = [180, 200]
+applications_position = [480, 200]

@@ -4,7 +4,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/input"
+	"github.com/xmhrnx/giode/ui/components/input"
 
 	"designtool/ui/theme"
 )

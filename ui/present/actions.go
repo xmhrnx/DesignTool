@@ -2,6 +2,7 @@ package present
 
 import (
 	"context"
+	"github.com/xmhrnx/giode/system/open"
 	"time"
 
 	"designtool/internal/model"
@@ -32,7 +33,7 @@ func (p *Player) do(in model.Interaction) {
 		if in.URL != "" {
 			app, url := p.s.App, in.URL
 			go func() {
-				if err := app.OpenURL(context.Background(), url); err != nil {
+				if err := open.URL(context.Background(), app, url); err != nil {
 					app.Post(func() { p.s.Error(err) })
 				}
 			}()

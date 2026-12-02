@@ -2,8 +2,8 @@ package theme
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dropdown"
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/dropdown"
+	"github.com/xmhrnx/giode/ui/components/menu"
 )
 
 // menuStyles make menus white (the panel color) in light mode and

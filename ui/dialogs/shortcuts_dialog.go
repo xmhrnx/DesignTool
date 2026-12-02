@@ -2,7 +2,7 @@ package dialogs
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"designtool/ui/commands"
 	"designtool/ui/theme"

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"context"
+	"github.com/xmhrnx/giode/system/files"
 	"io"
 	"os"
 	"path/filepath"
@@ -25,12 +26,12 @@ func (r *root) NewDocument() {
 func (r *root) Open() {
 	app := r.s.App
 	go func() {
-		files, err := app.PickFiles(context.Background(), giode.PickOptions{Types: []string{".dtool", ".json", ".svg", ".sketch"}})
-		if err != nil || len(files) == 0 {
+		picked, err := files.Pick(context.Background(), app, files.PickOptions{Types: []string{".dtool", ".json", ".svg", ".sketch"}})
+		if err != nil || len(picked) == 0 {
 			app.Post(func() { r.reportPick(err) })
 			return
 		}
-		f := files[0]
+		f := picked[0]
 		data, err := io.ReadAll(f)
 		f.Close()
 		app.Post(func() {
@@ -108,7 +109,7 @@ func (r *root) Save(as bool) {
 		name = "Untitled"
 	}
 	go func() {
-		w, err := app.SaveFile(context.Background(), name+fileio.Extension)
+		w, err := files.Save(context.Background(), app, name+fileio.Extension)
 		if err == nil {
 			_, err = w.Write(data)
 			if cerr := w.Close(); err == nil {
@@ -135,7 +136,7 @@ func (r *root) Save(as bool) {
 func (r *root) Import() {
 	app := r.s.App
 	go func() {
-		files, err := app.PickFiles(context.Background(), giode.PickOptions{Multiple: true,
+		picked, err := files.Pick(context.Background(), app, files.PickOptions{Multiple: true,
 			Types: []string{".svg", ".png", ".jpg", ".jpeg", ".json", ".dtool", ".sketch"}})
 		if err != nil {
 			app.Post(func() { r.reportPick(err) })
@@ -146,7 +147,7 @@ func (r *root) Import() {
 			data []byte
 		}
 		var items []item
-		for _, f := range files {
+		for _, f := range picked {
 			data, rerr := io.ReadAll(f)
 			f.Close()
 			if rerr == nil {

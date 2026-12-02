@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmhrnx/giode/mcp"
+	"github.com/xmhrnx/giode/services/mcp"
 
 	"designtool/internal/activity"
 	"designtool/internal/editor"

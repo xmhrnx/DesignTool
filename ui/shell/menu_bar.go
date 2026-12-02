@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/menu"
 
 	"designtool/internal/prefs"
 	"designtool/ui/commands"

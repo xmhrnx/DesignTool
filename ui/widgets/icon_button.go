@@ -3,7 +3,7 @@ package widgets
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 )
 
 // IconButton is a square, borderless button showing an icon, with a

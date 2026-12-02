@@ -16,7 +16,7 @@ import (
 	"image"
 
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/elements"
+	"github.com/xmhrnx/giode/ui/elements"
 
 	"designtool/internal/editor"
 	"designtool/internal/geom"

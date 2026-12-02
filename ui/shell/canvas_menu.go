@@ -2,7 +2,7 @@ package shell
 
 import (
 	"designtool/ui/theme"
-	"github.com/xmhrnx/giode/components/menu"
+	"github.com/xmhrnx/giode/ui/components/menu"
 
 	"designtool/ui/commands"
 )

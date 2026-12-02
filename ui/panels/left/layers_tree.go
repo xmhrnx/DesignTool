@@ -2,8 +2,8 @@ package left
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/menu"
-	"github.com/xmhrnx/giode/components/treeview"
+	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/ui/components/treeview"
 
 	"designtool/internal/model"
 	"designtool/ui/session"

@@ -20,6 +20,7 @@ import (
 
 // root owns the window's view and the panels and dialogs in it.
 type root struct {
+	title     string // the window title last set
 	s         *session.Session
 	reg       *commands.Registry
 	top       *shell.TopBar
@@ -43,7 +44,7 @@ type root struct {
 func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 	r := &root{s: s, showLeft: true, showRight: true, mcpAddr: mcpAddr}
 	r.reg = commands.Build(s, r)
-	r.top = shell.NewTopBar(s, r.reg, mcpAddr, logo)
+	r.top = shell.NewTopBar(s, r.reg, mcpAddr)
 	r.status = shell.NewStatusBar(s)
 	canvasMenu := shell.NewCanvasMenu(r.reg)
 	r.left = left.New(s, canvasMenu)
@@ -76,6 +77,7 @@ func newRoot(s *session.Session, logo image.Image, mcpAddr string) *root {
 
 // view is the whole window, rebuilt every frame.
 func (r *root) view() giode.Element {
+	r.syncTitle()
 	if r.playing {
 		giode.Shortcuts(
 			giode.Shortcut("Esc", r.player.Exit),

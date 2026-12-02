@@ -19,7 +19,7 @@ func TestGenerate(t *testing.T) {
 		want []string
 	}{
 		{"default package", Options{}, []string{
-			"package ui", `"github.com/xmhrnx/giode"`, `"github.com/xmhrnx/giode/styles"`,
+			"package ui", `"github.com/xmhrnx/giode"`, `"github.com/xmhrnx/giode/ui/styles"`,
 			"func Card() giode.Element {", "return giode.Stack(giode.Styles{",
 			"Gap:          16,", "Padding:      giode.Inset{Top: 24, Right: 24, Bottom: 24, Left: 24}",
 			`giode.Text("Hello <world>", giode.Styles{`, "FontWeight: giode.FontWeightBold",

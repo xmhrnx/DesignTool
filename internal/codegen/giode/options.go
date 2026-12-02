@@ -6,7 +6,7 @@ const DefaultPackage = "ui"
 // Import paths of the generated code.
 const (
 	giodeImport  = "github.com/xmhrnx/giode"
-	stylesImport = "github.com/xmhrnx/giode/styles"
+	stylesImport = "github.com/xmhrnx/giode/ui/styles"
 )
 
 // Options configures Generate.

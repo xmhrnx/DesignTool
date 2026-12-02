@@ -2,8 +2,8 @@ package right
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/components/dropdown"
-	"github.com/xmhrnx/giode/components/scroll"
+	"github.com/xmhrnx/giode/ui/components/dropdown"
+	"github.com/xmhrnx/giode/ui/components/scroll"
 
 	"designtool/internal/codegen"
 	"designtool/ui/session"

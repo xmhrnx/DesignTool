@@ -60,7 +60,17 @@ func Run(o Options) error {
 	var root *root
 	app := giode.New(giode.Config{
 		OnFileDrop: func(paths []string) { root.dropFiles(paths) },
-		Frameless:  true,
+		// The system's own frame, colored like the app. On macOS the
+		// content runs under the transparent title bar, beside the
+		// traffic lights; elsewhere the top bar sits under the title bar.
+		NativeFrame: giode.NativeFrame{
+			Appearance:           giode.FrameAppearanceTheme,
+			TitleBar:             "theme.chrome",
+			TitleText:            "theme.text",
+			Border:               "theme.border",
+			Corners:              giode.FrameCornersRound,
+			ContentUnderTitleBar: true,
+		},
 		OnSystemThemeChange: func(dark bool) {
 			if prefs.Theme() == prefs.ThemeSystem {
 				theme.ApplyMode(dark)

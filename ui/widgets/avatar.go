@@ -2,7 +2,7 @@ package widgets
 
 import (
 	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/styles/properties"
+	"github.com/xmhrnx/giode/ui/styles/properties"
 
 	"designtool/internal/model"
 	"designtool/internal/team"

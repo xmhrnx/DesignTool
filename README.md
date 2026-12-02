@@ -30,6 +30,9 @@ Packages for Windows, macOS and Linux build with the Giode CLI, which reads `gio
 giode build desktop
 ```
 
+`giode build windows-installer` and `giode build dmg` make the installers, styled in
+`giode.toml` with the pictures in `assets/installer/`.
+
 Builds made this way use Giode's patched Gio, which delivers trackpad pinches on macOS and
 Linux; with `go run`, pinch-to-zoom only works on Windows (Ctrl/⌘+scroll zooms everywhere).
 
