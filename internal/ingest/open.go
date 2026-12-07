@@ -5,6 +5,7 @@ package ingest
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,18 +27,24 @@ type Result struct {
 
 // Open reads a .dtool, Figma JSON, Sketch or SVG file as a document.
 func Open(path string) (*Result, error) {
-	data, err := os.ReadFile(path)
+	head, err := readHead(path)
 	if err != nil {
 		return nil, err
 	}
 	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
-	switch importer.Detect(path, data) {
-	case importer.KindDtool:
-		d, err := fileio.Decode(data)
+	if importer.Detect(path, head) == importer.KindDtool {
+		// Native files are decoded as they're read, never held whole.
+		d, err := fileio.Load(path)
 		if err != nil {
 			return nil, err
 		}
 		return &Result{Doc: d, Native: true}, nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	switch importer.Detect(path, data) {
 	case importer.KindFigma:
 		r, err := figma.Import(data)
 		if err != nil {
@@ -78,4 +85,19 @@ func assignIDs(d *model.Document, n *model.Node) {
 		}
 		return true
 	})
+}
+
+// readHead returns the start of a file, enough to tell its format.
+func readHead(path string) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	buf := make([]byte, 64<<10)
+	n, err := io.ReadFull(f, buf)
+	if err != nil && err != io.ErrUnexpectedEOF && err != io.EOF {
+		return nil, err
+	}
+	return buf[:n], nil
 }

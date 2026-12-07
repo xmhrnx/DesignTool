@@ -27,12 +27,20 @@ func (r *root) startAutosave() {
 		defer t.Stop()
 		for range t.C {
 			app.Post(func() {
-				if !r.s.Editor.Dirty {
+				if !r.s.Editor.Dirty || r.saving {
 					return
 				}
-				if err := fileio.Save(r.s.Editor.Doc, path); err != nil {
-					r.s.Error(err)
-				}
+				// Written from a copy in the background: a large file takes
+				// seconds to encode, which the window shouldn't wait for.
+				r.saving = true
+				snap := r.s.Editor.Doc.Snapshot()
+				go func() {
+					err := fileio.Save(snap, path)
+					app.Post(func() {
+						r.saving = false
+						r.s.Error(err)
+					})
+				}()
 			})
 		}
 	}()

@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	"github.com/xmhrnx/giode"
@@ -45,13 +46,24 @@ func (r *root) Open() {
 }
 
 // openPath opens a file given on the command line or dropped.
+// openPath reads a file off the UI goroutine, so the window keeps
+// drawing while a large one loads, then shows it.
 func (r *root) openPath(path string) {
-	res, err := ingest.Open(path)
-	if err != nil {
-		r.s.Error(err)
-		return
-	}
-	r.load(res, path)
+	r.s.Notify("Opening " + filepath.Base(path) + "…")
+	app := r.s.App
+	go func() {
+		res, err := ingest.Open(path)
+		app.Post(func() {
+			if err != nil {
+				r.s.Error(err)
+				return
+			}
+			r.load(res, path)
+			// The file's text and the decoder's buffers are garbage now;
+			// hand the memory back rather than keep it for later.
+			go debug.FreeOSMemory()
+		})
+	}()
 }
 
 // openData opens picked file content; path may be empty.
@@ -88,14 +100,30 @@ func (r *root) load(res *ingest.Result, path string) {
 func (r *root) Save(as bool) {
 	e := r.s.Editor
 	if e.Path != "" && !as {
-		if err := fileio.Save(e.Doc, e.Path); err != nil {
-			r.s.Error(err)
+		if r.saving {
+			r.s.Notify("Still saving…")
 			return
 		}
-		e.Dirty = false
-		clearAutosave()
-		r.remember(e.Path)
-		r.s.Notify("Saved " + filepath.Base(e.Path))
+		// Encoded from a copy in the background, so the window keeps
+		// drawing; changes made meanwhile keep the file marked unsaved.
+		r.saving = true
+		snap, path, rev, app := e.Doc.Snapshot(), e.Path, e.Doc.Rev(), r.s.App
+		go func() {
+			err := fileio.Save(snap, path)
+			app.Post(func() {
+				r.saving = false
+				if err != nil {
+					r.s.Error(err)
+					return
+				}
+				if e.Doc.Rev() == rev && e.Path == path {
+					e.Dirty = false
+				}
+				clearAutosave()
+				r.remember(path)
+				r.s.Notify("Saved " + filepath.Base(path))
+			})
+		}()
 		return
 	}
 	data, err := fileio.Encode(e.Doc)

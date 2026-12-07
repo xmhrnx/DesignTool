@@ -1,5 +1,7 @@
 package geom
 
+import "fmt"
+
 import "math"
 
 // Rect is an axis-aligned rectangle given by its origin and size.
@@ -62,3 +64,16 @@ func (r Rect) Offset(d Vec) Rect { return Rect{r.X + d.X, r.Y + d.Y, r.W, r.H} }
 
 // Inset grows the rectangle by d on every side (shrinks for negative d).
 func (r Rect) Inset(d float64) Rect { return Rect{r.X - d, r.Y - d, r.W + 2*d, r.H + 2*d} }
+
+// Intersect returns the overlap of r and o, empty when they don't meet.
+func (r Rect) Intersect(o Rect) Rect {
+	x0, y0 := max(r.X, o.X), max(r.Y, o.Y)
+	x1, y1 := min(r.X+r.W, o.X+o.W), min(r.Y+r.H, o.Y+o.H)
+	if x1 <= x0 || y1 <= y0 {
+		return Rect{}
+	}
+	return Rect{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
+}
+
+// String formats r for debugging.
+func (r Rect) String() string { return fmt.Sprintf("(%.0f,%.0f %.0fx%.0f)", r.X, r.Y, r.W, r.H) }

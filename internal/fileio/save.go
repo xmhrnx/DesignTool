@@ -1,6 +1,7 @@
 package fileio
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -19,18 +20,22 @@ func Encode(d *model.Document) ([]byte, error) {
 // Save writes the document to path atomically: a crash mid-write leaves
 // the previous file intact.
 func Save(d *model.Document, path string) error {
-	data, err := Encode(d)
-	if err != nil {
-		return fmt.Errorf("encode document: %w", err)
-	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".dtool-*")
 	if err != nil {
 		return err
 	}
-	if _, err := tmp.Write(data); err != nil {
+	// Encoded straight into the file, so a large document isn't held in
+	// memory twice.
+	w := bufio.NewWriterSize(tmp, 1<<20)
+	d.Schema = model.SchemaVersion
+	err = writeDocument(w, d)
+	if err == nil {
+		err = w.Flush()
+	}
+	if err != nil {
 		tmp.Close()
 		os.Remove(tmp.Name())
-		return err
+		return fmt.Errorf("encode document: %w", err)
 	}
 	if err := tmp.Chmod(0o644); err != nil {
 		tmp.Close()

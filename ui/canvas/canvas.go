@@ -161,7 +161,11 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 	}
 	paint.ColorOp{Color: toNRGBA(bg)}.Add(gtx.Ops)
 	paint.PaintOp{}.Add(gtx.Ops)
-	c.stats.Drawn = c.scene.Draw(gtx.Ops, c.ed.Doc, page, c.vp.Transform(), c.vp.Visible(), c.text.editing)
+	drawn, again := c.scene.Draw(gtx.Ops, c.ed.Doc, page, c.vp.Transform(), c.vp.Visible(), c.text.editing)
+	c.stats.Drawn = drawn
+	if !again.IsZero() {
+		gtx.Execute(op.InvalidateCmd{At: again})
+	}
 	overlay.Draw(&overlay.Context{
 		Ops: gtx.Ops, Editor: c.ed, View: c.vp, Feedback: &c.feedback, Text: c.scene.Text,
 		Scope: c.scope, Editing: c.text.editing, Dark: theme.Dark(), Px: gtx.Metric.PxPerDp,

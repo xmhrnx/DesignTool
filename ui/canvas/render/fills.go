@@ -19,6 +19,17 @@ type painter struct {
 	doc      *model.Document
 	images   *imageCache
 	hairline float64 // outline mode: stroke width in document units
+
+	// What the recording is for, so it leaves out what can't be seen.
+	// region is the page area drawn (empty: everything); scale is screen
+	// pixels per document unit (0: full detail); m is the current
+	// layer's page transform.
+	region geom.Rect
+	scale  float64
+	m      geom.Affine
+	dev    geom.Affine // page units to the recording's device pixels
+	batch  batch       // solid shapes waiting to be filled as one path
+	paths  *pathCache  // parsed vector paths, shared across recordings
 }
 
 // fill paints p over the current clip, which covers the box w × h.
@@ -29,11 +40,11 @@ func (pt *painter) fill(p model.Paint, w, h float64) {
 		paint.ColorOp{Color: nrgba(p.Color, a)}.Add(pt.ops)
 		paint.PaintOp{}.Add(pt.ops)
 	case model.PaintLinear:
-		pt.linear(p, w, h, a)
+		pt.inLayer(func() { pt.linear(p, w, h, a) })
 	case model.PaintRadial:
-		pt.radial(p, w, h, a)
+		pt.inLayer(func() { pt.radial(p, w, h, a) })
 	case model.PaintImage:
-		pt.image(p, w, h, a)
+		pt.inLayer(func() { pt.image(p, w, h, a) })
 	}
 }
 

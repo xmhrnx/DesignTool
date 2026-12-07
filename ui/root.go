@@ -21,6 +21,7 @@ import (
 // root owns the window's view and the panels and dialogs in it.
 type root struct {
 	title     string // the window title last set
+	saving    bool   // a save or autosave is writing
 	s         *session.Session
 	reg       *commands.Registry
 	top       *shell.TopBar

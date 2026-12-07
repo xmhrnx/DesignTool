@@ -2,6 +2,7 @@ package render
 
 import (
 	"math"
+	"time"
 
 	"gioui.org/op"
 
@@ -13,11 +14,14 @@ import (
 type Scene struct {
 	// Outline draws every layer as a hairline outline, ignoring fills
 	// and effects, to see structure and hidden overlaps.
-	Outline bool
-	Text    *TextEngine
-	images  *imageCache
-	entries map[*model.Node]*entry
-	frame   int
+	Outline  bool
+	Text     *TextEngine
+	images   *imageCache
+	paths    pathCache
+	entries  map[*model.Node]*entry
+	frame    int
+	zoom     float64   // the last zoom drawn at
+	zoomedAt time.Time // when it changed
 }
 
 // entry is the cached recording of one top-level layer.
@@ -30,7 +34,9 @@ type entry struct {
 	bounds    geom.Rect
 	boundsRev uint64
 	hasBounds bool
-	outline   float64 // the hairline width it was recorded with, 0 for normal
+	outline   float64   // the hairline width it was recorded with, 0 for normal
+	scale     float64   // device pixels per unit it was recorded at
+	region    geom.Rect // the page area it holds, empty for all of it
 }
 
 // evictAfter is how many frames an unused recording is kept.
@@ -41,12 +47,23 @@ func NewScene() *Scene {
 	return &Scene{Text: NewTextEngine(), images: newImageCache(), entries: map[*model.Node]*entry{}}
 }
 
+// settleAfter is how long the zoom must stay put before recordings are
+// redone at it; until then they're drawn scaled from the last zoom.
+const settleAfter = 120 * time.Millisecond
+
 // Draw adds the page's layers to ops under transform view (document to
-// screen pixels), skipping those outside visible (document units).
-// skip is a layer to leave out, such as text being edited.
-func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view geom.Affine, visible geom.Rect, skip *model.Node) int {
+// screen pixels, a scale and an offset), skipping those outside visible
+// (document units). skip is a layer to leave out, such as text being
+// edited. It returns how many layers it drew and, while recordings
+// wait for the zoom to settle, when to draw again.
+func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view geom.Affine, visible geom.Rect, skip *model.Node) (int, time.Time) {
 	s.frame++
-	t := op.Affine(affine(view)).Push(ops)
+	now := time.Now()
+	if view.A != s.zoom {
+		s.zoom, s.zoomedAt = view.A, now
+	}
+	settled := now.Sub(s.zoomedAt) >= settleAfter
+	var again time.Time
 	drawn := 0
 	for _, n := range page.Children {
 		if n.Hidden {
@@ -72,25 +89,51 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 		if s.Outline {
 			hair = 1 / math.Max(view.A, 1e-6)
 		}
-		if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk || e.outline != hair {
-			s.record(e, doc, n, sk, hair)
+		region := geom.Rect{}
+		if pad := max(visible.W, visible.H) / 2; !visible.Inset(pad).ContainsRect(e.bounds) {
+			region = visible.Inset(pad)
 		}
-		e.used = s.frame
+		moved := e.region.W > 0 && !e.region.ContainsRect(visible.Intersect(e.bounds))
+		stale := e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk || moved
+		rezoom := e.scale != view.A
+		switch {
+		case stale || (rezoom && settled):
+			s.record(e, doc, n, sk, hair, view.A, region)
+		case rezoom:
+			again = s.zoomedAt.Add(settleAfter)
+		}
+		// The recording is in device pixels at its own zoom: drawn at that
+		// zoom it only moves, which keeps rectangles on Gio's fast path.
+		k := view.A / e.scale
+		t := op.Affine(affine(geom.Affine{A: k, D: k, E: view.E, F: view.F})).Push(ops)
 		e.call.Add(ops)
+		t.Pop()
+		e.used = s.frame
 		drawn++
 	}
-	t.Pop()
 	s.evict()
-	return drawn
+	return drawn, again
 }
 
-func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model.Node, hair float64) {
+// record draws n into e's ops in device pixels at scale (per page
+// unit), limited to region (page coordinates; empty for all of n).
+func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model.Node, hair, scale float64, region geom.Rect) {
 	e.ops.Reset()
 	m := op.Record(&e.ops)
-	pt := painter{ops: &e.ops, doc: doc, images: s.images, hairline: hair}
+	pt := painter{ops: &e.ops, doc: doc, images: s.images, hairline: hair, scale: scale, region: region,
+		m: parentWorld(n), dev: geom.Scale(scale, scale), paths: &s.paths}
 	pt.drawNode(n, s.Text, skip)
+	pt.flush()
 	e.call = m.Stop()
-	e.rev, e.skip, e.outline = n.Rev(), skip, hair
+	e.rev, e.skip, e.outline, e.scale, e.region = n.Rev(), skip, hair, scale, region
+}
+
+// parentWorld is the page transform of n's parent.
+func parentWorld(n *model.Node) geom.Affine {
+	if p := n.Parent(); p != nil {
+		return p.WorldTransform()
+	}
+	return geom.Identity
 }
 
 func (s *Scene) evict() {
@@ -141,11 +184,11 @@ func (s *Scene) DrawNode(ops *op.Ops, doc *model.Document, n *model.Node, view g
 		e = &entry{}
 		s.entries[n] = e
 	}
-	if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != nil || e.outline != 0 {
-		s.record(e, doc, n, nil, 0)
+	if e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != nil || e.outline != 0 || e.scale != view.A || e.region.W > 0 {
+		s.record(e, doc, n, nil, 0, view.A, geom.Rect{})
 	}
 	e.used = s.frame
-	t := op.Affine(affine(view)).Push(ops)
+	t := op.Affine(affine(geom.Affine{A: 1, D: 1, E: view.E, F: view.F})).Push(ops)
 	e.call.Add(ops)
 	t.Pop()
 }

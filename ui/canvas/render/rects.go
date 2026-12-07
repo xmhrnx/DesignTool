@@ -1,12 +1,6 @@
 package render
 
 import (
-	"image"
-
-	"gioui.org/f32"
-	"gioui.org/op"
-	"gioui.org/op/clip"
-
 	"designtool/internal/geom"
 	"designtool/internal/model"
 )
@@ -27,27 +21,11 @@ func isRectShape(n *model.Node) bool {
 	return n.Radii() == [4]float64{}
 }
 
-// pushRect pushes a clip of r (in the current coordinates).
-func pushRect(ops *op.Ops, r geom.Rect) clip.Stack {
-	t := op.Affine(f32.AffineId().Scale(f32.Point{}, f32.Pt(float32(r.W), float32(r.H))).
-		Offset(f32.Pt(float32(r.X), float32(r.Y)))).Push(ops)
-	st := clip.Rect{Max: image.Pt(1, 1)}.Push(ops)
-	t.Pop()
-	return st
-}
-
-// pushShape clips to n's outline, as a rectangle when it is one.
-func pushShape(ops *op.Ops, n *model.Node, shape geom.Path) clip.Stack {
-	if isRectShape(n) {
-		return pushRect(ops, geom.Rect{W: n.W, H: n.H})
-	}
-	return clip.Outline{Path: pathSpec(ops, shape)}.Op().Push(ops)
-}
-
 // rectStrokeBands are the four sides of a rectangle's stroke, without
 // overlaps, or nil when the stroke isn't a plain rectangle's.
-func rectStrokeBands(n *model.Node, w float64) []geom.Rect {
-	if !isRectShape(n) || len(n.Stroke.Dashes) > 0 || w <= 0 {
+func rectStrokeBands(n *model.Node, w, scale float64) []geom.Rect {
+	square := isRectShape(n) || (scale > 0 && boxLike(n) && maxRadius(n)*scale < 1)
+	if !square || len(n.Stroke.Dashes) > 0 || w <= 0 {
 		return nil
 	}
 	o := geom.Rect{W: n.W, H: n.H}
@@ -66,4 +44,20 @@ func rectStrokeBands(n *model.Node, w float64) []geom.Rect {
 		{X: o.X, Y: o.Y + w, W: w, H: o.H - 2*w},
 		{X: o.X + o.W - w, Y: o.Y + w, W: w, H: o.H - 2*w},
 	}
+}
+
+// boxLike reports whether n's outline is its box with rounded corners.
+func boxLike(n *model.Node) bool {
+	switch n.Type {
+	case model.TypeRectangle, model.TypeFrame, model.TypeComponent, model.TypeInstance,
+		model.TypeSection, model.TypeComponentSet:
+		return true
+	}
+	return false
+}
+
+// maxRadius is n's largest corner radius.
+func maxRadius(n *model.Node) float64 {
+	r := n.Radii()
+	return max(r[0], r[1], r[2], r[3])
 }
