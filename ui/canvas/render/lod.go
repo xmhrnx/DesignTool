@@ -13,8 +13,29 @@ import (
 // it's for and layers too small to see, and draws vectors with only
 // the detail the zoom shows.
 
-// minPixels is the smallest a layer is drawn, in screen pixels.
-const minPixels = 0.5
+// Zoomed out, details are too small to make out, so the cutoffs below
+// grow from their values at full detail (zoom 50% and up) to the
+// coarse ones (10% and down): a page of many screens then draws their
+// backgrounds, cards and headings, not every line of small text.
+const (
+	minPixels         = 0.5 // smallest layer drawn at full detail, in screen pixels
+	minPixelsCoarse   = 6
+	speckPixels       = 6 // below this a layer is drawn as a box of its color
+	speckPixelsCoarse = 16
+	fullDetailZoom    = 0.5
+	coarseZoom        = 0.1
+)
+
+// coarseness is how far zoom is into the coarse range, from 0 to 1.
+func coarseness(zoom float64) float64 {
+	return min(max((fullDetailZoom-zoom)/(fullDetailZoom-coarseZoom), 0), 1)
+}
+
+// cutoffs are the skip and box sizes, in screen pixels, at zoom.
+func cutoffs(zoom float64) (skip, box float64) {
+	c := coarseness(zoom)
+	return minPixels + c*(minPixelsCoarse-minPixels), speckPixels + c*(speckPixelsCoarse-speckPixels)
+}
 
 // pathTolerance is how far, in screen pixels, a simplified vector may
 // stray from its curves.
@@ -30,7 +51,7 @@ func (pt *painter) unseen(n *model.Node, world geom.Affine) bool {
 		return false
 	}
 	box := world.BoundsOf(geom.Rect{W: n.W, H: n.H})
-	if pt.scale > 0 && max(box.W, box.H)*pt.scale < minPixels && len(n.Effects) == 0 {
+	if pt.scale > 0 && max(box.W, box.H)*pt.scale < pt.skipPx && len(n.Effects) == 0 {
 		return true
 	}
 	if pt.region.W <= 0 {
@@ -56,19 +77,16 @@ func (pt *painter) outline(n *model.Node, d float64) geom.Path {
 	return pt.paths.get(n, tol)
 }
 
-// speckPixels is the size, in screen pixels, below which a layer is
-// drawn as a box of its color: no outline, curve or glyph shows at that
-// size, and a box is drawn without a coverage pass.
-const speckPixels = 6
-
-// speck draws n as a box of its main color when it's tiny on screen,
+// speck draws n as a box of its main color when it's tiny on screen
+// (no outline, curve or glyph shows at that size, and a box is drawn
+// without a coverage pass),
 // and reports whether it did. Text becomes a faint bar.
 func (pt *painter) speck(n *model.Node, world geom.Affine) bool {
 	if pt.scale <= 0 || len(n.Children) > 0 {
 		return false
 	}
 	box := world.BoundsOf(geom.Rect{W: n.W, H: n.H})
-	if max(box.W, box.H)*pt.scale >= speckPixels {
+	if max(box.W, box.H)*pt.scale >= pt.boxPx {
 		return false
 	}
 	c, ok := mainColor(n)

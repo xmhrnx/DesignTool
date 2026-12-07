@@ -30,6 +30,8 @@ type painter struct {
 	dev    geom.Affine // page units to the recording's device pixels
 	batch  batch       // solid shapes waiting to be filled as one path
 	paths  *pathCache  // parsed vector paths, shared across recordings
+	skipPx float64     // layers smaller than this on screen are left out
+	boxPx  float64     // layers smaller than this are drawn as boxes
 }
 
 // fill paints p over the current clip, which covers the box w × h.

@@ -14,8 +14,11 @@ import (
 type Scene struct {
 	// Outline draws every layer as a hairline outline, ignoring fills
 	// and effects, to see structure and hidden overlaps.
-	Outline  bool
-	Text     *TextEngine
+	Outline bool
+	Text    *TextEngine
+	// Density is screen pixels per dp, so the level of detail follows
+	// the zoom the user sees, whatever the display.
+	Density  float64
 	images   *imageCache
 	paths    pathCache
 	entries  map[*model.Node]*entry
@@ -122,6 +125,7 @@ func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model
 	m := op.Record(&e.ops)
 	pt := painter{ops: &e.ops, doc: doc, images: s.images, hairline: hair, scale: scale, region: region,
 		m: parentWorld(n), dev: geom.Scale(scale, scale), paths: &s.paths}
+	pt.skipPx, pt.boxPx = cutoffs(scale / s.pxPerDp())
 	pt.drawNode(n, s.Text, skip)
 	pt.flush()
 	e.call = m.Stop()
@@ -191,4 +195,13 @@ func (s *Scene) DrawNode(ops *op.Ops, doc *model.Document, n *model.Node, view g
 	t := op.Affine(affine(geom.Affine{A: 1, D: 1, E: view.E, F: view.F})).Push(ops)
 	e.call.Add(ops)
 	t.Pop()
+}
+
+// pxPerDp is the display's density the zoom is measured against: the
+// recording scale is screen pixels per unit, the zoom percentage dp.
+func (s *Scene) pxPerDp() float64 {
+	if s.Density <= 0 {
+		return 1
+	}
+	return s.Density
 }

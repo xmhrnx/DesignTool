@@ -161,6 +161,7 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 	}
 	paint.ColorOp{Color: toNRGBA(bg)}.Add(gtx.Ops)
 	paint.PaintOp{}.Add(gtx.Ops)
+	c.scene.Density = c.vp.PxPerDp
 	drawn, again := c.scene.Draw(gtx.Ops, c.ed.Doc, page, c.vp.Transform(), c.vp.Visible(), c.text.editing)
 	c.stats.Drawn = drawn
 	if !again.IsZero() {
