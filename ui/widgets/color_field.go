@@ -3,9 +3,9 @@ package widgets
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/colorpicker"
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/colorpicker"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"designtool/internal/model"
 	"designtool/ui/theme"
@@ -30,14 +30,14 @@ type ColorField struct {
 // there is a single one, set applies a new one.
 func NewColorField(get func() (model.Color, bool), set func(model.Color)) *ColorField {
 	f := &ColorField{get: get, set: set}
-	f.swatch = giode.Pressable(f.swatchView).Label("Pick color").OnClick(func(giode.ClickEvent) {
+	f.swatch = newSwatch(f).Label("Pick color").OnClick(func(giode.ClickEvent) {
 		f.open = !f.open
 		if f.open && f.palette != nil {
 			f.picker.Presets(f.palette()...)
 		}
 	})
 	st := theme.Field
-	f.hex = giode.Input.Text("", st).Label("Hex color")
+	f.hex = newHexInput(st).Label("Hex color")
 	f.hex.Submit(func(string) { f.applyHex() }).OnBlur(f.applyHex)
 	f.alpha = NewNumberField("%", func() (float64, bool) {
 		c, ok := f.get()
@@ -47,7 +47,7 @@ func NewColorField(get func() (model.Color, bool), set func(model.Color)) *Color
 		c.A = max(0, min(100, v)) / 100
 		f.set(c)
 	}).Decimals(0)
-	f.picker = giode.Input.Color("#000000").Presets(
+	f.picker = newColorPicker().Presets(
 		"#000000", "#ffffff", "#e5484d", "#f76b15", "#ffc53d", "#30a46c", "#12a594", "#0090ff", "#5546ff", "#8e4ec6",
 	).OnChange(func(c string) {
 		mc, err := model.ParseColor(c)
@@ -100,8 +100,7 @@ func (f *ColorField) swatchView(s giode.PressState) giode.Element {
 	if ok {
 		fill = c.Opaque().Hex()
 	}
-	return giode.Box(giode.Styles{Width: 22, Height: 22, BorderRadius: 5, Background: fill,
-		BorderWidth: 1, BorderColor: "theme.border", Cursor: giode.CursorPointer})
+	return f.swatchFace(fill)
 }
 
 // Layout draws the field and, when open, the picker.
@@ -118,11 +117,5 @@ func (f *ColorField) Layout(gtx giode.Context) giode.Dimensions {
 		f.shown = c.Opaque().Hex()
 		f.picker.SetValue(f.shown)
 	}
-	row := []giode.Element{f.swatch, giode.Box(giode.Styles{FlexGrow: 1}, f.hex), giode.Box(giode.Styles{Width: 64}, f.alpha)}
-	row = append(row, f.extra...)
-	kids := []giode.Element{giode.Row(giode.Styles{Width: -1, Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap}, row...)}
-	if f.open {
-		kids = append(kids, giode.Box(giode.Styles{Padding: giode.Inset{Top: 6}}, f.picker))
-	}
-	return giode.Stack(giode.Styles{Width: -1}, kids...).Layout(gtx)
+	return f.controls().Layout(gtx)
 }

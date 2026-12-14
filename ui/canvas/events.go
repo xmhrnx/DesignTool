@@ -9,7 +9,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/geom"
 	"designtool/internal/hittest"

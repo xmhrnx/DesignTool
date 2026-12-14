@@ -3,8 +3,8 @@ package left
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"designtool/internal/editor"
 	"designtool/internal/model"
@@ -22,7 +22,7 @@ type KitList struct {
 // NewKitList builds the list once.
 func NewKitList(s *session.Session) *KitList {
 	k := &KitList{s: s}
-	k.scroll = giode.Scroll(k.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}})
+	k.scroll = newKitListScroll(k)
 	return k
 }
 
@@ -50,7 +50,7 @@ func (k *KitList) content() giode.Element {
 		dv := d
 		kids = append(kids, assetTile("kit-device", dv.Name, "frame", dv.Name, fmt.Sprintf("%d × %d", int(dv.Width), int(dv.Height)), func() { k.frame(dv) }))
 	}
-	return giode.Stack(giode.Styles{Width: -1, Padding: giode.SymmetricInset(6, 0)}, kids...)
+	return k.contentView(kids)
 }
 
 // insert places a spec in the middle of the view, or inside the

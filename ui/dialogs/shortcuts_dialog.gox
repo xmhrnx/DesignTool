@@ -1,0 +1,36 @@
+package dialogs
+
+import (
+	"designtool/ui/commands"
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (d *Shortcuts) shortcutRow(c *commands.Command) giode.Element {
+	return <Row style={{Width: "fill", Justify: "space-between", Wrap: "nowrap"}}>
+		       <Text style={theme.Body} props={c.Label} />
+		       <Text style={{Color: "theme.muted", FontSize: 11, FontFamily: "Go Mono"}} props={giode.FormatShortcut(c.Shortcut)} />
+	       </Row>
+}
+
+func (d *Shortcuts) shortcutGroup(group string, rows []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 6}}>
+		       <Text style={theme.Strong}>{group}</Text>
+		       {...rows}
+	       </Stack>
+}
+
+func (d *Shortcuts) listGrid(cols []giode.Element) giode.Element {
+	return <Grid style={{GridColumns: "1fr 1fr", Gap: 28, RowGap: 20, Width: "fill", Padding: "0 12 0 0"}}>
+		       {...cols}
+	       </Grid>
+}
+
+func (d *Shortcuts) content() giode.Element {
+	return <Stack style={{Width: 640, Height: 520, Gap: 14}}>
+		       <header title="Keyboard shortcuts" close={d.close} />
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       {d.scroll}
+		       </Box>
+	       </Stack>
+}

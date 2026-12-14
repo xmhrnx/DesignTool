@@ -1,0 +1,23 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"designtool/ui/widgets"
+)
+
+func routePicker() *segmented.Control {
+	return <Input.Segmented props={"Straight", "Elbow"} styles={{Width: "fill", FontSize: 12}} />
+}
+
+func arrowPicker() *segmented.Control {
+	return <Input.Segmented props={"None", "End", "Both"} styles={{Width: "fill", FontSize: 12}} />
+}
+
+func (s *connectorSection) view() giode.Element {
+	return <widgets.Section title="Connector" actions={nil}>
+		       {s.route}
+		       {s.arrows}
+	       </widgets.Section>
+}

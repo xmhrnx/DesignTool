@@ -9,9 +9,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
 
 	"designtool/internal/model"
 )
@@ -27,7 +27,7 @@ type textEditor struct {
 
 func newTextEditor(c *Canvas) *textEditor {
 	t := &textEditor{c: c}
-	t.field = giode.Input.Text("").Multiline(true).SubmitOn(giode.SubmitNever).Label("Text layer")
+	t.field = newLayerInput()
 	t.field.OnChange(t.changed)
 	t.field.OnBlur(func() {
 		if t.editing != nil {

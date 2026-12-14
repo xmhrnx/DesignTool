@@ -1,7 +1,7 @@
 package left
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
@@ -69,10 +69,10 @@ func (p *PagesList) startRename(id string) {
 func (p *PagesList) row(pg *model.Page) giode.Element {
 	id := pg.ID
 	press := giode.Keyed("page-row", id, func() *giode.PressableElement {
-		return giode.Pressable(func(st giode.PressState) giode.Element {
+		return pageButton(func(st giode.PressState) giode.Element {
 			page := p.s.Editor.Doc.Page(id)
 			if page == nil {
-				return giode.Box(giode.Styles{})
+				return emptyPage()
 			}
 			bg := "transparent"
 			current := p.s.Editor.PageID == id
@@ -82,16 +82,12 @@ func (p *PagesList) row(pg *model.Page) giode.Element {
 			case st.Hovered:
 				bg = "theme.hover"
 			}
-			var label giode.Element = giode.Text(page.Name, theme.Ellipsis(giode.Styles{Color: "theme.text", FontSize: theme.FontBody,
-				FontWeight: map[bool]giode.FontWeight{true: giode.FontWeightMedium, false: giode.FontWeightNormal}[current]}))
+			var label giode.Element = p.rowText(page, current)
 			if p.renaming == id {
 				label = p.rename
 			}
-			return giode.Row(giode.Styles{Width: -1, Height: theme.RowHeight, Padding: giode.SymmetricInset(10, 0), Gap: 8,
-				Align: giode.AlignCenter, Background: bg, BorderRadius: 5, Wrap: giode.WrapNoWrap},
-				giode.Icon("page", giode.Styles{Width: 14, Height: 14, Color: "theme.muted"}),
-				giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, label))
-		}).Label("Page").
+			return pageRow(bg, label)
+		}).
 			OnPrimaryClick(func(giode.ClickEvent) { p.s.Editor.SetPage(id) }).
 			OnDoubleClick(func(giode.ClickEvent) { p.startRename(id) }).
 			OnSecondaryClick(func(e giode.ClickEvent) { p.menuFor = id; p.menu.OpenAtClick(e) })
@@ -109,15 +105,13 @@ func (p *PagesList) Layout(gtx giode.Context) giode.Dimensions {
 	} else {
 		p.collapse.SetIcon("chevron-right")
 	}
-	kids := []giode.Element{giode.Row(giode.Styles{Width: -1, Height: 32, Align: giode.AlignCenter, Padding: giode.Inset{Left: 12, Right: 6}, Wrap: giode.WrapNoWrap},
-		giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, giode.Text("Pages", theme.Strong)), p.add, p.collapse)}
-	if p.open {
-		var rows []giode.Element
-		for _, pg := range p.s.Editor.Doc.Pages {
-			rows = append(rows, p.row(pg))
-		}
-		kids = append(kids, giode.Stack(giode.Styles{Width: -1, Padding: giode.SymmetricInset(6, 0), Gap: 1}, rows...))
+	return p.panelView().Layout(gtx)
+}
+
+func (p *PagesList) rows() []giode.Element {
+	rows := make([]giode.Element, 0, len(p.s.Editor.Doc.Pages))
+	for _, pg := range p.s.Editor.Doc.Pages {
+		rows = append(rows, p.row(pg))
 	}
-	kids = append(kids, giode.Box(giode.Styles{Height: 6}), giode.Divider(giode.Styles{Color: "theme.divider"}))
-	return giode.Stack(giode.Styles{Width: -1}, kids...).Layout(gtx)
+	return rows
 }

@@ -107,3 +107,20 @@ func TestConcurrentInsertsKept(t *testing.T) {
 		t.Fatal("IDs collided")
 	}
 }
+
+func TestCancelCommitListener(t *testing.T) {
+	e := newTestEditor()
+	var cancel func()
+	var once, always int
+	cancel = e.OnCommit(func(Change) {
+		once++
+		cancel()
+	})
+	e.OnCommit(func(Change) { always++ })
+	e.RenameDocument("One")
+	cancel()
+	e.RenameDocument("Two")
+	if once != 1 || always != 2 {
+		t.Fatalf("commit counts = %d, %d, want 1, 2", once, always)
+	}
+}

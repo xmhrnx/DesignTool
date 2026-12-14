@@ -13,7 +13,8 @@ func (e *Editor) changeTo(target, other state, label string) Change {
 	c := Change{Author: e.Actor(), Label: label}
 	for live, saved := range target.nodes {
 		if saved == nil {
-			if prev, ok := other.nodes[live]; ok && prev != nil {
+			// Instance sync replaces nodes while retaining their IDs.
+			if other.nodes[live] != nil && e.Doc.Node(live.ID) == nil {
 				c.Deleted = append(c.Deleted, live.ID)
 			}
 			continue
@@ -23,6 +24,9 @@ func (e *Editor) changeTo(target, other state, label string) Change {
 		}
 		if rec, ok := e.record(live); ok {
 			c.Nodes = append(c.Nodes, rec)
+			if other.nodes[live] == nil {
+				e.recordChildren(&c, live, target)
+			}
 		}
 	}
 	for cont := range target.children {
@@ -46,6 +50,27 @@ func (e *Editor) changeTo(target, other state, label string) Change {
 		e.metaChange(&c, other.meta, target.meta)
 	}
 	return c
+}
+
+// A new subtree needs explicit sibling orders even when inserted as a
+// whole. Undoing a deletion can also restore descendants that weren't
+// touched individually, so the peer needs their layer records too.
+func (e *Editor) recordChildren(c *Change, parent *model.Node, target state) {
+	if len(parent.Children) == 0 {
+		return
+	}
+	if _, ordered := target.children[parent]; !ordered {
+		c.Orders = append(c.Orders, Order{Container: parent.ID, Children: ids(parent.Children)})
+	}
+	for _, child := range parent.Children {
+		if _, recorded := target.nodes[child]; recorded {
+			continue
+		}
+		if rec, ok := e.record(child); ok {
+			c.Nodes = append(c.Nodes, rec)
+			e.recordChildren(c, child, target)
+		}
+	}
 }
 
 // record captures a live layer for a change.

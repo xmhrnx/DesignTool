@@ -1,0 +1,41 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (r *effectRow) view(shadow bool) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 6}}>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>{r.kind}</Box>
+			       {r.remove}
+		       </Row>
+		       <visible if={shadow}>
+			       <widgets.Grid2>
+				       {r.x}
+				       {r.y}
+			       </widgets.Grid2>
+			       <widgets.Grid2>
+				       {r.blur}
+				       {r.spread}
+			       </widgets.Grid2>
+			       {r.color}
+		       </visible>
+		       <visible if={!shadow}>
+			       <widgets.Grid2>
+				       {r.blur}
+				       <Box />
+			       </widgets.Grid2>
+		       </visible>
+	       </Stack>
+}
+
+func (e *effectsSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Effects" actions={[]giode.Element{e.add}}>
+		       {e.style.view()}
+		       {...e.fields(n)}
+	       </widgets.Section>
+}

@@ -3,8 +3,8 @@ package dialogs
 import (
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 
 	"designtool/ui/commands"
 	"designtool/ui/theme"
@@ -24,13 +24,13 @@ func NewPalette(reg *commands.Registry) *Palette {
 	st := theme.Field
 	st.FontSize = 14
 	st.Padding = giode.SymmetricInset(10, 8)
-	p.query = giode.Input.Text("Type a command…", st).Label("Command")
+	p.query = newCommandQuery(st)
 	p.query.Submit(func(string) {
 		if m := p.matches(); len(m) > 0 {
 			p.run(m[0])
 		}
 	})
-	p.dialog = giode.Dialog(&p.open, p.content, panelStyles).Top(90).Padding(giode.UniformInset(10))
+	p.dialog = newPaletteDialog(p)
 	return p
 }
 
@@ -71,10 +71,9 @@ func (p *Palette) matches() []*commands.Command {
 	return out
 }
 
-func (p *Palette) row(c *commands.Command, first bool) giode.Element {
-	cmd := c
-	return giode.Keyed("palette-row", c.ID, func() *giode.PressableElement {
-		return giode.Pressable(func(s giode.PressState) giode.Element {
+func (p *Palette) row(cmd *commands.Command) giode.Element {
+	return giode.Keyed("palette-row", cmd.ID, func() *giode.PressableElement {
+		return dialogChoice(cmd.Label, func(s giode.PressState) giode.Element {
 			bg := "transparent"
 			if s.Hovered {
 				bg = "theme.hover"
@@ -83,21 +82,17 @@ func (p *Palette) row(c *commands.Command, first bool) giode.Element {
 			if icon == "" {
 				icon = "chevron-right"
 			}
-			return giode.Row(giode.Styles{Width: -1, Gap: 10, Padding: giode.SymmetricInset(10, 7), BorderRadius: 6, Background: bg, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-				giode.Icon(icon, giode.Styles{Width: 15, Height: 15, Color: "theme.muted"}),
-				giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, giode.Text(cmd.Label, theme.Body)),
-				giode.Text(cmd.Group, theme.Subtle),
-				giode.Text(giode.FormatShortcut(cmd.Shortcut), giode.Styles{Color: "theme.muted", FontSize: 11, FontFamily: "Go Mono"}))
-		}).Label(cmd.Label).OnClick(func(giode.ClickEvent) { p.run(cmd) })
+			return p.rowView(bg, icon, cmd)
+		}, func(giode.ClickEvent) { p.run(cmd) })
 	})
 }
 
-func (p *Palette) content() giode.Element {
-	kids := []giode.Element{p.query}
-	for i, c := range p.matches() {
-		kids = append(kids, p.row(c, i == 0))
+func (p *Palette) results() []giode.Element {
+	var rows []giode.Element
+	for _, c := range p.matches() {
+		rows = append(rows, p.row(c))
 	}
-	return giode.Stack(giode.Styles{Width: 520, Gap: 2}, kids...)
+	return rows
 }
 
 // Layout draws the palette while open.

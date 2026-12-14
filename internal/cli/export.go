@@ -1,13 +1,13 @@
 package cli
 
 import (
-	"designtool/internal/codegen/pdf"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
 
 	"designtool/internal/codegen"
+	"designtool/internal/codegen/pdf"
 	"designtool/internal/ingest"
 	"designtool/internal/model"
 	"designtool/internal/raster"
@@ -56,8 +56,8 @@ func runExport(args []string) error {
 		return err
 	}
 	if *out == "" {
-		fmt.Println(o.Primary)
-		return nil
+		_, err := fmt.Println(o.Primary)
+		return err
 	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		return err

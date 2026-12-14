@@ -1,0 +1,41 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (r *gridRow) view(square bool) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 6}}>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>{r.kind}</Box>
+			       {r.eye}
+			       {r.remove}
+		       </Row>
+		       <visible if={square}>
+			       <widgets.Grid2>
+				       {r.size}
+				       <Box />
+			       </widgets.Grid2>
+		       </visible>
+		       <visible if={!square}>
+			       <widgets.Grid2>
+				       {r.count}
+				       {r.gutter}
+			       </widgets.Grid2>
+			       <widgets.Grid2>
+				       {r.margin}
+				       <Box />
+			       </widgets.Grid2>
+		       </visible>
+		       {r.color}
+	       </Stack>
+}
+
+func (g *gridsSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Layout grids" actions={[]giode.Element{g.add}}>
+		       {...g.fields(n)}
+	       </widgets.Section>
+}

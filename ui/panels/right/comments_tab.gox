@@ -1,0 +1,106 @@
+package right
+
+import (
+	"designtool/internal/model"
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+)
+
+func newThreadFilter() *segmented.Control {
+	return <giode.Input.Segmented props={"Open", "Resolved", "All"} styles={giode.Styles{Width: -1, FontSize: 11}} />
+}
+
+func newDraftField(field giode.Styles) *input.Input {
+	return <giode.Input.Text placeholder="Write a comment… @name or @ai to ask an agent" style={field} lines={2, 8} submitOn={giode.SubmitEnterUnlessShift} label="New comment" />
+}
+
+func newReplyField(field giode.Styles) *input.Input {
+	return <giode.Input.Text placeholder="Reply…" style={field} lines={1, 6} submitOn={giode.SubmitEnterUnlessShift} label="Reply" />
+}
+
+func newCommentsTabScroll(c *CommentsTab) *scroll.Scroll {
+	return <Scroll props={c.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (c *CommentsTab) contentView(drafting bool, cards []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 8, Padding: 10}}>
+		       <visible if={drafting}>{c.composer()}</visible>
+		       {...cards}
+		       <visible if={!drafting && len(cards) == 0}>
+			       <widgets.Empty>No comments here. Press C and click the canvas to leave one. Mention @ai to hand work to a connected agent.</widgets.Empty>
+		       </visible>
+	       </Stack>
+}
+
+func (c *CommentsTab) composerView(where string) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 8, Padding: 10, BorderRadius: 8, BorderWidth: 1, BorderColor: "theme.primary"}}>
+		       <Text style={theme.Strong}>New comment {where}</Text>
+		       {c.draft}
+		       <Row style={{Width: "fill", Gap: 6, Justify: "end"}}>
+			       {c.cancel}
+			       {c.post}
+		       </Row>
+	       </Stack>
+}
+
+func threadButton(content func(giode.PressState) giode.Element, open func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable props={content} label="Comment thread" onClick={open} />
+}
+
+func emptyThread() giode.Element {
+	return <Box />
+}
+
+func threadPreview(bg string, messages []model.Message) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 6, Padding: 10, BorderRadius: 8, Background: bg, BorderWidth: 1, BorderColor: "theme.divider"}}>
+		       <messageView m={messages[0]} compact={true} />
+		       <visible if={len(messages) > 1}>
+			       <Box style={{Padding: "0 0 0 32"}}>
+				       <Text style={theme.Subtle}>{len(messages) - 1} {plural(len(messages)-1, "reply", "replies")} · last by {messages[len(messages)-1].Author.Name}</Text>
+			       </Box>
+		       </visible>
+	       </Stack>
+}
+
+func (c *CommentsTab) messageDivider() giode.Element {
+	return <Divider style={{Color: "theme.divider"}} />
+}
+
+func (c *CommentsTab) openThread(t *model.Thread, messages []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 8, Padding: 10, BorderRadius: 8, Background: "theme.panel", BorderWidth: 1, BorderColor: "theme.primary"}}>
+		       {...messages}
+		       <visible if={t.Resolved && t.ResolvedBy != nil}>
+			       <Text style={theme.Subtle}>Resolved by {t.ResolvedBy.Name}</Text>
+		       </visible>
+		       {c.reply}
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       {c.remove}
+			       <Box style={{FlexGrow: 1, Width: "fill"}} />
+			       {c.resolve}
+			       {c.send}
+		       </Row>
+	       </Stack>
+}
+
+func (c *CommentsTab) panelView(open int) giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill"}}>
+		       <Row style={{Width: "fill", Padding: giode.Inset{Top: 10, Left: 12, Right: 8}, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>
+				       <Text style={theme.Strong}>Comments · {open} open</Text>
+			       </Box>
+			       {c.show}
+			       {c.add}
+		       </Row>
+		       <Box style={{Width: "fill", Padding: "8 10"}}>
+			       {c.filter}
+		       </Box>
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       {c.scroll}
+		       </Box>
+	       </Stack>
+}

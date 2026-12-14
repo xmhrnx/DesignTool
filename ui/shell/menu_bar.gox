@@ -1,0 +1,27 @@
+package shell
+
+import (
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+)
+
+func newCommandBar() *menu.Bar {
+	return <MenuBar />
+}
+
+func menuButtonView(bg string, label string) giode.Element {
+	return <Box style={{Padding: "5 8", BorderRadius: 5, Background: bg}}>
+		       <Text style={{Color: "theme.text", FontSize: theme.FontBody}} props={label} />
+	       </Box>
+}
+
+func (m *MenuBar) panelView() giode.Element {
+	return <Row style={{Gap: 0, Align: "center", Wrap: "nowrap"}}>
+		       {...m.triggers}
+	       </Row>
+}
+
+func menuTrigger(label string, content func(giode.PressState) giode.Element) *giode.PressableElement {
+	return <Pressable props={content} label={label + " menu"} />
+}

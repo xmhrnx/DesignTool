@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -25,7 +26,11 @@ func Decode(data []byte) (*model.Document, error) {
 // file in memory: design files can run to hundreds of megabytes.
 func Read(r io.Reader) (*model.Document, error) {
 	br := bufio.NewReaderSize(r, 1<<20)
-	if head, _ := br.Peek(2); len(head) == 2 && head[0] == 0x1f && head[1] == 0x8b {
+	head, err := br.Peek(2)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return nil, fmt.Errorf("read design header: %w", err)
+	}
+	if len(head) == 2 && head[0] == 0x1f && head[1] == 0x8b {
 		zr, err := gzip.NewReader(br)
 		if err != nil {
 			return nil, fmt.Errorf("open compressed file: %w", err)
@@ -33,12 +38,25 @@ func Read(r io.Reader) (*model.Document, error) {
 		defer zr.Close()
 		br = bufio.NewReaderSize(zr, 1<<20)
 	}
-	var d model.Document
-	if err := json.NewDecoder(br).Decode(&d); err != nil {
+	dec := json.NewDecoder(br)
+	var d *model.Document
+	if err := dec.Decode(&d); err != nil {
 		return nil, fmt.Errorf("read design file: %w", err)
+	}
+	// Read through EOF to check the gzip checksum and reject trailing data.
+	if _, err := dec.Token(); err == nil {
+		return nil, fmt.Errorf("unexpected data after design file")
+	} else if !errors.Is(err, io.EOF) {
+		return nil, fmt.Errorf("read end of design file: %w", err)
+	}
+	if d == nil {
+		return nil, fmt.Errorf("expected a design document")
 	}
 	if d.Schema > model.SchemaVersion {
 		return nil, fmt.Errorf("file was written by a newer version (schema %d)", d.Schema)
+	}
+	if err := validateRecords(d); err != nil {
+		return nil, err
 	}
 	if len(d.Pages) == 0 {
 		d.Pages = []*model.Page{{ID: d.NewID("page"), Name: "Page 1", Background: model.DefaultCanvas}}
@@ -50,7 +68,7 @@ func Read(r io.Reader) (*model.Document, error) {
 	}
 	d.Schema = model.SchemaVersion
 	d.Reindex()
-	return &d, nil
+	return d, nil
 }
 
 // Load reads a document from a file.

@@ -1,11 +1,10 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/model"
 	"designtool/internal/team"
-	"designtool/ui/theme"
 )
 
 // PeopleList shows the participants of a session, one per row.
@@ -25,14 +24,10 @@ func PeopleList(list []team.Participant, me string) giode.Element {
 		if p.ID == me {
 			name += " (you)"
 		}
-		rows = append(rows, giode.Row(giode.Styles{Width: -1, Gap: 10, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			Avatar(p.Name, p.Kind, p.Color, 26),
-			giode.Stack(giode.Styles{FlexGrow: 1, Width: -1, Gap: 1},
-				giode.Text(name, theme.Ellipsis(theme.Body)),
-				giode.Text(detail, theme.Ellipsis(theme.Subtle)))))
+		rows = append(rows, participantRow(p, name, detail))
 	}
 	if len(rows) == 0 {
-		return giode.Text("Nobody else yet.", theme.Subtle)
+		return emptyList()
 	}
-	return giode.Stack(giode.Styles{Width: -1, Gap: 8}, rows...)
+	return participantList(rows)
 }

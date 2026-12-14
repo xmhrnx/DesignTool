@@ -1,0 +1,14 @@
+package present
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (p *Player) panelView() giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill", Background: "#1b1b1f"}}>
+		       {p.toolbar}
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       <Raw props={p.layoutStage} />
+		       </Box>
+	       </Stack>
+}

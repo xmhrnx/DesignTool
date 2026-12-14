@@ -16,7 +16,6 @@ package collab
 import (
 	"encoding/json"
 
-	"designtool/internal/editor"
 	"designtool/internal/team"
 )
 
@@ -51,7 +50,6 @@ type presenceEvent struct {
 
 // logged is a change with its place in the shared order.
 type logged struct {
-	seq    uint64
-	change editor.Change
-	data   []byte // the encoded event
+	seq  uint64
+	data []byte // the encoded event
 }

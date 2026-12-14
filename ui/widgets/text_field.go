@@ -1,10 +1,8 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
-
-	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // TextField edits a string that applies on Enter or when focus leaves.
@@ -18,7 +16,7 @@ type TextField struct {
 // NewTextField returns a field.
 func NewTextField(placeholder string, get func() string, set func(string)) *TextField {
 	f := &TextField{get: get, set: set}
-	f.in = giode.Input.Text(placeholder, theme.Field).Label(placeholder)
+	f.in = newTextInput(placeholder).Label(placeholder)
 	f.in.Submit(func(string) { f.apply() }).OnBlur(f.apply)
 	return f
 }

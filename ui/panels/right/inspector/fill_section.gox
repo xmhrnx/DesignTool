@@ -1,0 +1,15 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (f *fillSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Fill" actions={[]giode.Element{f.list.add}}>
+		       {f.style.view()}
+		       {...f.list.fields(n.Fills, "Fill")}
+	       </widgets.Section>
+}

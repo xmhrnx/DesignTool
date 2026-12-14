@@ -1,0 +1,17 @@
+package theme
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+)
+
+// Menu returns an empty menu in the app's colors.
+func Menu() *menu.Menu {
+	return <giode.Menu props={menuStyles} hoverColor="theme.hover" separatorColor="theme.divider" disabledColor="theme.subtle" />
+}
+
+// Select returns a dropdown in the app's colors.
+func Select(options ...string) *dropdown.Select {
+	return <giode.Input.Select props={SelectStyles, options...} listStyles={selectList} hoverColor="theme.hover" />
+}

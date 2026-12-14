@@ -5,14 +5,14 @@ import (
 
 	"gioui.org/f32"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/team"
 	"designtool/ui/commands"
 	"designtool/ui/dialogs"
-	"designtool/ui/inspector"
 	"designtool/ui/panels/left"
 	"designtool/ui/panels/right"
+	"designtool/ui/panels/right/inspector"
 	"designtool/ui/present"
 	"designtool/ui/session"
 	"designtool/ui/shell"
@@ -85,25 +85,11 @@ func (r *root) view() giode.Element {
 			giode.Shortcut("Backspace", func() { r.player.Back() }),
 			giode.Shortcut("R", r.player.Restart),
 		)
-		return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: "#1b1b1f"}, r.top, r.player, r.s.Toaster)
+		return r.presentation()
 	}
 	r.reg.Shortcuts()
 	r.watchKeys()
-	middle := []giode.Element{}
-	if r.showLeft {
-		middle = append(middle, r.left)
-	}
-	middle = append(middle, giode.Box(giode.Styles{FlexGrow: 1, Width: -1, Height: -1}, r.s.Canvas))
-	if r.showRight {
-		middle = append(middle, r.right)
-	}
-	return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: "theme.background"},
-		r.top,
-		giode.Row(giode.Styles{Width: -1, FlexGrow: 1, Wrap: giode.WrapNoWrap}, middle...),
-		r.status,
-		r.export, r.variables, r.palette, r.shortcuts, r.about, r.share, r.versions,
-		r.s.Toaster,
-	)
+	return r.workspace()
 }
 
 // watchKeys tracks the space bar for panning.

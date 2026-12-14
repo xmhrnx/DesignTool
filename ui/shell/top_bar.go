@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/ui/commands"
 	"designtool/ui/session"
@@ -36,23 +36,8 @@ func NewTopBar(s *session.Session, reg *commands.Registry, mcpAddr string) *TopB
 	t.ai = aiBadge(mcpAddr)
 	// The window keeps its native frame: the bar draws no window
 	// buttons, and on macOS leaves room for the traffic lights.
-	t.frame = giode.TitleBar(s.App, "", giode.Styles{Background: "theme.chrome", BorderWidth: 1, BorderColor: "theme.border"}).
-		Variant(frameVariant()).
-		NativeButtons().
-		Leading(t.leading()...).
-		Trailing(t.trailing()...)
+	t.frame = t.titleBar()
 	return t
-}
-
-// aiBadge shows where AI agents connect.
-func aiBadge(addr string) giode.Element {
-	if addr == "" {
-		return giode.Box(giode.Styles{})
-	}
-	chip := giode.Row(giode.Styles{Gap: 4, Align: giode.AlignCenter, Padding: giode.SymmetricInset(6, 6), BorderRadius: 12},
-		giode.Icon("robot", giode.Styles{Width: 15, Height: 15, Color: "theme.muted"}),
-		giode.Box(giode.Styles{Width: 6, Height: 6, BorderRadius: 3, Background: "theme.success"}))
-	return giode.Tooltip(chip, "AI agents can edit this file over MCP at http://"+addr+"/mcp")
 }
 
 // Layout draws the bar.
@@ -60,27 +45,10 @@ func (t *TopBar) Layout(gtx giode.Context) giode.Dimensions {
 	return t.frame.Layout(gtx)
 }
 
-// leading is what follows the window controls: the menus and the
-// tools, as separate elements so the title bar can move what doesn't
-// fit into its overflow panel.
-func (t *TopBar) leading() []giode.Element {
-	return []giode.Element{t.menus, giode.Box(giode.Styles{Width: 1, Height: 18, Background: "theme.divider"}), t.tools}
+func (t *TopBar) dirtyIndicator(gtx giode.Context) giode.Dimensions {
+	return dirtyDot(t.s.Editor.Dirty).Layout(gtx)
 }
 
-// trailing is what comes before the window controls, one element each.
-func (t *TopBar) trailing() []giode.Element {
-	return []giode.Element{
-		t.name,
-		giode.Raw(func(gtx giode.Context) giode.Dimensions { return dirtyDot(t.s.Editor.Dirty).Layout(gtx) }),
-		giode.Raw(func(gtx giode.Context) giode.Dimensions { return peopleStack(t.s).Layout(gtx) }),
-		t.ai, t.zoom, t.export, t.share,
-	}
-}
-
-// dirtyDot marks unsaved changes.
-func dirtyDot(dirty bool) giode.Element {
-	if !dirty {
-		return giode.Box(giode.Styles{Width: 6})
-	}
-	return giode.Tooltip(giode.Box(giode.Styles{Width: 6, Height: 6, BorderRadius: 3, Background: "theme.muted"}), "Unsaved changes")
+func (t *TopBar) participants(gtx giode.Context) giode.Dimensions {
+	return peopleStack(t.s).Layout(gtx)
 }

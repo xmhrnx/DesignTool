@@ -4,7 +4,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/fileio"
 	"designtool/internal/ingest"

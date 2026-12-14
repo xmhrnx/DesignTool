@@ -1,0 +1,16 @@
+package left
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func newKitListScroll(k *KitList) *scroll.Scroll {
+	return <Scroll props={k.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (k *KitList) contentView(kids []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Padding: "0 6"}}>
+		       {...kids}
+	       </Stack>
+}

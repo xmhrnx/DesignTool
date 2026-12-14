@@ -1,0 +1,30 @@
+package right
+
+import (
+	"designtool/ui/theme"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+)
+
+func newPanelTabs() *segmented.Control {
+	return <giode.Input.Segmented props={"Design", "Flow", "Code", "Chat"} styles={giode.Styles{Width: -1, FontSize: 11}} />
+}
+
+func (p *Panel) panelView(tab int) giode.Element {
+	return <Row style={{Width: theme.RightPanelWidth, Height: "fill", Wrap: "nowrap"}}>
+		       <Box style={{Width: 1, Height: "fill", Background: "theme.border"}} />
+		       <Stack style={{Width: "fill", FlexGrow: 1, Height: "fill", Background: "theme.panel"}}>
+			       <Box style={{Width: "fill", Padding: "8 10"}}>
+				       {p.tabs}
+			       </Box>
+			       <Divider style={{Color: "theme.divider"}} />
+			       <Box style={{Width: "fill", FlexGrow: 1}}>
+				       <visible if={tab == TabDesign}>{p.design}</visible>
+				       <visible if={tab == TabPrototype}>{p.prototype}</visible>
+				       <visible if={tab == TabCode}>{p.code}</visible>
+				       <visible if={tab == TabComments}>{p.comments}</visible>
+			       </Box>
+		       </Stack>
+	       </Row>
+}

@@ -6,7 +6,7 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/op"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/geom"
 	"designtool/internal/model"

@@ -1,0 +1,44 @@
+package dialogs
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+func saveVersionButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Save version" icon="save" primary={true} onClick={click} />
+}
+
+func newVersionNameField() *input.Input {
+	return <giode.Input.Text props={"Name this version", theme.Field} label="Version name" />
+}
+
+func (d *Versions) content() giode.Element {
+	return <Stack style={{Width: 460, Gap: 14}}>
+		       <header title="Version history" close={d.close} />
+		       <note>Versions are kept inside the file. Restoring one brings back its pages, variables and styles. The current state is saved as a version first. Use Undo to reverse the change.</note>
+		       <Row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1}}>
+				       {d.name}
+			       </Box>
+			       {d.save}
+		       </Row>
+		       <Box style={{Width: "fill", Height: 320}}>
+			       {d.scroll}
+		       </Box>
+	       </Stack>
+}
+
+func (d *Versions) emptyHistory() giode.Element {
+	return <Box style={{Padding: "16 0"}}>
+		       <note>No versions yet.</note>
+	       </Box>
+}
+
+func (d *Versions) history(kids []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 2, Padding: "0 8 0 0"}}>
+		       {...kids}
+	       </Stack>
+}

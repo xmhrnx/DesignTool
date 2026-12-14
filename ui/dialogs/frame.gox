@@ -1,0 +1,39 @@
+package dialogs
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func newDialog(open *bool, content func() giode.Element) *giode.DialogElement {
+	return <Dialog props={open, content} style={{Background: "theme.panel", BorderRadius: 12, Padding: 20, BoxShadow: "0 16 48 #00000040"}} />
+}
+
+func newDialogScroll(content func() giode.Element) *scroll.Scroll {
+	return <Scroll props={content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func newCloseButton(close func()) *widgets.IconButton {
+	return <widgets.NewIconButton icon="close" label="Close" onClick={close} size={26} />
+}
+
+func dialogChoice(label string, content func(giode.PressState) giode.Element, click func(giode.ClickEvent)) *giode.PressableElement {
+	return <Pressable props={content} label={label} onClick={click} />
+}
+
+// header is a dialog title with a close button.
+func header(title string, close giode.Element) giode.Element {
+	return <Row style={{Width: "fill", Align: "center", Wrap: "nowrap"}}>
+		       <Box style={{FlexGrow: 1, Width: "fill"}}>
+			       <Text style={{Color: "theme.text", FontSize: 16, FontWeight: "semibold"}} props={title} />
+		       </Box>
+		       {close}
+	       </Row>
+}
+
+// note is muted explanatory text.
+func note(s string) giode.Element {
+	return <Text style={{Color: "theme.muted", FontSize: theme.FontBody, LineHeight: 18}} props={s} />
+}

@@ -2,6 +2,7 @@ package editor
 
 import (
 	"fmt"
+	"strings"
 
 	"designtool/internal/model"
 )
@@ -113,8 +114,22 @@ func (e *Editor) assignIDs(n *model.Node) {
 // instance child IDs in their "instance/source" form.
 func (e *Editor) freshIDs(n *model.Node) {
 	model.Walk(n, func(c *model.Node) bool {
-		c.ID = ""
-		return true
+		if c.Type != model.TypeInstance {
+			c.ID = ""
+			return true
+		}
+		oldPrefix := c.ID + "/"
+		c.ID = e.Doc.NewID("node")
+		model.WalkAll(c.Children, func(child *model.Node) bool {
+			// Keep the entire source path, including nested instances.
+			source, ok := strings.CutPrefix(child.ID, oldPrefix)
+			child.ID = ""
+			if ok {
+				child.ID = c.ID + "/" + source
+			}
+			return true
+		})
+		return false
 	})
 }
 

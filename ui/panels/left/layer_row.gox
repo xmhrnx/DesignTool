@@ -1,0 +1,22 @@
+package left
+
+import (
+	"designtool/internal/model"
+	"designtool/ui/session"
+	"designtool/ui/theme"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func layerRowText(n *model.Node, color string, weight properties.FontWeight) giode.Element {
+	return <Text style={theme.Ellipsis(giode.Styles{Color: color, FontSize: theme.FontBody, FontWeight: weight})}>{n.Name}</Text>
+}
+
+func layerRowView(s *session.Session, n *model.Node, iconColor string, name giode.Element, showToggles bool) giode.Element {
+	return <Row style={{Width: "fill", Gap: 6, Align: "center", Padding: "0 6 0 0", Wrap: "nowrap"}}>
+		       <Icon style={{Width: 14, Height: 14, Color: iconColor}} props={layerIcon(n)} />
+		       <Box style={{FlexGrow: 1, Width: "fill"}}>{name}</Box>
+		       <visible if={showToggles}>{...toggles(s, n)}</visible>
+	       </Row>
+}

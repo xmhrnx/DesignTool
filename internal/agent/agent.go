@@ -5,10 +5,9 @@ package agent
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 
-	"github.com/xmhrnx/giode/services/mcp"
+	"github.com/xmhrnx/giode/v2/services/mcp"
 
 	"designtool/internal/activity"
 	"designtool/internal/editor"
@@ -92,6 +91,16 @@ func addCtx[In any](t *tools, name, desc string, fn func(ctx context.Context, e 
 			e := t.h.Editor
 			before := e.Changes()
 			e.As(me, func() { out, err = fn(ctx, e, in) })
+			// Replies may reference live layers, variables or styles. Encode
+			// them before releasing the editor to the next request.
+			if err == nil {
+				switch out.(type) {
+				case nil, string, *mcp.Result:
+					// The MCP transport handles these directly.
+				default:
+					out, err = mcp.JSON(out)
+				}
+			}
 			if t.h.Team != nil {
 				var nodes []string
 				if e.Changes() != before {
@@ -107,14 +116,4 @@ func addCtx[In any](t *tools, name, desc string, fn func(ctx context.Context, e 
 		}
 		return out, nil
 	}))
-}
-
-// jsonOf re-encodes v through JSON into a generic value, for patches.
-func jsonOf(v any) (map[string]any, error) {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return nil, err
-	}
-	var m map[string]any
-	return m, json.Unmarshal(b, &m)
 }

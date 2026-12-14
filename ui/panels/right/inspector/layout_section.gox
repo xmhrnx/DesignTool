@@ -1,0 +1,60 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"designtool/ui/widgets"
+)
+
+func directionPicker() *segmented.Control {
+	return <Input.Segmented props={"Down", "Right", "Grid"} styles={{Width: "fill", FontSize: 11}} />
+}
+
+func (l *layoutSection) disabledView() giode.Element {
+	return <widgets.Section title="Auto layout" actions={[]giode.Element{l.clip, l.add}} />
+}
+
+func (l *layoutSection) gridView() giode.Element {
+	return <widgets.Section title="Auto layout" actions={[]giode.Element{l.clip, l.remove}}>
+		       {l.dir}
+		       <widgets.Grid2>
+			       {l.cols}
+			       {l.rows}
+		       </widgets.Grid2>
+		       <widgets.Grid2>
+			       {l.gap}
+			       {l.rowGap}
+		       </widgets.Grid2>
+		       <widgets.Grid2>
+			       {l.padH}
+			       {l.padV}
+		       </widgets.Grid2>
+		       <widgets.Labeled label="Across">
+			       {l.primary}
+		       </widgets.Labeled>
+		       <widgets.Labeled label="Down">
+			       {l.counter}
+		       </widgets.Labeled>
+	       </widgets.Section>
+}
+
+func (l *layoutSection) flexView() giode.Element {
+	return <widgets.Section title="Auto layout" actions={[]giode.Element{l.wrap, l.clip, l.remove}}>
+		       {l.dir}
+		       <widgets.Grid2>
+			       {l.gap}
+			       {l.padH}
+		       </widgets.Grid2>
+		       <widgets.Grid2>
+			       {l.padV}
+			       <Box />
+		       </widgets.Grid2>
+		       <widgets.Labeled label="Main">
+			       {l.primary}
+		       </widgets.Labeled>
+		       <widgets.Labeled label="Cross">
+			       {l.counter}
+		       </widgets.Labeled>
+	       </widgets.Section>
+}

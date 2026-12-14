@@ -1,0 +1,146 @@
+package dialogs
+
+import (
+	"designtool/internal/collab"
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/checkbox"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+func startSharingButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Start sharing" icon="share" primary={true} onClick={click} />
+}
+
+func joinSessionButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Join" icon="users" primary={true} onClick={click} />
+}
+
+func stopSharingButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Stop" icon="close" primary={false} onClick={click} />
+}
+
+func copyInviteButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Copy invite" icon="copy" primary={true} onClick={click} />
+}
+
+func copySetupButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Copy agent setup" icon="robot" primary={false} onClick={click} />
+}
+
+func participantNameField(get func() string, set func(string)) *widgets.TextField {
+	return <widgets.NewTextField placeholder="Your name" get={get} set={set} />
+}
+
+func newPortField() *input.Input {
+	return <giode.Input.Text props={"7700", theme.Field} label="Port" />
+}
+
+func newPublicCheckbox() *checkbox.Checkbox {
+	return <giode.Input.Checkbox props={"Let other computers connect (LAN or internet)"} />
+}
+
+func newAddressField() *input.Input {
+	return <giode.Input.Text props={"Address, e.g. 192.168.1.20:7700 or https://design.example.com", theme.Field} label="Session address" />
+}
+
+func newTokenField() *input.Input {
+	return <giode.Input.Text props={"Session token", theme.Field} label="Session token" />
+}
+
+func (d *Share) body() giode.Element {
+	return <Stack style={{Width: "fill", Gap: 14, Padding: "0 8 0 0"}}>
+		       <widgets.Labeled label="Your name">{d.name}</widgets.Labeled>
+		       {...d.sessionCards()}
+		       <visible if={d.err != ""}>
+			       <Text style={{Color: "theme.danger", FontSize: theme.FontBody, LineHeight: 17}}>{d.err}</Text>
+		       </visible>
+	       </Stack>
+}
+
+func (d *Share) hostForm() giode.Element {
+	return <card title="Host this file">
+		       <note>Send the address and token to collaborators. AI agents can connect over MCP to read comments, reply and edit.</note>
+		       <widgets.Labeled label="Port">
+			       <Box style={{Width: 100}}>
+				       {d.port}
+			       </Box>
+		       </widgets.Labeled>
+		       {d.public}
+		       <Row style={{Width: "fill", Justify: "end"}}>
+			       {d.start}
+		       </Row>
+	       </card>
+}
+
+func (d *Share) joinForm() giode.Element {
+	return <card title="Join a session">
+		       {d.address}
+		       {d.token}
+		       <note>Joining replaces the open file with the shared one. Save a copy first if you need it.</note>
+		       <Row style={{Width: "fill", Justify: "end"}}>
+			       {d.join}
+		       </Row>
+	       </card>
+}
+
+func (d *Share) addressLine(a string) giode.Element {
+	return <Text selectable={"share-addr-" + a} style={{Color: "theme.text", FontSize: 12, FontFamily: "Go Mono"}} props={a} />
+}
+
+func (d *Share) hostingCard(addrs []giode.Element, srv *collab.Server) giode.Element {
+	return <card title="Sharing this file">
+		       <Row style={{Gap: 6, Align: "center"}}>
+			       <Box style={{Width: 8, Height: 8, BorderRadius: 4, Background: "theme.success"}} />
+			       <Text style={theme.Body}>Live. Everyone with the token can edit.</Text>
+		       </Row>
+		       <Text style={theme.Small}>Addresses</Text>
+		       <Stack style={{Gap: 3}}>
+			       {...addrs}
+		       </Stack>
+		       <Text style={theme.Small}>Token</Text>
+		       <Text selectable="share-token" style={{Color: "theme.text", FontSize: 12, FontFamily: "Go Mono"}} props={srv.Token()} />
+		       <note>Over the internet, put the port behind HTTPS (designtool serve takes -tls-cert and -tls-key) or a tunnel. Anyone with the token has full access.</note>
+		       <Row style={{Width: "fill", Gap: 6, Justify: "end"}}>
+			       {d.stop}
+			       {d.copyMCP}
+			       {d.copy}
+		       </Row>
+	       </card>
+}
+
+func (d *Share) peopleCard() giode.Element {
+	return <card title="People and agents">
+		       <widgets.PeopleList props={d.s.Team.List(), d.s.Collab.MeID()} />
+	       </card>
+}
+
+func (d *Share) joinedCard(state string, agentURL string) giode.Element {
+	return <card title="Joined session">
+		       <Text style={theme.Body} props={state} />
+		       <visible if={agentURL != ""}>
+			       <note>Agents can join at {agentURL} with the same token.</note>
+		       </visible>
+		       <Row style={{Width: "fill", Justify: "end"}}>
+			       {d.stop}
+		       </Row>
+	       </card>
+}
+
+// card groups a section of the dialog.
+func card(title string, kids ...giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 10, Padding: 14, BorderRadius: 10, BorderWidth: 1, BorderColor: "theme.divider"}}>
+		       <Text style={theme.Title}>{title}</Text>
+		       {...kids}
+	       </Stack>
+}
+
+func (d *Share) content() giode.Element {
+	return <Stack style={{Width: 520, Height: 560, Gap: 12}}>
+		       <header title="Share and collaborate" close={d.close} />
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       {d.scroll}
+		       </Box>
+	       </Stack>
+}

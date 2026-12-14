@@ -1,9 +1,11 @@
 package right
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/dropdown"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"slices"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dropdown"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"designtool/internal/codegen"
 	"designtool/ui/session"
@@ -27,7 +29,7 @@ type CodeTab struct {
 // selection or format change.
 type codeCache struct {
 	rev    uint64
-	sel    string
+	sel    []string
 	format codegen.Format
 	text   string
 	err    error
@@ -36,6 +38,8 @@ type codeCache struct {
 // NewCodeTab builds the tab once.
 func NewCodeTab(s *session.Session) *CodeTab {
 	c := &CodeTab{s: s}
+	// Two different files can have the same revision and selection.
+	s.Editor.OnReplace(func() { c.cache = codeCache{} })
 	c.format = theme.Select("HTML", "CSS", "React (TSX)", "Giode (Go)", "SVG", "Design tokens (JSON)")
 	c.copy = widgets.NewTextButton("Copy", "copy", true, func() {
 		if c.cache.text != "" {
@@ -43,7 +47,7 @@ func NewCodeTab(s *session.Session) *CodeTab {
 			s.Notify("Code copied")
 		}
 	})
-	c.scroll = giode.Scroll(c.code, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}).Axis(giode.Vertical | giode.Horizontal)
+	c.scroll = newCodeTabScroll(c).Axis(giode.Vertical | giode.Horizontal)
 	return c
 }
 
@@ -51,11 +55,8 @@ func NewCodeTab(s *session.Session) *CodeTab {
 func (c *CodeTab) generate() {
 	e := c.s.Editor
 	f := codeFormats[c.format.Selected()]
-	sel := ""
-	for _, id := range e.Selection() {
-		sel += id + ","
-	}
-	if c.cache.rev == e.Doc.Rev() && c.cache.sel == sel && c.cache.format == f && c.cache.text != "" {
+	sel := e.Selection()
+	if c.cache.rev == e.Doc.Rev() && slices.Equal(c.cache.sel, sel) && c.cache.format == f {
 		return
 	}
 	c.cache = codeCache{rev: e.Doc.Rev(), sel: sel, format: f}
@@ -83,20 +84,15 @@ func (c *CodeTab) generate() {
 func (c *CodeTab) code() giode.Element {
 	switch {
 	case c.cache.err != nil:
-		return widgets.Empty(c.cache.err.Error())
+		return c.exportError()
 	case c.cache.text == "":
-		return widgets.Empty("Select layers to see their code.")
+		return c.noSelection()
 	}
-	return giode.Box(giode.Styles{Padding: giode.UniformInset(12)},
-		giode.Text(c.cache.text, giode.Styles{FontFamily: "Go Mono", FontSize: 11, LineHeight: 16, Color: "theme.text"}).Selectable("code-view"))
+	return c.codeView()
 }
 
 // Layout draws the tab.
 func (c *CodeTab) Layout(gtx giode.Context) giode.Dimensions {
 	c.generate()
-	return giode.Stack(giode.Styles{Width: -1, Height: -1},
-		giode.Row(giode.Styles{Width: -1, Padding: giode.UniformInset(10), Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1}, c.format), c.copy),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1, Background: "theme.code"}, c.scroll),
-	).Layout(gtx)
+	return c.panelView().Layout(gtx)
 }

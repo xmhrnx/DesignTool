@@ -7,7 +7,7 @@ import (
 	_ "image/png" // the app icon
 	"os"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/assets"
 	"designtool/internal/editor"

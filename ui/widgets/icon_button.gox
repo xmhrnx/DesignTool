@@ -1,0 +1,23 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/tooltip"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func newIconButtonPressable(b *IconButton) *box.Pressable {
+	return <Pressable props={b.content} />
+}
+
+func newIconButtonTooltip(b *IconButton, label string) *tooltip.Tooltip {
+	return <Tooltip props={b.press, label} />
+}
+
+func (b *IconButton) contentView(bg string, icon int, fg string) giode.Element {
+	return <Box style={{Width: properties.Width(b.size), Height: properties.Height(b.size), BorderRadius: 6, Background: bg,
+		       Align: "center", Justify: "center"}}>
+		       <Icon style={{Width: properties.Width(icon), Height: properties.Height(icon), Color: fg}} props={b.icon} />
+	       </Box>
+}

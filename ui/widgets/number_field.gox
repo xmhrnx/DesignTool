@@ -1,0 +1,31 @@
+package widgets
+
+import (
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+)
+
+func newNumericInput() *input.Input {
+	return <giode.Input.Text props={"", theme.Field} />
+}
+
+func newScrubber(f *NumberField) *box.Pressable {
+	return <Pressable props={f.labelView} />
+}
+
+func (f *NumberField) scrubLabel(st giode.Styles, col string) giode.Element {
+	return <Box style={st}>
+		       <Text style={{Color: col, FontSize: theme.FontSmall}} props={f.text} />
+	       </Box>
+}
+
+func (f *NumberField) panelView() giode.Element {
+	return <Row style={{Width: "fill", Align: "center", Gap: 2, Wrap: "nowrap"}}>
+		       {f.label}
+		       <Box style={{FlexGrow: 1}}>
+			       {f.in}
+		       </Box>
+	       </Row>
+}

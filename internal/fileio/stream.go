@@ -14,31 +14,13 @@ import (
 // output in memory first, and files can run to hundreds of megabytes.
 func writeDocument(w io.Writer, d *model.Document) error {
 	shell := *d
+	shell.Schema = model.SchemaVersion
 	shell.Pages = nil
 	head, tail, err := split(&shell, "", `"pages": null`)
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write(head); err != nil {
-		return err
-	}
-	if len(d.Pages) == 0 {
-		io.WriteString(w, "[]")
-	} else {
-		io.WriteString(w, "[\n")
-		for i, p := range d.Pages {
-			if i > 0 {
-				io.WriteString(w, ",\n")
-			}
-			io.WriteString(w, "    ")
-			if err := writePage(w, p); err != nil {
-				return err
-			}
-		}
-		io.WriteString(w, "\n  ]")
-	}
-	_, err = w.Write(tail)
-	return err
+	return writeList(w, head, tail, "  ", d.Pages, writePage)
 }
 
 func writePage(w io.Writer, p *model.Page) error {
@@ -48,27 +30,46 @@ func writePage(w io.Writer, p *model.Page) error {
 	if err != nil {
 		return err
 	}
-	w.Write(head)
-	if len(p.Children) == 0 {
-		io.WriteString(w, "[]")
-	} else {
-		io.WriteString(w, "[\n")
-		for i, n := range p.Children {
-			if i > 0 {
-				io.WriteString(w, ",\n")
-			}
-			data, err := json.MarshalIndent(n, "        ", "  ")
-			if err != nil {
-				return err
-			}
-			io.WriteString(w, "        ")
-			if _, err := w.Write(data); err != nil {
-				return err
-			}
-		}
-		io.WriteString(w, "\n      ]")
+	return writeList(w, head, tail, "      ", p.Children, writeLayer)
+}
+
+func writeLayer(w io.Writer, n *model.Node) error {
+	data, err := json.MarshalIndent(n, "        ", "  ")
+	if err != nil {
+		return err
 	}
-	_, err = w.Write(tail)
+	_, err = w.Write(data)
+	return err
+}
+
+func writeList[T any](w io.Writer, head, tail []byte, indent string, items []T, write func(io.Writer, T) error) error {
+	if _, err := w.Write(head); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(w, "["); err != nil {
+		return err
+	}
+	sep := "\n" + indent + "  "
+	for i, item := range items {
+		if _, err := io.WriteString(w, sep); err != nil {
+			return err
+		}
+		if err := write(w, item); err != nil {
+			return err
+		}
+		if i == 0 {
+			sep = "," + sep
+		}
+	}
+	if len(items) > 0 {
+		if _, err := io.WriteString(w, "\n"+indent); err != nil {
+			return err
+		}
+	}
+	if _, err := io.WriteString(w, "]"); err != nil {
+		return err
+	}
+	_, err := w.Write(tail)
 	return err
 }
 

@@ -3,14 +3,12 @@ package dialogs
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/components/scroll"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
 	"designtool/ui/widgets"
 )
 
@@ -40,30 +38,30 @@ var (
 func NewVariables(s *session.Session) *Variables {
 	d := &Variables{s: s, typ: string(model.VarColor)}
 	e := s.Editor
-	d.close = widgets.NewIconButton("close", "Close", func() { d.open = false }).Size(26)
-	d.newColl = widgets.NewTextButton("New collection", "plus", false, func() {
+	d.close = newCloseButton(func() { d.open = false })
+	d.newColl = newCollectionButton(func() {
 		c := e.CreateCollection(fmt.Sprintf("Collection %d", len(e.Doc.Collections)+1), "Light", "Dark")
 		d.coll = c.ID
 	})
-	d.newMode = widgets.NewTextButton("Add mode", "plus", false, func() {
+	d.newMode = addModeButton(func() {
 		if c := d.collection(); c != nil {
 			_, err := e.AddMode(c.ID, fmt.Sprintf("Mode %d", len(c.Modes)+1))
 			s.Error(err)
 		}
 	})
-	d.varName = giode.Input.Text("New variable name, e.g. color/primary", theme.Field).Label("Variable name")
-	d.varType = widgets.NewSelectField(varTypeLabels, varTypeValues, func() string { return d.typ }, func(v string) { d.typ = v })
-	d.newVar = widgets.NewTextButton("Add variable", "plus", true, d.addVariable)
+	d.varName = newVariableNameField()
+	d.varType = variableTypeField(func() string { return d.typ }, func(v string) { d.typ = v })
+	d.newVar = addVariableButton(d.addVariable)
 	d.varName.Submit(func(string) { d.addVariable() })
-	d.scroll = giode.Scroll(d.table, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}})
-	d.dialog = giode.Dialog(&d.open, d.content, panelStyles)
+	d.scroll = newDialogScroll(d.table)
+	d.dialog = newDialog(&d.open, d.content)
 	return d
 }
 
 // Show opens the dialog.
 func (d *Variables) Show() { d.open = true }
 
-// collection is the collection being edited, creating one if none.
+// collection is the collection being edited, or nil when none exists.
 func (d *Variables) collection() *model.VariableCollection {
 	doc := d.s.Editor.Doc
 	if c := doc.Collection(d.coll); c != nil {
@@ -83,6 +81,10 @@ func (d *Variables) addVariable() {
 		c = e.CreateCollection("Tokens", "Light", "Dark")
 		d.coll = c.ID
 	}
+	if len(c.Modes) == 0 {
+		d.s.Notify("Add a mode to this collection first.")
+		return
+	}
 	name := d.varName.Text()
 	if name == "" {
 		name = fmt.Sprintf("variable-%d", len(e.Doc.Variables)+1)
@@ -95,16 +97,16 @@ func (d *Variables) addVariable() {
 	d.varName.SetText("")
 }
 
-// tabs lets the user switch collections.
-func (d *Variables) tabs() giode.Element {
+// collectionTabs keeps a button for each collection.
+func (d *Variables) collectionTabs() []giode.Element {
 	var kids []giode.Element
 	for _, c := range d.s.Editor.Doc.Collections {
 		id := c.ID
 		kids = append(kids, giode.Keyed("var-coll", id, func() *giode.PressableElement {
-			return giode.Pressable(func(s giode.PressState) giode.Element {
+			return dialogChoice("Collection", func(s giode.PressState) giode.Element {
 				col := d.s.Editor.Doc.Collection(id)
 				if col == nil {
-					return giode.Box(giode.Styles{})
+					return d.collectionLabel("transparent", "")
 				}
 				bg := "transparent"
 				if d.coll == id {
@@ -112,20 +114,18 @@ func (d *Variables) tabs() giode.Element {
 				} else if s.Hovered {
 					bg = "theme.hover"
 				}
-				return giode.Box(giode.Styles{Padding: giode.SymmetricInset(10, 6), BorderRadius: 6, Background: bg},
-					giode.Text(col.Name, theme.Body))
-			}).Label("Collection").OnClick(func(giode.ClickEvent) { d.coll = id })
+				return d.collectionLabel(bg, col.Name)
+			}, func(giode.ClickEvent) { d.coll = id })
 		}))
 	}
-	kids = append(kids, d.newColl, d.newMode)
-	return giode.Row(giode.Styles{Width: -1, Gap: 6, Align: giode.AlignCenter}, kids...)
+	return kids
 }
 
 // valueField edits one variable's value in one mode.
 func (d *Variables) valueField(v *model.Variable, mode string) giode.Element {
 	id := v.ID
 	return giode.Keyed("var-value", id+"|"+mode, func() *widgets.TextField {
-		return widgets.NewTextField("value", func() string {
+		return variableCell("value", func() string {
 			x := d.s.Editor.Doc.Variable(id)
 			if x == nil {
 				return ""
@@ -138,7 +138,7 @@ func (d *Variables) valueField(v *model.Variable, mode string) giode.Element {
 func (d *Variables) nameField(v *model.Variable) giode.Element {
 	id := v.ID
 	return giode.Keyed("var-name", id, func() *widgets.TextField {
-		return widgets.NewTextField("name", func() string {
+		return variableCell("name", func() string {
 			if x := d.s.Editor.Doc.Variable(id); x != nil {
 				return x.Name
 			}
@@ -150,25 +150,24 @@ func (d *Variables) nameField(v *model.Variable) giode.Element {
 func (d *Variables) table() giode.Element {
 	c := d.collection()
 	if c == nil {
-		return widgets.Empty("No variables yet. Add one below; a collection with Light and Dark modes is created for it.")
+		return d.tableEmpty()
 	}
 	cols := "180 70"
-	head := []giode.Element{giode.Text("Name", theme.Small), giode.Text("Type", theme.Small)}
+	var cells []giode.Element
 	for _, m := range c.Modes {
 		cols += " 1fr"
-		head = append(head, giode.Text(m.Name, theme.Small))
+		cells = append(cells, d.columnLabel(m.Name))
 	}
-	cells := head
 	for _, v := range d.s.Editor.Doc.Variables {
 		if v.CollectionID != c.ID {
 			continue
 		}
-		cells = append(cells, d.nameField(v), giode.Text(typeLabel(v.Type), theme.Small))
+		cells = append(cells, d.nameField(v), d.columnLabel(typeLabel(v.Type)))
 		for _, m := range c.Modes {
 			cells = append(cells, d.valueField(v, m.ID))
 		}
 	}
-	return giode.Grid(giode.Styles{GridColumns: properties.GridTracks(cols), Gap: 8, RowGap: 6, Width: -1, Align: giode.AlignCenter, Padding: giode.Inset{Right: 10}}, cells...)
+	return d.tableGrid(cols, cells)
 }
 
 func typeLabel(t model.VarType) string {
@@ -178,19 +177,6 @@ func typeLabel(t model.VarType) string {
 		}
 	}
 	return string(t)
-}
-
-func (d *Variables) content() giode.Element {
-	return giode.Stack(giode.Styles{Width: 720, Height: 520, Gap: 12},
-		header("Variables", d.close),
-		note("Bind variables to fills, radii, gaps, text and more in the Design tab; switch a frame's mode to preview themes."),
-		d.tabs(),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, d.scroll),
-		giode.Row(giode.Styles{Width: -1, Gap: 8, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, d.varName),
-			giode.Box(giode.Styles{Width: 110}, d.varType),
-			d.newVar),
-	)
 }
 
 // Layout draws the dialog while open.

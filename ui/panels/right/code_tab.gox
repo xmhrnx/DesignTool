@@ -1,0 +1,40 @@
+package right
+
+import (
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func newCodeTabScroll(c *CodeTab) *scroll.Scroll {
+	return <Scroll props={c.code} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (c *CodeTab) exportError() giode.Element {
+	return <widgets.Empty props={c.cache.err.Error()} />
+}
+
+func (c *CodeTab) noSelection() giode.Element {
+	return <widgets.Empty props="Select layers to see their code." />
+}
+
+func (c *CodeTab) codeView() giode.Element {
+	return <Box style={{Padding: 12}}>
+		       <Text selectable="code-view" style={{FontFamily: "Go Mono", FontSize: 11, LineHeight: 16, Color: "theme.text"}} props={c.cache.text} />
+	       </Box>
+}
+
+func (c *CodeTab) panelView() giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill"}}>
+		       <Row style={{Width: "fill", Padding: 10, Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1}}>
+				       {c.format}
+			       </Box>
+			       {c.copy}
+		       </Row>
+		       <Box style={{Width: "fill", FlexGrow: 1, Background: "theme.code"}}>
+			       {c.scroll}
+		       </Box>
+	       </Stack>
+}

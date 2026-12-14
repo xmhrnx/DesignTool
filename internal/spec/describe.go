@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"maps"
 	"strings"
 
 	"designtool/internal/model"
@@ -69,10 +70,10 @@ func Describe(n *model.Node, depth int) Node {
 		s.Justify, s.Align, s.Wrap = alignName(l.PrimaryAlign), alignName(l.CounterAlign), l.Wrap
 	}
 	if n.Type == model.TypeInstance {
-		s.Component, s.Props = n.ComponentID, n.PropValues
+		s.Component, s.Props = n.ComponentID, maps.Clone(n.PropValues)
 	}
 	if len(n.Bindings) > 0 {
-		s.Bind = n.Bindings
+		s.Bind = maps.Clone(n.Bindings)
 	}
 	if n.Type == model.TypeVector {
 		s.Path = n.PathData

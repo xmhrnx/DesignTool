@@ -1,0 +1,27 @@
+package widgets
+
+import (
+	"designtool/internal/team"
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func participantRow(p team.Participant, name string, detail string) giode.Element {
+	return <Row style={{Width: "fill", Gap: 10, Align: "center", Wrap: "nowrap"}}>
+		       <Avatar props={p.Name, p.Kind, p.Color, 26} />
+		       <Stack style={{FlexGrow: 1, Width: "fill", Gap: 1}}>
+			       <Text style={theme.Ellipsis(theme.Body)} props={name} />
+			       <Text style={theme.Ellipsis(theme.Subtle)} props={detail} />
+		       </Stack>
+	       </Row>
+}
+
+func emptyList() giode.Element {
+	return <Text style={theme.Subtle}>Nobody else yet.</Text>
+}
+
+func participantList(rows []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 8}}>
+		       {...rows}
+	       </Stack>
+}

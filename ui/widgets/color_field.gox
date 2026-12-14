@@ -1,0 +1,39 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/colorpicker"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+)
+
+func newSwatch(f *ColorField) *box.Pressable {
+	return <Pressable props={f.swatchView} />
+}
+
+func newHexInput(st giode.Styles) *input.Input {
+	return <giode.Input.Text props={"", st} />
+}
+
+func newColorPicker() *colorpicker.ColorPicker {
+	return <giode.Input.Color props={"#000000"} />
+}
+
+func (f *ColorField) swatchFace(fill string) giode.Element {
+	return <Box style={{Width: 22, Height: 22, BorderRadius: 5, Background: fill,
+		       BorderWidth: 1, BorderColor: "theme.border", Cursor: "pointer"}} />
+}
+
+func (f *ColorField) controls() giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       {f.swatch}
+			       <Box style={{FlexGrow: 1}}>{f.hex}</Box>
+			       <Box style={{Width: 64}}>{f.alpha}</Box>
+			       {...f.extra}
+		       </Row>
+		       <visible if={f.open}>
+			       <Box style={{Padding: "6 0 0"}}>{f.picker}</Box>
+		       </visible>
+	       </Stack>
+}

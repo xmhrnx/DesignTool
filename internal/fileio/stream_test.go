@@ -3,6 +3,8 @@ package fileio
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"io"
 	"testing"
 
 	"designtool/internal/model"
@@ -30,5 +32,24 @@ func TestStreamMatchesMarshalIndent(t *testing.T) {
 	back, err := Decode(got.Bytes())
 	if err != nil || len(back.Pages) != 2 || back.Pages[0].Children[0].Children[0].Text.Characters != "hi \"q\" & <x>" {
 		t.Fatalf("round trip: %v", err)
+	}
+}
+
+// failOnce simulates a non-sticky write error in the list delimiters.
+type failOnce struct {
+	failed bool
+}
+
+func (w *failOnce) Write(p []byte) (int, error) {
+	if !w.failed && len(p) > 0 && p[0] == '[' {
+		w.failed = true
+		return 0, io.ErrShortWrite
+	}
+	return len(p), nil
+}
+
+func TestStreamReportsDelimiterError(t *testing.T) {
+	if err := writeDocument(new(failOnce), model.NewDocument("Test")); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("expected the delimiter write error, got %v", err)
 	}
 }

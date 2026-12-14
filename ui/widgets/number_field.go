@@ -3,10 +3,8 @@ package widgets
 import (
 	"unicode/utf8"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
-
-	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
 )
 
 // NumberField edits a number. Its label scrubs the value when dragged
@@ -27,9 +25,9 @@ type NumberField struct {
 // there is a single one, set applies a new one.
 func NewNumberField(label string, get func() (float64, bool), set func(float64)) *NumberField {
 	f := &NumberField{text: label, get: get, set: set, decimals: 2}
-	f.in = giode.Input.Text("", theme.Field).Label(label)
+	f.in = newNumericInput().Label(label)
 	f.in.Submit(func(string) { f.apply() }).OnBlur(f.apply)
-	f.label = giode.Pressable(f.labelView).Label(label + " scrub").DragThreshold(1).
+	f.label = newScrubber(f).Label(label + " scrub").DragThreshold(1).
 		OnDragStart(func(giode.DragEvent) { f.scrub, _ = f.get() }).
 		OnDragMove(func(e giode.DragEvent) {
 			step := 1.0
@@ -62,8 +60,7 @@ func (f *NumberField) labelView(s giode.PressState) giode.Element {
 	if utf8.RuneCountInString(f.text) > 2 {
 		st.Width = 28
 	}
-	return giode.Box(st,
-		giode.Text(f.text, giode.Styles{Color: col, FontSize: theme.FontSmall}))
+	return f.scrubLabel(st, col)
 }
 
 // apply parses the typed text and sets it.
@@ -102,6 +99,5 @@ func (f *NumberField) sync(force bool) {
 // Layout draws the field.
 func (f *NumberField) Layout(gtx giode.Context) giode.Dimensions {
 	f.sync(false)
-	return giode.Row(giode.Styles{Width: -1, Align: giode.AlignCenter, Gap: 2, Wrap: giode.WrapNoWrap},
-		f.label, giode.Box(giode.Styles{FlexGrow: 1}, f.in)).Layout(gtx)
+	return f.panelView().Layout(gtx)
 }

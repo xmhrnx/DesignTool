@@ -1,0 +1,34 @@
+package shell
+
+import (
+	"designtool/ui/commands"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/tooltip"
+)
+
+func shapeIcon(reg *commands.Registry, p *ShapePicker) giode.Element {
+	return <Box style={{Width: 26, Height: 30, Align: "center", Justify: "center"}}>
+		       <Icon style={{Width: 17, Height: 17, Color: p.fg()}} props={reg.Get(p.current).Icon} />
+	       </Box>
+}
+
+func shapeArrow(p *ShapePicker) giode.Element {
+	return <Box style={{Width: 16, Height: 30, Align: "center", Justify: "center"}}>
+		       <Icon style={{Width: 10, Height: 10, Color: p.arrowColor()}}>chevron-down</Icon>
+	       </Box>
+}
+
+func newShapePickerTooltip(p *ShapePicker, c *commands.Command) *tooltip.Tooltip {
+	return <Tooltip props={p.pick, c.Label+"  "+giode.FormatShortcut(c.Shortcut)} />
+}
+
+func (p *ShapePicker) panelView(bg string) giode.Element {
+	return <Row style={{Align: "center", Wrap: "nowrap", BorderRadius: 6, Background: bg, Padding: giode.Inset{Left: 2}}}>
+		       {p.tips[p.current]}
+		       {p.more}
+	       </Row>
+}
+
+func shapeTrigger(content func(giode.PressState) giode.Element) *giode.PressableElement {
+	return <Pressable props={content} />
+}

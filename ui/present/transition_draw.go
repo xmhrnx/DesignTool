@@ -6,7 +6,7 @@ import (
 
 	"designtool/internal/model"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // scrim dims the frame under an overlay.

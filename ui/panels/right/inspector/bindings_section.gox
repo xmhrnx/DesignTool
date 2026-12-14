@@ -1,0 +1,26 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (b *bindingsSection) propertyPicker(bd bindingProperty) giode.Element {
+	return <widgets.Labeled label={bd.label}>
+		       {b.field(bd.prop, bd.typ)}
+	       </widgets.Labeled>
+}
+
+func (b *bindingsSection) modePicker(col *model.VariableCollection) giode.Element {
+	return <widgets.Labeled label={col.Name + " mode"}>
+		       {b.modeField(col)}
+	       </widgets.Labeled>
+}
+
+func (b *bindingsSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Variables" actions={nil}>
+		       {...b.fields(n)}
+	       </widgets.Section>
+}

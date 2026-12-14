@@ -1,0 +1,34 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (s *instanceSection) componentName(name string) giode.Element {
+	return <Row style={{Gap: 6, Align: "center"}}>
+		       <Icon style={{Width: 14, Height: 14, Color: "#8b4dff"}}>component</Icon>
+		       <Text style={{Color: "#8b4dff", FontSize: 12, FontWeight: giode.FontWeightMedium}} props={name} />
+	       </Row>
+}
+
+func (s *instanceSection) variantRow(k string, n *model.Node, options []string) giode.Element {
+	return <widgets.Labeled label={k}>
+		       {s.variant(n, k, options)}
+	       </widgets.Labeled>
+}
+
+func (s *instanceSection) propertyRow(d model.ComponentPropDef, n *model.Node) giode.Element {
+	return <widgets.Labeled label={d.Name}>
+		       {s.prop(n, d)}
+	       </widgets.Labeled>
+}
+
+func (s *instanceSection) view(name string, rows []giode.Element) giode.Element {
+	return <widgets.Section title="Instance" actions={[]giode.Element{s.main, s.reset, s.detach}}>
+		       {s.componentName(name)}
+		       {...rows}
+	       </widgets.Section>
+}

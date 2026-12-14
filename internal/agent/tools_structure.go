@@ -37,6 +37,12 @@ type reorderArgs struct {
 	Order string   `json:"order" enum:"forward,backward,front,back"`
 }
 
+type moveArgs struct {
+	IDs    []string `json:"ids"`
+	Parent string   `json:"parent,omitempty" description:"new container ID; page top level when empty"`
+	Index  *int     `json:"index,omitempty"`
+}
+
 type nudgeArgs struct {
 	IDs []string `json:"ids"`
 	DX  float64  `json:"dx"`

@@ -1,11 +1,10 @@
 package left
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
 	"designtool/ui/widgets"
 )
 
@@ -29,16 +28,9 @@ func layerRow(s *session.Session, t *LayersTree, n *model.Node, st giode.TreeRow
 		if n.Parent() == nil {
 			weight = giode.FontWeightMedium
 		}
-		name = giode.Text(n.Name, theme.Ellipsis(giode.Styles{Color: color, FontSize: theme.FontBody, FontWeight: weight}))
+		name = layerRowText(n, color, weight)
 	}
-	kids := []giode.Element{
-		giode.Icon(layerIcon(n), giode.Styles{Width: 14, Height: 14, Color: iconColor}),
-		giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, name),
-	}
-	if st.Hovered || n.Hidden || n.Locked {
-		kids = append(kids, toggles(s, n)...)
-	}
-	return giode.Row(giode.Styles{Width: -1, Gap: 6, Align: giode.AlignCenter, Padding: giode.Inset{Right: 6}, Wrap: giode.WrapNoWrap}, kids...)
+	return layerRowView(s, n, iconColor, name, st.Hovered || n.Hidden || n.Locked)
 }
 
 // toggles are the per-row eye and lock buttons.

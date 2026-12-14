@@ -5,7 +5,7 @@ package present
 import (
 	"time"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/model"
 	"designtool/ui/canvas/render"
@@ -73,10 +73,7 @@ func (p *Player) Exit() {
 
 // Layout draws the player.
 func (p *Player) Layout(gtx giode.Context) giode.Dimensions {
-	return giode.Stack(giode.Styles{Width: -1, Height: -1, Background: "#1b1b1f"},
-		p.toolbar,
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, giode.Raw(p.layoutStage)),
-	).Layout(gtx)
+	return p.panelView().Layout(gtx)
 }
 
 func (p *Player) frame(id string) *model.Node { return p.s.Editor.Node(id) }

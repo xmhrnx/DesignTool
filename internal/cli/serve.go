@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -12,7 +13,7 @@ import (
 	"designtool/internal/activity"
 	"designtool/internal/collab"
 	"designtool/internal/editor"
-	"designtool/internal/fileio"
+	"designtool/internal/ingest"
 	"designtool/internal/model"
 	"designtool/internal/raster/text"
 )
@@ -31,15 +32,17 @@ func runServe(args []string) error {
 	if fs.NArg() != 1 {
 		return fmt.Errorf("serve needs a .dtool file (created if missing)")
 	}
-	path := fs.Arg(0)
-	ed := editor.New(model.NewDocument("Shared design"))
-	ed.Measurer = text.Measurer{}
-	if _, err := os.Stat(path); err == nil {
-		if err := openInto(ed, path); err != nil {
-			return err
-		}
+	if *every <= 0 {
+		return fmt.Errorf("-save-every must be positive")
 	}
-	ed.Path = path
+	if (*cert == "") != (*key == "") {
+		return fmt.Errorf("provide both -tls-cert and -tls-key to serve HTTPS")
+	}
+	path := fs.Arg(0)
+	ed, err := sharedEditor(path)
+	if err != nil {
+		return err
+	}
 	if *token == "" {
 		*token = collab.NewToken()
 	}
@@ -56,7 +59,6 @@ func runServe(args []string) error {
 	if err := srv.Start(); err != nil {
 		return err
 	}
-	defer srv.Close()
 	scheme := "http"
 	if srv.TLS() {
 		scheme = "https"
@@ -69,24 +71,45 @@ func runServe(args []string) error {
 	defer stop()
 	tick := time.NewTicker(*every)
 	defer tick.Stop()
-	flush := func() {
-		_ = run(ctx, func() {
-			if ed.Dirty {
-				if err := fileio.Save(ed.Doc, path); err != nil {
-					fmt.Fprintln(os.Stderr, "save:", err)
-					return
-				}
-				ed.Dirty = false
-			}
-		})
+	flush := func() error {
+		mu.Lock()
+		defer mu.Unlock()
+		if !ed.Dirty {
+			return nil
+		}
+		return save(ed, "")
 	}
 	for {
 		select {
 		case <-ctx.Done():
-			flush()
-			return nil
+			// Finish outstanding requests before saving the last changes.
+			srv.Close()
+			return flush()
 		case <-tick.C:
-			flush()
+			if err := flush(); err != nil {
+				fmt.Fprintln(os.Stderr, "save:", err)
+			}
 		}
 	}
+}
+
+// sharedEditor only autosaves native documents. A file imported from
+// another format must not be overwritten by a .dtool autosave.
+func sharedEditor(path string) (*editor.Editor, error) {
+	r, err := ingest.Open(path)
+	var doc *model.Document
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		doc = model.NewDocument("Shared design")
+	case err != nil:
+		return nil, fmt.Errorf("open shared design: %w", err)
+	case !r.Native:
+		return nil, fmt.Errorf("save %q as a .dtool file before sharing", path)
+	default:
+		doc = r.Doc
+	}
+	ed := editor.New(doc)
+	ed.Path = path
+	ed.Measurer = text.Measurer{}
+	return ed, nil
 }

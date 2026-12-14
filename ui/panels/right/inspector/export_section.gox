@@ -1,0 +1,13 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/ui/widgets"
+)
+
+func (e *exportSection) view() giode.Element {
+	return <widgets.Section title="Export" actions={nil}>
+		       {e.button}
+	       </widgets.Section>
+}

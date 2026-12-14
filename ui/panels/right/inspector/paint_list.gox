@@ -1,0 +1,14 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/ui/widgets"
+)
+
+func (r *paintRow) view(label string) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 4}}>
+		       {r.color}
+		       <widgets.Labeled label={label}>{r.kind}</widgets.Labeled>
+	       </Stack>
+}

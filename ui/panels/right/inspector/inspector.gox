@@ -1,0 +1,32 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+
+	"designtool/internal/model"
+)
+
+func newScroll(in *Inspector) *scroll.Scroll {
+	return <Scroll props={in.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (in *Inspector) selection(n *model.Node, sizing sizingOptions) giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       {in.align.view()}
+		       <visible if={n.Type == model.TypeInstance}>{in.instance.controls(n)}</visible>
+		       <visible if={n.Type == model.TypeComponent}>{in.component.view(n)}</visible>
+		       {in.transform.view(n)}
+		       <visible if={n.Connector != nil}>{in.connector.controls(n.Connector)}</visible>
+		       <visible if={n.Type.IsFrameLike()}>{in.layout.controls(n)}</visible>
+		       <visible if={sizing.dimensions || sizing.constraints}>{in.sizing.view(sizing)}</visible>
+		       {in.appearance.controls(n.Hidden)}
+		       <visible if={n.Text != nil}>{in.text.controls(n)}</visible>
+		       {in.fill.view(n)}
+		       {in.stroke.view(n)}
+		       {in.effects.view(n)}
+		       <visible if={n.Type.IsFrameLike()}>{in.grids.view(n)}</visible>
+		       <visible if={len(in.c.ed().Doc.Variables) > 0}>{in.bindings.view(n)}</visible>
+		       {in.export.view()}
+	       </Stack>
+}

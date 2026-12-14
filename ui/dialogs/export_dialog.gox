@@ -1,0 +1,31 @@
+package dialogs
+
+import (
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+)
+
+func newFormatSelector() *segmented.Control {
+	return <giode.Input.Segmented props={"PNG", "PDF", "SVG", "HTML", "React", "Giode", "Tokens"} styles={{Width: "fill", FontSize: 12}} />
+}
+
+func newScaleSelector() *segmented.Control {
+	return <giode.Input.Segmented props={"1×", "2×", "3×", "4×"} styles={{Width: "fill", FontSize: 12}} />
+}
+
+func exportButton(export func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Export…" icon="download" primary onClick={export} />
+}
+
+func (d *Export) exportForm(what string, showScale bool) giode.Element {
+	return <Stack style={{Width: 420, Gap: 14}}>
+		       <header title="Export" close={d.close} />
+		       <note>Exports {what}. Images go to a file. Code is written into a folder you pick.</note>
+		       {d.format}
+		       <visible if={showScale}>
+			       <widgets.Labeled label="Scale">{d.scale}</widgets.Labeled>
+		       </visible>
+		       <Row style={{Width: "fill", Justify: "end"}}>{d.run}</Row>
+	       </Stack>
+}

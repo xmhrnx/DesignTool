@@ -1,0 +1,31 @@
+package left
+
+import (
+	"designtool/ui/theme"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func assetTileView(bg string, icon string, title string, hint string) giode.Element {
+	return <Row style={{Width: "fill", Padding: "6 10", Gap: 10, Align: "center",
+		       Background: bg, BorderRadius: 6, Wrap: "nowrap"}}>
+		       <Box style={{Width: 28, Height: 28, BorderRadius: 6, Background: "theme.field", Align: "center", Justify: "center"}}>
+			       <Icon style={{Width: 15, Height: 15, Color: "theme.muted"}} props={icon} />
+		       </Box>
+		       <Stack style={{FlexGrow: 1, Width: "fill", Gap: 1}}>
+			       <Text style={theme.Ellipsis(theme.Body)} props={title} />
+			       <Text style={theme.Ellipsis(theme.Subtle)} props={hint} />
+		       </Stack>
+	       </Row>
+}
+
+// heading is a small group title in a list.
+func heading(s string) giode.Element {
+	return <Box style={{Padding: giode.Inset{Top: 12, Left: 12, Bottom: 4}}}>
+		       <Text style={{Color: "theme.muted", FontSize: theme.FontSmall, FontWeight: "semibold", TextTransform: "uppercase"}} props={s} />
+	       </Box>
+}
+
+func newAssetButton() *giode.PressableElement {
+	return <Pressable props={nil} />
+}

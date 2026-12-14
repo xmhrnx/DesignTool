@@ -1,0 +1,7 @@
+package session
+
+import "github.com/xmhrnx/giode/v2/ui/components/toaster"
+
+func newToaster() *toaster.Toaster {
+	return <Toaster />
+}

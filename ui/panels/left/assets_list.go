@@ -4,14 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/input"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
-	"designtool/ui/widgets"
 )
 
 // AssetsList shows the document's components (click to place an
@@ -25,9 +23,8 @@ type AssetsList struct {
 // NewAssetsList builds the list once.
 func NewAssetsList(s *session.Session) *AssetsList {
 	a := &AssetsList{s: s}
-	st := theme.Field
-	a.search = giode.Input.Text("Search assets", st).Label("Search assets")
-	a.scroll = giode.Scroll(a.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}})
+	a.search = newAssetSearch()
+	a.scroll = newAssetsListScroll(a)
 	return a
 }
 
@@ -51,7 +48,7 @@ func (a *AssetsList) content() giode.Element {
 		shown++
 	}
 	if shown == 0 {
-		kids = append(kids, widgets.Empty("Select a frame and press "+giode.FormatShortcut("Mod+Alt+K")+" to make a component."))
+		kids = append(kids, a.contentEmpty())
 	}
 	kids = append(kids, heading(fmt.Sprintf("Styles · %d", len(e.Doc.Styles))))
 	for _, st := range e.Doc.Styles {
@@ -63,7 +60,7 @@ func (a *AssetsList) content() giode.Element {
 			a.s.Error(e.ApplyStyle(id, e.Selection()...))
 		}))
 	}
-	return giode.Stack(giode.Styles{Width: -1, Padding: giode.SymmetricInset(6, 0)}, kids...)
+	return a.contentView(kids)
 }
 
 func styleIcon(st *model.Style) string {
@@ -94,8 +91,5 @@ func (a *AssetsList) place(compID string) {
 
 // Layout draws the list.
 func (a *AssetsList) Layout(gtx giode.Context) giode.Dimensions {
-	return giode.Stack(giode.Styles{Width: -1, Height: -1},
-		giode.Box(giode.Styles{Width: -1, Padding: giode.SymmetricInset(10, 8)}, a.search),
-		giode.Box(giode.Styles{Width: -1, FlexGrow: 1}, a.scroll),
-	).Layout(gtx)
+	return a.panelView().Layout(gtx)
 }

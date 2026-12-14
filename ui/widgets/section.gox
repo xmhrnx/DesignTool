@@ -1,0 +1,48 @@
+package widgets
+
+import (
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+)
+
+// Section shows an inspector title, actions, and rows.
+func Section(title string, actions []giode.Element, rows ...giode.Element) giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       <Stack style={{Width: "fill", Gap: 6, Padding: "8 12 12"}}>
+			       <Row style={{Width: "fill", Height: 28, Align: "center", Wrap: "nowrap"}}>
+				       <Box style={{FlexGrow: 1}}>
+					       <Text style={theme.Strong} props={title} />
+				       </Box>
+				       {...actions}
+			       </Row>
+			       {...rows}
+		       </Stack>
+		       <Divider style={{Color: "theme.divider"}} />
+	       </Stack>
+}
+
+// Grid2 lays fields out two per row.
+func Grid2(kids ...giode.Element) giode.Element {
+	return <Grid style={{GridColumns: "1fr 1fr", Gap: 8, RowGap: 6, Width: "fill"}}>
+		       {...kids}
+	       </Grid>
+}
+
+// Labeled puts a small label left of a control.
+func Labeled(label string, control giode.Element) giode.Element {
+	return <Row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+		       <Box style={{Width: 64}}>
+			       <Text style={theme.Small} props={label} />
+		       </Box>
+		       <Box style={{FlexGrow: 1}}>
+			       {control}
+		       </Box>
+	       </Row>
+}
+
+// Empty is a muted hint line.
+func Empty(text string) giode.Element {
+	return <Box style={{Padding: "10 12"}}>
+		       <Text style={theme.Subtle} props={text} />
+	       </Box>
+}

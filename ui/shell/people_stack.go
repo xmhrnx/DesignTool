@@ -1,14 +1,10 @@
 package shell
 
 import (
-	"fmt"
-
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
-	"designtool/ui/widgets"
 )
 
 // maxFaces is how many avatars the top bar shows before "+N".
@@ -35,16 +31,14 @@ func peopleStack(s *session.Session) giode.Element {
 				tip += " · " + p.Action
 			}
 		}
-		face := giode.Box(giode.Styles{BorderRadius: 13, BorderWidth: 2, BorderColor: "theme.chrome", Margin: giode.Inset{Left: -6}},
-			widgets.Avatar(p.Name, p.Kind, p.Color, 24))
-		faces = append(faces, giode.Keyed("face-tip", p.ID+tip, func() giode.Element { return giode.Tooltip(face, tip) }))
+		face := participantFace(p)
+		faces = append(faces, giode.Keyed("face-tip", p.ID+tip, func() giode.Element { return faceTooltip(face, tip) }))
 	}
 	if others > maxFaces {
-		faces = append(faces, giode.Box(giode.Styles{Padding: giode.Inset{Left: 4}},
-			giode.Text(fmt.Sprintf("+%d", others-maxFaces), theme.Small)))
+		faces = append(faces, otherCount(others))
 	}
 	if len(faces) == 0 {
-		return giode.Box(giode.Styles{})
+		return noParticipants()
 	}
-	return giode.Row(giode.Styles{Align: giode.AlignCenter, Padding: giode.Inset{Left: 6}, Wrap: giode.WrapNoWrap}, faces...)
+	return participantFaces(faces)
 }

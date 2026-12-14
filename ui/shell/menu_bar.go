@@ -5,8 +5,8 @@ package shell
 import (
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/menu"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
 
 	"designtool/internal/prefs"
 	"designtool/ui/commands"
@@ -24,7 +24,7 @@ type MenuBar struct {
 
 // NewMenuBar builds the menus once.
 func NewMenuBar(reg *commands.Registry) *MenuBar {
-	m := &MenuBar{bar: giode.MenuBar()}
+	m := &MenuBar{bar: newCommandBar()}
 	for _, g := range menuGroups {
 		m.triggers = append(m.triggers, m.bar.Add(buildMenu(reg, g), menuButton(g)))
 	}
@@ -88,17 +88,16 @@ func section(id string) string {
 
 // menuButton is a flat menu title.
 func menuButton(label string) giode.Element {
-	return giode.Pressable(func(s giode.PressState) giode.Element {
+	return menuTrigger(label, func(s giode.PressState) giode.Element {
 		bg := "transparent"
 		if s.Hovered || s.Pressed {
 			bg = "theme.hover"
 		}
-		return giode.Box(giode.Styles{Padding: giode.SymmetricInset(8, 5), BorderRadius: 5, Background: bg},
-			giode.Text(label, giode.Styles{Color: "theme.text", FontSize: theme.FontBody}))
-	}).Label(label + " menu")
+		return menuButtonView(bg, label)
+	})
 }
 
 // Layout draws the menu titles.
 func (m *MenuBar) Layout(gtx giode.Context) giode.Dimensions {
-	return giode.Row(giode.Styles{Gap: 0, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap}, m.triggers...).Layout(gtx)
+	return m.panelView().Layout(gtx)
 }

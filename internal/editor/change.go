@@ -2,6 +2,7 @@ package editor
 
 import (
 	"encoding/json"
+	"slices"
 
 	"designtool/internal/model"
 )
@@ -77,9 +78,26 @@ func (c Change) NodeIDs() []string {
 	return out
 }
 
+type commitListener struct{ fn func(Change) }
+
 // OnCommit registers fn to receive every change made here: commits,
 // undos and redos, but not changes applied from elsewhere.
-func (e *Editor) OnCommit(fn func(Change)) { e.commits = append(e.commits, fn) }
+// Registration and cancellation are safe from other goroutines. The
+// returned function stops future notifications. A commit already in
+// progress can still call fn.
+func (e *Editor) OnCommit(fn func(Change)) func() {
+	listener := &commitListener{fn: fn}
+	e.commitMu.Lock()
+	e.commits = append(e.commits, listener)
+	e.commitMu.Unlock()
+	return func() {
+		e.commitMu.Lock()
+		defer e.commitMu.Unlock()
+		if i := slices.Index(e.commits, listener); i >= 0 {
+			e.commits = slices.Delete(e.commits, i, i+1)
+		}
+	}
+}
 
 // LastChange returns the last change made here.
 func (e *Editor) LastChange() Change { return e.last }
@@ -93,7 +111,11 @@ func (e *Editor) emit(c Change) {
 	}
 	e.last = c
 	e.changes++
-	for _, fn := range e.commits {
-		fn(c)
+	// A listener may unregister itself, so call it outside the lock.
+	e.commitMu.Lock()
+	listeners := slices.Clone(e.commits)
+	e.commitMu.Unlock()
+	for _, listener := range listeners {
+		listener.fn(c)
 	}
 }

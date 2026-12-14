@@ -18,11 +18,17 @@ import (
 // loop runs functions one at a time, like a UI goroutine.
 type loop chan func()
 
-func newLoop() loop {
+func newLoop(t *testing.T) loop {
+	done := t.Context().Done()
 	l := make(loop, 256)
 	go func() {
-		for fn := range l {
-			fn()
+		for {
+			select {
+			case <-done:
+				return
+			case fn := <-l:
+				fn()
+			}
 		}
 	}()
 	return l
@@ -51,7 +57,7 @@ func eventually(t *testing.T, l loop, what string, cond func() bool) {
 }
 
 func TestSessionRoundTrip(t *testing.T) {
-	hostLoop, guestLoop := newLoop(), newLoop()
+	hostLoop, guestLoop := newLoop(t), newLoop(t)
 	hostEd := editor.New(model.NewDocument("Shared"))
 	hostRec := activity.Attach(hostEd)
 	srv := NewServer(hostEd, hostRec, Options{Addr: "127.0.0.1:0", Token: "secret", Host: "Ada",

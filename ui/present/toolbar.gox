@@ -1,0 +1,30 @@
+package present
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (t *toolbar) flowButtonView(bg string, name string, fg string) giode.Element {
+	return <Box style={{Padding: "5 10", BorderRadius: 6, Background: bg}}>
+		       <Text style={{Color: fg, FontSize: 12}} props={name} />
+	       </Box>
+}
+
+func (t *toolbar) controls(kids []giode.Element) giode.Element {
+	return <Row style={{Width: "fill", Height: 44, Padding: "0 12", Gap: 4, Align: "center",
+		       Background: "theme.chrome", Wrap: "nowrap"}}>
+		       <Row style={{FlexGrow: 1, Width: "fill", Gap: 4, Align: "center", Wrap: "nowrap"}}>
+			       {t.back}
+			       {t.restart}
+			       <Box style={{Width: 8}} />
+			       {...kids}
+		       </Row>
+		       <Text style={{Color: "theme.muted", FontSize: 11}}>Esc to leave</Text>
+		       <Box style={{Width: 8}} />
+		       {t.exit}
+	       </Row>
+}
+
+func flowTrigger(content func(giode.PressState) giode.Element) *giode.PressableElement {
+	return <Pressable props={content} />
+}

@@ -2,16 +2,17 @@ package dialogs
 
 import (
 	"context"
-	"designtool/internal/codegen/pdf"
+	"errors"
 	"fmt"
-	"github.com/xmhrnx/giode/system/files"
 	"os"
 	"path/filepath"
 
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/segmented"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/system/files"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
 
 	"designtool/internal/codegen"
+	"designtool/internal/codegen/pdf"
 	"designtool/internal/model"
 	"designtool/internal/raster"
 	"designtool/ui/session"
@@ -36,14 +37,12 @@ var exportFormats = []string{"png", "pdf", "svg", "html", "react", "giode", "tok
 // NewExport builds the dialog once.
 func NewExport(s *session.Session) *Export {
 	d := &Export{s: s}
-	d.format = giode.Input.Segmented("PNG", "PDF", "SVG", "HTML", "React", "Giode", "Tokens")
-	d.format.Styles(giode.Styles{Width: -1, FontSize: 12})
-	d.scale = giode.Input.Segmented("1×", "2×", "3×", "4×")
+	d.format = newFormatSelector()
+	d.scale = newScaleSelector()
 	d.scale.SetSelected(1)
-	d.scale.Styles(giode.Styles{Width: -1, FontSize: 12})
-	d.run = widgets.NewTextButton("Export…", "download", true, d.export)
-	d.close = widgets.NewIconButton("close", "Close", func() { d.open = false }).Size(26)
-	d.dialog = giode.Dialog(&d.open, d.content, panelStyles)
+	d.run = exportButton(d.export)
+	d.close = newCloseButton(func() { d.open = false })
+	d.dialog = newDialog(&d.open, d.content)
 	return d
 }
 
@@ -69,21 +68,12 @@ func (d *Export) content() giode.Element {
 	if n := len(d.s.Editor.Selection()); n > 0 {
 		what = fmt.Sprintf("%d selected layer(s)", n)
 	}
-	kids := []giode.Element{
-		header("Export", d.close),
-		note("Exports " + what + ". Images go to a file; code is written into a folder you pick."),
-		d.format,
-	}
-	if exportFormats[d.format.Selected()] == "png" {
-		kids = append(kids, widgets.Labeled("Scale", d.scale))
-	}
 	label := "Export…"
 	if d.busy {
 		label = "Exporting…"
 	}
 	d.run.SetLabel(label)
-	kids = append(kids, giode.Row(giode.Styles{Width: -1, Justify: giode.JustifyEnd}, d.run))
-	return giode.Stack(giode.Styles{Width: 420, Gap: 14}, kids...)
+	return d.exportForm(what, exportFormats[d.format.Selected()] == "png")
 }
 
 // export renders or generates, then asks where to put the result.
@@ -170,7 +160,7 @@ func (d *Export) saveMany(out codegen.Output) {
 func (d *Export) finish(err error, msg string) {
 	d.busy = false
 	if err != nil {
-		if err != giode.ErrCanceled {
+		if !errors.Is(err, giode.ErrCanceled) {
 			d.s.Error(err)
 		}
 		return

@@ -1,0 +1,46 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (t *transformSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title={sectionTitle(n)} actions={[]giode.Element{t.flipH, t.flipV}}>
+		       <widgets.Grid2>
+			       {t.x}
+			       {t.y}
+		       </widgets.Grid2>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>
+				       <widgets.Grid2>
+					       {t.w}
+					       {t.h}
+				       </widgets.Grid2>
+			       </Box>
+			       {t.ratio}
+		       </Row>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>
+				       <widgets.Grid2>
+					       {t.r}
+					       <visible if={hasCorners(n)}>{t.radius}</visible>
+					       <visible if={!hasCorners(n)}>
+						       <Box />
+					       </visible>
+				       </widgets.Grid2>
+			       </Box>
+			       <visible if={hasCorners(n)}>{t.cornerBtn}</visible>
+		       </Row>
+		       <visible if={t.perCorner && hasCorners(n)}>
+			       <widgets.Grid2>
+				       {t.corners[0]}
+				       {t.corners[1]}
+				       {t.corners[3]}
+				       {t.corners[2]}
+			       </widgets.Grid2>
+		       </visible>
+	       </widgets.Section>
+}

@@ -1,0 +1,83 @@
+package dialogs
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func newCollectionButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="New collection" icon="plus" primary={false} onClick={click} />
+}
+
+func addModeButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Add mode" icon="plus" primary={false} onClick={click} />
+}
+
+func addVariableButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Add variable" icon="plus" primary={true} onClick={click} />
+}
+
+func variableTypeField(get func() string, set func(string)) *widgets.SelectField {
+	return <widgets.NewSelectField labels={varTypeLabels} values={varTypeValues} get={get} set={set} />
+}
+
+func variableCell(placeholder string, get func() string, set func(string)) *widgets.TextField {
+	return <widgets.NewTextField placeholder={placeholder} get={get} set={set} />
+}
+
+func newVariableNameField() *input.Input {
+	return <giode.Input.Text props={"New variable name, e.g. color/primary", theme.Field} label="Variable name" />
+}
+
+func (d *Variables) collectionLabel(bg, name string) giode.Element {
+	return <Box style={{Padding: "6 10", BorderRadius: 6, Background: bg}}>
+		       <Text style={theme.Body} props={name} />
+	       </Box>
+}
+
+func (d *Variables) tabs() giode.Element {
+	return <Row style={{Width: "fill", Gap: 6, Align: "center"}}>
+		       {...d.collectionTabs()}
+		       {d.newColl}
+		       {d.newMode}
+	       </Row>
+}
+
+func (d *Variables) tableEmpty() giode.Element {
+	return <widgets.Empty props={"No variables yet. Add one below to create a collection with Light and Dark modes."} />
+}
+
+func (d *Variables) columnLabel(label string) giode.Element {
+	return <Text style={theme.Small}>{label}</Text>
+}
+
+func (d *Variables) tableGrid(cols string, cells []giode.Element) giode.Element {
+	return <Grid style={{GridColumns: properties.GridTracks(cols), Gap: 8, RowGap: 6, Width: "fill", Align: "center", Padding: "0 10 0 0"}}>
+		       <Text style={theme.Small}>Name</Text>
+		       <Text style={theme.Small}>Type</Text>
+		       {...cells}
+	       </Grid>
+}
+
+func (d *Variables) content() giode.Element {
+	return <Stack style={{Width: 720, Height: 520, Gap: 12}}>
+		       <header title="Variables" close={d.close} />
+		       <note>Bind variables to fills, radii, gaps, text and more in the Design tab. Switch a frame's mode to preview themes.</note>
+		       {d.tabs()}
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       {d.scroll}
+		       </Box>
+		       <Row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>
+				       {d.varName}
+			       </Box>
+			       <Box style={{Width: 110}}>
+				       {d.varType}
+			       </Box>
+			       {d.newVar}
+		       </Row>
+	       </Stack>
+}

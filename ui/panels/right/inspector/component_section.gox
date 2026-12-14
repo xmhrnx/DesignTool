@@ -1,0 +1,26 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (s *componentSection) propertyRow(d model.ComponentPropDef) giode.Element {
+	return <Row style={{Gap: 6, Align: "center"}}>
+		       <Icon style={{Width: 12, Height: 12, Color: "theme.muted"}}>text</Icon>
+		       <Text style={{Color: "theme.text", FontSize: 12}}>{d.Name} · {d.Default}</Text>
+	       </Row>
+}
+
+func (s *componentSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Component" actions={nil}>
+		       {...s.propertyRows(n)}
+		       {s.desc}
+		       <Row style={{Gap: 6}}>
+			       {s.expose}
+			       {s.variant}
+		       </Row>
+	       </widgets.Section>
+}

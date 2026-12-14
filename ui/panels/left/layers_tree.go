@@ -1,13 +1,13 @@
 package left
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/menu"
-	"github.com/xmhrnx/giode/ui/components/treeview"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/menu"
+	"github.com/xmhrnx/giode/v2/ui/components/treeview"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
+
 	"designtool/ui/widgets"
 )
 
@@ -29,26 +29,8 @@ type LayersTree struct {
 // NewLayersTree builds the tree once.
 func NewLayersTree(s *session.Session, m *menu.Menu) *LayersTree {
 	t := &LayersTree{s: s, cache: newNodeCache(), menu: m}
-	t.tree = giode.TreeView(t.roots, func(n giode.TreeNode, st giode.TreeRowState) giode.Element {
-		return t.row(n.(*layerNode).n, st)
-	}, giode.Styles{Height: theme.RowHeight, BorderColor: "theme.active", Color: "theme.muted",
-		ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}).
-		OnSelect(func(n giode.TreeNode) {
-			id := n.(*layerNode).n.ID
-			t.shown = id
-			if !s.Editor.IsSelected(id) || len(s.Editor.Selection()) > 1 {
-				s.Editor.Select(id)
-			}
-		}).
-		OnActivate(func(n giode.TreeNode) { t.startRename(n.(*layerNode).n) })
-	t.drop = giode.DropTarget(func(giode.DropState) giode.Element { return t.tree }).
-		List(giode.DragAxisVertical).
-		Accept(giode.DragAccept[layerID]()).
-		OnDrop(func(e giode.DropEvent) {
-			if id, ok := giode.DragPayload[layerID](e.Payload); ok {
-				t.dropAt(string(id), e.Index)
-			}
-		})
+	t.tree = t.newTree()
+	t.drop = t.newDropTarget()
 	t.rename = widgets.NewTextField("Layer name", func() string {
 		if n := s.Editor.Node(t.renaming); n != nil {
 			return n.Name
@@ -110,7 +92,7 @@ func (t *LayersTree) Layout(gtx giode.Context) giode.Dimensions {
 		t.tree.Reveal(sel[0])
 	}
 	if len(t.s.Editor.Page().Children) == 0 {
-		return widgets.Empty("Layers you add show here.").Layout(gtx)
+		return t.panelEmpty().Layout(gtx)
 	}
 	t.flatten()
 	return t.drop.Layout(gtx)
@@ -122,7 +104,7 @@ func (t *LayersTree) row(n *model.Node, st giode.TreeRowState) giode.Element {
 	id := n.ID
 	r := giode.Keyed("layer-row", id, func() *rowHandle { return t.newRowHandle(id) })
 	r.content = layerRow(t.s, t, n, st)
-	return giode.DropListItem(t.index[id], r.drag)
+	return r.listItem(t.index[id])
 }
 
 // rowHandle holds a row's drag and press state between frames.
@@ -134,15 +116,36 @@ type rowHandle struct {
 
 func (t *LayersTree) newRowHandle(id string) *rowHandle {
 	r := &rowHandle{}
-	r.press = giode.Pressable(func(giode.PressState) giode.Element { return r.content }).
-		Focusable(false).
-		OnSecondaryClick(func(e giode.ClickEvent) {
-			if !t.s.Editor.IsSelected(id) {
-				t.s.Editor.Select(id)
-			}
-			t.menu.OpenAtClick(e)
-		})
-	r.drag = giode.Draggable(layerID(id), func(giode.DragState) giode.Element { return r.press }).
-		LockAxis(giode.DragAxisVertical)
+	r.press = r.newPressable().OnSecondaryClick(func(e giode.ClickEvent) {
+		if !t.s.Editor.IsSelected(id) {
+			t.s.Editor.Select(id)
+		}
+		t.menu.OpenAtClick(e)
+	})
+	r.drag = r.newDrag(layerID(id))
 	return r
 }
+
+func (t *LayersTree) drawNode(n giode.TreeNode, st giode.TreeRowState) giode.Element {
+	return t.row(n.(*layerNode).n, st)
+}
+
+func (t *LayersTree) selectNode(n giode.TreeNode) {
+	id := n.(*layerNode).n.ID
+	t.shown = id
+	if !t.s.Editor.IsSelected(id) || len(t.s.Editor.Selection()) > 1 {
+		t.s.Editor.Select(id)
+	}
+}
+
+func (t *LayersTree) activateNode(n giode.TreeNode) { t.startRename(n.(*layerNode).n) }
+
+func (t *LayersTree) dropLayer(e giode.DropEvent) {
+	if id, ok := giode.DragPayload[layerID](e.Payload); ok {
+		t.dropAt(string(id), e.Index)
+	}
+}
+
+func (t *LayersTree) dropContent(giode.DropState) giode.Element  { return t.tree }
+func (r *rowHandle) pressContent(giode.PressState) giode.Element { return r.content }
+func (r *rowHandle) dragContent(giode.DragState) giode.Element   { return r.press }

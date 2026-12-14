@@ -1,0 +1,39 @@
+package left
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func newAssetSearch() *input.Input {
+	return <giode.Input.Text placeholder="Search assets" label="Search assets" style={theme.Field} />
+}
+
+func newAssetsListScroll(a *AssetsList) *scroll.Scroll {
+	return <Scroll props={a.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (a *AssetsList) contentEmpty() giode.Element {
+	return <widgets.Empty props={"Select a frame and press " + giode.FormatShortcut("Mod+Alt+K") + " to make a component."} />
+}
+
+func (a *AssetsList) contentView(kids []giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Padding: "0 6"}}>
+		       {...kids}
+	       </Stack>
+}
+
+func (a *AssetsList) panelView() giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill"}}>
+		       <Box style={{Width: "fill", Padding: "8 10"}}>
+			       {a.search}
+		       </Box>
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       {a.scroll}
+		       </Box>
+	       </Stack>
+}

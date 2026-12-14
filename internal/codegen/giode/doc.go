@@ -1,5 +1,5 @@
 // Package giode generates Go source that builds the layers with the
-// Giode UI library (github.com/xmhrnx/giode): auto layout frames become
+// Giode UI library (github.com/xmhrnx/giode/v2): auto layout frames become
 // giode.Row and giode.Stack, other frames giode.Box with absolutely
 // positioned children, texts giode.Text and vector shapes giode.Canvas
 // paths. Each exported layer and each main component becomes a function

@@ -1,0 +1,15 @@
+package shell
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (t *ToolStrip) toolDivider() giode.Element {
+	return <Box style={{Width: 1, Height: 18, Background: "theme.divider", Margin: "0 6"}} />
+}
+
+func (t *ToolStrip) toolRow(kids []giode.Element) giode.Element {
+	return <Row style={{Gap: 2, Align: "center", Wrap: "nowrap"}}>
+		       {...kids}
+	       </Row>
+}

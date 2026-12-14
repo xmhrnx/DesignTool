@@ -3,6 +3,7 @@ package team
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -82,7 +83,7 @@ func (r *Registry) Get(id string) (Participant, bool) {
 	if !ok {
 		return Participant{}, false
 	}
-	return *p, true
+	return p.Clone(), true
 }
 
 // Update replaces where a participant is and what it selected.
@@ -90,6 +91,7 @@ func (r *Registry) Update(p Participant) bool {
 	r.mu.Lock()
 	cur, ok := r.people[p.ID]
 	if ok {
+		p = p.Clone()
 		cur.Page, cur.Cursor, cur.Selection, cur.LastSeen = p.Page, p.Cursor, p.Selection, time.Now()
 		if p.Action != "" {
 			cur.Action = p.Action
@@ -119,7 +121,7 @@ func (r *Registry) Agent(name, action string, nodes []string, page string) {
 	cur.LastSeen = time.Now()
 	if len(nodes) > 0 {
 		cur.Action = strings.ReplaceAll(action, "_", " ")
-		cur.Selection, cur.Page, cur.EditedAt = nodes, page, time.Now()
+		cur.Selection, cur.Page, cur.EditedAt = slices.Clone(nodes), page, time.Now()
 	}
 	r.mu.Unlock()
 	r.changed()
@@ -141,7 +143,7 @@ func (r *Registry) Replace(list []Participant) {
 	r.mu.Lock()
 	r.people = map[string]*Participant{}
 	for i := range list {
-		p := list[i]
+		p := list[i].Clone()
 		r.people[p.ID] = &p
 	}
 	r.mu.Unlock()
@@ -163,7 +165,7 @@ func (r *Registry) List() []Participant {
 			delete(r.people, id)
 			continue
 		}
-		out = append(out, *p)
+		out = append(out, p.Clone())
 	}
 	r.mu.Unlock()
 	sort.Slice(out, func(i, j int) bool {

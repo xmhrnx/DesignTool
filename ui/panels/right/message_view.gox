@@ -1,0 +1,27 @@
+package right
+
+import (
+	"designtool/internal/model"
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func messageRow(m model.Message, text giode.Styles) giode.Element {
+	return <Row style={{Width: "fill", Gap: 8, Align: "start", Wrap: "nowrap"}}>
+		       <widgets.Avatar props={m.Author.Name, m.Author.Kind, "", 24} />
+		       <Stack style={{FlexGrow: 1, Width: "fill", Gap: 3}}>
+			       <Row style={{Gap: 6, Align: "center"}}>
+				       <Text style={theme.Strong}>{m.Author.Name}</Text>
+				       <visible if={m.Author.Kind == model.AuthorAgent}>
+					       <Box style={{Padding: "1 5", BorderRadius: 4, Background: "theme.active"}}>
+						       <Text style={{Color: "theme.primary", FontSize: 9, FontWeight: "bold"}}>AI</Text>
+					       </Box>
+				       </visible>
+				       <Text style={theme.Subtle}>{widgets.TimeAgo(m.Time)}</Text>
+			       </Row>
+			       <Text style={text}>{m.Text}</Text>
+		       </Stack>
+	       </Row>
+}

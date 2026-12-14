@@ -1,0 +1,33 @@
+package ui
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (r *root) presentation() giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill", Background: "#1b1b1f"}}>
+		       {r.top}
+		       {r.player}
+		       {r.s.Toaster}
+	       </Stack>
+}
+
+func (r *root) workspace() giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill", Background: "theme.background"}}>
+		       {r.top}
+		       <Row style={{Width: "fill", FlexGrow: 1, Wrap: "nowrap"}}>
+			       <visible if={r.showLeft}>{r.left}</visible>
+			       <Box style={{FlexGrow: 1, Width: "fill", Height: "fill"}}>{r.s.Canvas}</Box>
+			       <visible if={r.showRight}>{r.right}</visible>
+		       </Row>
+		       {r.status}
+		       {r.export}
+		       {r.variables}
+		       {r.palette}
+		       {r.shortcuts}
+		       {r.about}
+		       {r.share}
+		       {r.versions}
+		       {r.s.Toaster}
+	       </Stack>
+}

@@ -1,0 +1,20 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/ui/widgets"
+)
+
+func (s *sizingSection) view(options sizingOptions) giode.Element {
+	return <widgets.Section title="Resizing & constraints" actions={s.actions(options.inAuto)}>
+		       <visible if={options.dimensions}>
+			       <widgets.Labeled label="Width">{s.w}</widgets.Labeled>
+			       <widgets.Labeled label="Height">{s.h}</widgets.Labeled>
+		       </visible>
+		       <visible if={options.constraints}>
+			       <widgets.Labeled label="Horizontal">{s.cw}</widgets.Labeled>
+			       <widgets.Labeled label="Vertical">{s.ch}</widgets.Labeled>
+		       </visible>
+	       </widgets.Section>
+}

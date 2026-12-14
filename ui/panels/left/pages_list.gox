@@ -1,0 +1,50 @@
+package left
+
+import (
+	"designtool/internal/model"
+	"designtool/ui/theme"
+
+	"github.com/xmhrnx/giode/v2"
+)
+
+func pageButton(content func(giode.PressState) giode.Element) *giode.PressableElement {
+	return <Pressable props={content} label="Page" />
+}
+
+func emptyPage() giode.Element {
+	return <Box />
+}
+
+func (p *PagesList) rowText(page *model.Page, current bool) giode.Element {
+	return <Text style={theme.Ellipsis(giode.Styles{Color: "theme.text", FontSize: theme.FontBody,
+		       FontWeight: map[bool]giode.FontWeight{true: giode.FontWeightMedium, false: giode.FontWeightNormal}[current]})} props={page.Name} />
+}
+
+func pageRow(bg string, label giode.Element) giode.Element {
+	return <Row style={{Width: "fill", Height: theme.RowHeight, Padding: "0 10", Gap: 8,
+		       Align: "center", Background: bg, BorderRadius: 5, Wrap: "nowrap"}}>
+		       <Icon style={{Width: 14, Height: 14, Color: "theme.muted"}}>page</Icon>
+		       <Box style={{FlexGrow: 1, Width: "fill"}}>
+			       {label}
+		       </Box>
+	       </Row>
+}
+
+func (p *PagesList) panelView() giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       <Row style={{Width: "fill", Height: 32, Align: "center", Padding: "0 6 0 12", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>
+				       <Text style={theme.Strong}>Pages</Text>
+			       </Box>
+			       {p.add}
+			       {p.collapse}
+		       </Row>
+		       <visible if={p.open}>
+			       <Stack style={{Width: "fill", Padding: "0 6", Gap: 1}}>
+				       {...p.rows()}
+			       </Stack>
+		       </visible>
+		       <Box style={{Height: 6}} />
+		       <Divider style={{Color: "theme.divider"}} />
+	       </Stack>
+}

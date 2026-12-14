@@ -1,0 +1,38 @@
+package right
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
+)
+
+func newPrototypeTabScroll(p *PrototypeTab) *scroll.Scroll {
+	return <Scroll props={p.content} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (p *PrototypeTab) noSelection() giode.Element {
+	return <widgets.Empty props="Select a layer to add interactions: what a click, hover or delay does in a prototype." />
+}
+
+func interactionRow(trigger, remove, action, destination, animation giode.Element) giode.Element {
+	return <Stack style={{Width: "fill", Gap: 6, Padding: "6 0"}}>
+		       <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+			       <Box style={{FlexGrow: 1, Width: "fill"}}>{trigger}</Box>
+			       {remove}
+		       </Row>
+		       <widgets.Labeled label="Action">{action}</widgets.Labeled>
+		       <widgets.Labeled label="Destination">{destination}</widgets.Labeled>
+		       <widgets.Labeled label="Animation">{animation}</widgets.Labeled>
+	       </Stack>
+}
+
+func (p *PrototypeTab) interactionList(rows []giode.Element) giode.Element {
+	return <widgets.Section title="Interactions" actions={[]giode.Element{p.flow, p.add}}>
+		       <visible if={len(rows) == 0}>
+			       <Text style={theme.Subtle}>No interactions yet.</Text>
+		       </visible>
+		       {...rows}
+	       </widgets.Section>
+}

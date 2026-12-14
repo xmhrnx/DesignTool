@@ -4,6 +4,7 @@
 package team
 
 import (
+	"slices"
 	"time"
 
 	"designtool/internal/geom"
@@ -34,4 +35,14 @@ func (p Participant) Initial() string {
 		return string(r)
 	}
 	return "?"
+}
+
+// Clone snapshots the mutable presence data before passing it to another goroutine.
+func (p Participant) Clone() Participant {
+	if p.Cursor != nil {
+		cursor := *p.Cursor
+		p.Cursor = &cursor
+	}
+	p.Selection = slices.Clone(p.Selection)
+	return p
 }

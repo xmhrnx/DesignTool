@@ -7,8 +7,28 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/xmhrnx/giode/v2/services/mcp"
+
 	"designtool/internal/agent"
 )
+
+// mcpServer serves the design tools to remote agents.
+func (s *Server) mcpServer() *mcp.Server {
+	srv := mcp.NewServer("designtool", "1.0")
+	srv.Instructions = agentInstructions
+	h := &agent.Host{Editor: s.ed, Run: s.run, Save: s.opts.Save, Open: s.opts.Open, Feed: s.rec.Feed, Team: s.Team}
+	for _, t := range agent.Tools(h) {
+		srv.AddTool(t)
+	}
+	return srv
+}
+
+// agentInstructions are sent to agents when they connect.
+const agentInstructions = `You are a member of a design team editing a shared document live with people and other agents. ` +
+	`Call set_agent_name once with a short name, then document_info and spec_reference. ` +
+	`People ask for work in comments: list_comments (mentionsMe:true for requests to you or @ai), do the work, ` +
+	`reply_comment saying what you changed, resolve_comment when done. Loop on wait_for_activity to keep helping. ` +
+	`Use build for new screens, update/patch_node for edits and render_png to check your work.`
 
 // agentNames maps MCP sessions to the names their clients announced.
 type agentNames struct {

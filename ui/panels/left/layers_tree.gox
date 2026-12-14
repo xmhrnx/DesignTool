@@ -1,0 +1,39 @@
+package left
+
+import (
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/treeview"
+)
+
+func (t *LayersTree) panelEmpty() giode.Element {
+	return <widgets.Empty props="Layers you add show here." />
+}
+
+func (t *LayersTree) newTree() *treeview.Tree {
+	return <TreeView
+		       roots={t.roots}
+		       draw={t.drawNode}
+		       style={{Height: theme.RowHeight, BorderColor: "theme.active", Color: "theme.muted", ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}}
+		       onSelect={t.selectNode}
+		       onActivate={t.activateNode}
+	       />
+}
+
+func (t *LayersTree) newDropTarget() *giode.DropTargetElement {
+	return <DropTarget props={t.dropContent} list={giode.DragAxisVertical} accept={giode.DragAccept[layerID]()} onDrop={t.dropLayer} />
+}
+
+func (r *rowHandle) newPressable() *giode.PressableElement {
+	return <Pressable props={r.pressContent} focusable={false} />
+}
+
+func (r *rowHandle) newDrag(id layerID) *giode.DraggableElement {
+	return <Draggable props={id, r.dragContent} lockAxis={giode.DragAxisVertical} />
+}
+
+func (r *rowHandle) listItem(index int) giode.Element {
+	return <DropListItem index={index}>{r.drag}</DropListItem>
+}

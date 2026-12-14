@@ -1,0 +1,23 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (p *pageSection) view(d *model.Document) giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       <widgets.Section title="Page" actions={nil}>
+			       {p.bg}
+		       </widgets.Section>
+		       <widgets.Section title="Variables" actions={nil}>
+			       <Text style={{Color: "theme.muted", FontSize: 12}}>{len(d.Variables)} variables in {len(d.Collections)} collections</Text>
+			       {p.variables}
+		       </widgets.Section>
+		       <widgets.Section title="Tips" actions={nil}>
+			       <Text style={{Color: "theme.muted", FontSize: 12, LineHeight: 18}}>Press F for a frame, R for a rectangle, T for text. Hold space to pan, Ctrl+scroll to zoom. AI agents can build designs through the MCP server shown in the top bar.</Text>
+		       </widgets.Section>
+	       </Stack>
+}

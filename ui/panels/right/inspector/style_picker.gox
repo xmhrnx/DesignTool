@@ -1,0 +1,13 @@
+package inspector
+
+import "github.com/xmhrnx/giode/v2"
+
+// view is the picker row, or nothing when there's nothing to style.
+func (p *stylePicker) view() giode.Element {
+	return <Row style={{Width: "fill", Gap: 6, Align: "center", Wrap: "nowrap"}}>
+		       <Box style={{FlexGrow: 1, Width: "fill"}}>
+			       {p.field()}
+		       </Box>
+		       {p.save}
+	       </Row>
+}

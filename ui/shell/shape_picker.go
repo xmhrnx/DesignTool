@@ -1,7 +1,7 @@
 package shell
 
 import (
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/ui/commands"
 	"designtool/ui/theme"
@@ -30,19 +30,17 @@ func NewShapePicker(reg *commands.Registry) *ShapePicker {
 		c := reg.Get(id)
 		m.Item(c.Label, func() { reg.Exec(id) }).Shortcut(c.Shortcut)
 	}
-	p.pick = giode.Pressable(func(s giode.PressState) giode.Element {
+	p.pick = shapeTrigger(func(s giode.PressState) giode.Element {
 		p.hover[0] = s.Hovered
-		return giode.Box(giode.Styles{Width: 26, Height: 30, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-			giode.Icon(reg.Get(p.current).Icon, giode.Styles{Width: 17, Height: 17, Color: p.fg()}))
+		return shapeIcon(reg, p)
 	}).Label("Shape tool").OnClick(func(giode.ClickEvent) { reg.Exec(p.current) })
-	p.more = m.Trigger(giode.Pressable(func(s giode.PressState) giode.Element {
+	p.more = m.Trigger(shapeTrigger(func(s giode.PressState) giode.Element {
 		p.hover[1] = s.Hovered
-		return giode.Box(giode.Styles{Width: 16, Height: 30, Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-			giode.Icon("chevron-down", giode.Styles{Width: 10, Height: 10, Color: p.arrowColor()}))
+		return shapeArrow(p)
 	}).Label("All shape tools"))
 	for _, id := range shapeTools {
 		c := reg.Get(id)
-		p.tips[id] = giode.Tooltip(p.pick, c.Label+"  "+giode.FormatShortcut(c.Shortcut))
+		p.tips[id] = newShapePickerTooltip(p, c)
 	}
 	return p
 }
@@ -82,6 +80,5 @@ func (p *ShapePicker) Layout(gtx giode.Context) giode.Dimensions {
 	case p.hover[0] || p.hover[1]:
 		bg = "theme.hover"
 	}
-	return giode.Row(giode.Styles{Align: giode.AlignCenter, Wrap: giode.WrapNoWrap, BorderRadius: 6, Background: bg, Padding: giode.Inset{Left: 2}},
-		p.tips[p.current], p.more).Layout(gtx)
+	return p.panelView(bg).Layout(gtx)
 }

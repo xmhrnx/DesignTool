@@ -3,8 +3,8 @@
 package session
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/toaster"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/toaster"
 
 	"designtool/internal/activity"
 	"designtool/internal/editor"
@@ -35,7 +35,7 @@ func New(ed *editor.Editor) *Session {
 	s := &Session{Editor: ed, Canvas: canvas.New(ed), Rev: giode.NewState[uint64](0), Rec: activity.Attach(ed), Team: team.NewRegistry()}
 	s.Collab = &Collab{s: s}
 	s.Team.OnChange(s.invalidate)
-	s.Toaster = giode.Toaster()
+	s.Toaster = newToaster()
 	ed.OnChange(func() { s.Rev.Set(ed.Doc.Rev() + uint64(len(ed.Selection()))<<48) })
 	return s
 }

@@ -5,6 +5,8 @@
 package editor
 
 import (
+	"sync"
+
 	"designtool/internal/autolayout"
 	"designtool/internal/model"
 )
@@ -23,9 +25,10 @@ type Editor struct {
 	clipboard []*model.Node
 	me        model.Author
 	actor     *model.Author
-	commits   []func(Change)
-	remote    []Change // arrived during an open transaction
-	last      Change   // the last change made here, for agents
+	commitMu  sync.Mutex
+	commits   []*commitListener
+	remote    []remoteChange // arrived during an open transaction
+	last      Change         // the last change made here, for agents
 	changes   uint64
 	replaced  []func()
 }
@@ -65,9 +68,11 @@ func (e *Editor) Page() *model.Page {
 // Node finds a layer by ID.
 func (e *Editor) Node(id string) *model.Node { return e.Doc.Node(id) }
 
-// Replace swaps in another document, clearing history and selection.
+// Replace swaps in another document, discarding open gestures,
+// queued changes, history and selection for the previous document.
 func (e *Editor) Replace(doc *model.Document, path string) {
 	e.Doc, e.Path, e.Dirty = doc, path, false
+	e.tx, e.remote, e.last = nil, nil, Change{}
 	e.selection = nil
 	e.history = history{limit: e.history.limit}
 	e.PageID = ""

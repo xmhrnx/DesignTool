@@ -2,7 +2,7 @@ package present
 
 import (
 	"context"
-	"github.com/xmhrnx/giode/system/open"
+	"github.com/xmhrnx/giode/v2/system/open"
 	"time"
 
 	"designtool/internal/model"

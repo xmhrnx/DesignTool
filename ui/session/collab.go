@@ -92,11 +92,11 @@ func (c *Collab) Host(port int, public bool, token string) error {
 
 // Join connects to someone's session; the open document is replaced
 // by the shared one.
-func (c *Collab) Join(address, token string) error {
+func (c *Collab) Join(address, token, name string) error {
 	c.Stop()
 	s := c.s
 	cl, err := collab.NewClient(s.Editor, s.Rec, collab.ClientOptions{
-		URL: address, Token: token, Name: s.Editor.Me().Name, Team: s.Team,
+		URL: address, Token: token, Name: name, Team: s.Team,
 		Post: s.App.Post,
 		OnStatus: func(st collab.Status, err error) {
 			c.mu.Lock()

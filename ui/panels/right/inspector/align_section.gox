@@ -1,0 +1,11 @@
+package inspector
+
+import "github.com/xmhrnx/giode/v2"
+
+func (a *alignSection) view() giode.Element {
+	return <Box style={{Width: "fill", Padding: "6 8"}}>
+		       <Row style={{Width: "fill", Justify: "space-between", Wrap: "nowrap"}}>
+			       {...a.buttons}
+		       </Row>
+	       </Box>
+}

@@ -3,7 +3,7 @@ package shell
 import (
 	"fmt"
 
-	"github.com/xmhrnx/giode"
+	"github.com/xmhrnx/giode/v2"
 
 	"designtool/ui/commands"
 	"designtool/ui/session"
@@ -29,7 +29,7 @@ func NewZoomMenu(s *session.Session, reg *commands.Registry) *ZoomMenu {
 		lvl := p
 		m.Item(fmt.Sprintf("%d%%", int(p*100)), func() { s.Canvas.SetZoom(lvl) })
 	}
-	z.trigger = m.Trigger(giode.Pressable(z.label).Label("Zoom"))
+	z.trigger = m.Trigger(newZoomMenuPressable(z).Label("Zoom"))
 	return z
 }
 
@@ -38,9 +38,7 @@ func (z *ZoomMenu) label(s giode.PressState) giode.Element {
 	if s.Hovered {
 		bg = "theme.hover"
 	}
-	return giode.Row(giode.Styles{Padding: giode.SymmetricInset(8, 5), BorderRadius: 5, Background: bg, Gap: 2, Align: giode.AlignCenter},
-		giode.Text(fmt.Sprintf("%d%%", int(z.s.Canvas.Zoom()*100+0.5)), giode.Styles{Color: "theme.text", FontSize: theme.FontBody}),
-		giode.Icon("chevron-down", giode.Styles{Width: 12, Height: 12, Color: "theme.muted"}))
+	return z.labelView(bg)
 }
 
 // Layout draws the zoom button.

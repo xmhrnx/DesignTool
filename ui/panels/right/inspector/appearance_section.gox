@@ -1,0 +1,16 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/ui/widgets"
+)
+
+func (a *appearanceSection) view() giode.Element {
+	return <widgets.Section title="Layer" actions={[]giode.Element{a.eye}}>
+		       <widgets.Grid2>
+			       {a.opacity}
+			       {a.blend}
+		       </widgets.Grid2>
+	       </widgets.Section>
+}

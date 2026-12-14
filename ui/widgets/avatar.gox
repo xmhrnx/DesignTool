@@ -1,0 +1,13 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/styles/properties"
+)
+
+func avatarView(size int, color string, label string) giode.Element {
+	return <Box style={{Width: properties.Width(size), Height: properties.Height(size), BorderRadius: properties.BorderRadius(size / 2),
+		       Background: color, Align: "center", Justify: "center"}}>
+		       <Text style={{Color: "#ffffff", FontSize: properties.FontSize(float32(size) * 0.42), FontWeight: "bold"}} props={label} />
+	       </Box>
+}

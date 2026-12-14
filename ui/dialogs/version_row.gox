@@ -1,0 +1,27 @@
+package dialogs
+
+import (
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func restoreVersionButton(click func()) *widgets.TextButton {
+	return <widgets.NewTextButton label="Restore" icon="history" primary={false} onClick={click} />
+}
+
+func deleteVersionButton(click func()) *widgets.IconButton {
+	return <widgets.NewIconButton icon="trash" label="Delete version" onClick={click} size={26} />
+}
+
+func (r *versionRow) sectionView(v *model.Version, by string) giode.Element {
+	return <Row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap",
+		       Padding: "8 8", BorderRadius: 8, Background: "theme.field"}}>
+		       <Stack style={{FlexGrow: 1, Gap: 2}}>
+			       <Text style={{Color: "theme.text", FontSize: 13, FontWeight: "medium", MaxLines: 1, TextOverflow: "ellipsis"}} props={v.Name} />
+			       <Text style={{Color: "theme.muted", FontSize: 11}} props={by} />
+		       </Stack>
+		       {r.restore}
+		       {r.remove}
+	       </Row>
+}

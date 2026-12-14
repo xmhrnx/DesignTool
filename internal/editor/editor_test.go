@@ -143,3 +143,17 @@ func TestConstraintsOnResize(t *testing.T) {
 		t.Fatalf("right-pinned child x = %v", c.X)
 	}
 }
+
+func TestReplaceDropsOpenGesture(t *testing.T) {
+	e := newTestEditor()
+	e.Begin("gesture")
+	e.RenameDocument("Old")
+	if err := e.ApplyRemote(Change{DocumentName: "Queued"}); err != nil {
+		t.Fatal(err)
+	}
+	e.Replace(model.NewDocument("New"), "")
+	e.Commit()
+	if e.Doc.Name != "New" || e.Dirty || e.InTransaction() {
+		t.Fatal("editing the old document changed the replacement")
+	}
+}

@@ -1,0 +1,35 @@
+package dialogs
+
+import (
+	"designtool/ui/commands"
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/dialog"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+func newCommandQuery(st giode.Styles) *input.Input {
+	return <giode.Input.Text props={"Type a command…", st} label="Command" />
+}
+
+func newPaletteDialog(p *Palette) *dialog.Dialog {
+	return <newDialog props={&p.open, p.content} top={90} padding={giode.UniformInset(10)} />
+}
+
+func (p *Palette) rowView(bg string, icon string, cmd *commands.Command) giode.Element {
+	return <Row style={{Width: "fill", Gap: 10, Padding: "7 10", BorderRadius: 6, Background: bg, Align: "center", Wrap: "nowrap"}}>
+		       <Icon style={{Width: 15, Height: 15, Color: "theme.muted"}} props={icon} />
+		       <Box style={{FlexGrow: 1, Width: "fill"}}>
+			       <Text style={theme.Body} props={cmd.Label} />
+		       </Box>
+		       <Text style={theme.Subtle} props={cmd.Group} />
+		       <Text style={{Color: "theme.muted", FontSize: 11, FontFamily: "Go Mono"}} props={giode.FormatShortcut(cmd.Shortcut)} />
+	       </Row>
+}
+
+func (p *Palette) content() giode.Element {
+	return <Stack style={{Width: 520, Gap: 2}}>
+		       {p.query}
+		       {...p.results()}
+	       </Stack>
+}

@@ -1,0 +1,17 @@
+package shell
+
+import (
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (b *StatusBar) panelView(left string, right string) giode.Element {
+	return <Stack style={{Width: "fill"}}>
+		       <Divider style={{Color: "theme.border"}} />
+		       <Row style={{Width: "fill", Height: theme.StatusBarHeight, Padding: "0 12", Align: "center",
+			       Background: "theme.chrome", Justify: "space-between", Wrap: "nowrap"}}>
+			       <Text style={theme.Ellipsis(theme.Subtle)} props={left} />
+			       <Text style={theme.Ellipsis(theme.Subtle)} props={right} />
+		       </Row>
+	       </Stack>
+}

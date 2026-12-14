@@ -14,14 +14,16 @@ The AI guide is in [docs/AI.md](docs/AI.md).
 
 ## Run
 
-Go 1.26 or later. On Linux, Gio needs a C compiler and the Wayland/X11 headers:
+Go 1.26.6 or later and the matching Giode v2 CLI. On Linux, Gio needs a C compiler and the Wayland/X11 headers:
 
 ```bash
 sudo apt install gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev libxkbcommon-x11-dev libgles2-mesa-dev libegl1-mesa-dev libffi-dev libxcursor-dev libvulkan-dev
 ```
 
 ```bash
-go run . [file.dtool | figma.json | drawing.svg]
+go install github.com/xmhrnx/giode/v2/cli/cmd/giode@v2.0.23-alpha.1
+giode run
+giode run -- drawing.svg
 ```
 
 Packages for Windows, macOS and Linux build with the Giode CLI, which reads `giode.toml`:
@@ -33,8 +35,9 @@ giode build desktop
 `giode build windows-installer` and `giode build dmg` make the installers, styled in
 `giode.toml` with the pictures in `assets/installer/`.
 
-Builds made this way use Giode's patched Gio, which delivers trackpad pinches on macOS and
-Linux; with `go run`, pinch-to-zoom only works on Windows (Ctrl/⌘+scroll zooms everywhere).
+Use the Giode CLI for builds and tests. It translates the `.gox` views through a temporary
+Go compiler overlay. Plain `go run` and `go test` skip those views. Use `giode dev` for live reload.
+Ctrl/⌘+scroll zooms everywhere. Giode also enables trackpad pinches on macOS and Linux.
 
 ## Working together
 
@@ -105,9 +108,9 @@ internal/               no UI imports; unit tested
   team/                 who is in a session: people and agents, presence
   collab/               live sessions: server (HTTP + server-sent events + /mcp) and client
   fileio/ prefs/ cli/   file format, recent files and autosave, command line
-ui/                     the Giode app
+ui/                     GOX views alongside Go state, event handling and canvas rendering
   canvas/               canvas element; render/ (cached scene), overlay/ (selection, guides, rulers), tools/, viewport/
-  panels/left, right/   side panels; inspector/ is the Design tab, one file per section
+  panels/left, right/   side panels, with the Design tab sections in right/inspector/
   shell/                menu bar, tool strip, zoom menu, status bar, canvas menu
   commands/             every command with its shortcut (menus, shortcuts and palette use it)
   dialogs/ widgets/     modal windows; small controls
@@ -117,5 +120,9 @@ ui/                     the Giode app
 ## Tests
 
 ```bash
-go vet ./... && go test ./...
+giode fmt -check .
+giode test -vet=all ./...
+giode test -race -short ./...
 ```
+
+The full suite checks geometry performance. The race run uses short mode to skip timing checks.

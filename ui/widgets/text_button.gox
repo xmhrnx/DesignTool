@@ -1,0 +1,20 @@
+package widgets
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+)
+
+func newTextButtonPressable(b *TextButton) *box.Pressable {
+	return <Pressable props={b.content} />
+}
+
+func (b *TextButton) contentView(bg, border, fg string) giode.Element {
+	return <Row style={{Height: 28, Padding: "0 10", Gap: 6, BorderRadius: 6,
+		       Background: bg, BorderColor: border, Align: "center", Justify: "center", Wrap: "nowrap"}}>
+		       <visible if={b.icon != ""}>
+			       <Icon style={{Width: 14, Height: 14, Color: fg}} props={b.icon} />
+		       </visible>
+		       <Text style={{Color: fg, FontSize: 12, FontWeight: "medium"}} props={b.label} />
+	       </Row>
+}

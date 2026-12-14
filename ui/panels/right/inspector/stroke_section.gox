@@ -1,0 +1,21 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+
+	"designtool/internal/model"
+	"designtool/ui/widgets"
+)
+
+func (s *strokeSection) view(n *model.Node) giode.Element {
+	return <widgets.Section title="Stroke" actions={[]giode.Element{s.list.add}}>
+		       {...s.list.fields(n.Strokes, "Stroke")}
+		       <visible if={len(n.Strokes) > 0}>
+			       <widgets.Grid2>
+				       {s.weight}
+				       {s.align}
+			       </widgets.Grid2>
+			       <widgets.Labeled label="Dashes">{s.dashes}</widgets.Labeled>
+		       </visible>
+	       </widgets.Section>
+}

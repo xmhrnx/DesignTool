@@ -1,0 +1,19 @@
+package shell
+
+import (
+	"designtool/ui/theme"
+	"fmt"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/elements/box"
+)
+
+func newZoomMenuPressable(z *ZoomMenu) *box.Pressable {
+	return <Pressable props={z.label} />
+}
+
+func (z *ZoomMenu) labelView(bg string) giode.Element {
+	return <Row style={{Padding: "5 8", BorderRadius: 5, Background: bg, Gap: 2, Align: "center"}}>
+		       <Text style={{Color: "theme.text", FontSize: theme.FontBody}} props={fmt.Sprintf("%d%%", int(z.s.Canvas.Zoom()*100+0.5))} />
+		       <Icon style={{Width: 12, Height: 12, Color: "theme.muted"}}>chevron-down</Icon>
+	       </Row>
+}

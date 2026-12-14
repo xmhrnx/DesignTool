@@ -3,12 +3,14 @@
 package right
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/components/scroll"
+	"strconv"
+	"strings"
+
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/scroll"
 
 	"designtool/internal/model"
 	"designtool/ui/session"
-	"designtool/ui/theme"
 	"designtool/ui/widgets"
 )
 
@@ -42,7 +44,7 @@ func NewPrototypeTab(s *session.Session) *PrototypeTab {
 		sel := s.Editor.SelectedNodes()
 		return len(sel) == 1 && isFlowStart(s.Editor.Page(), sel[0].ID)
 	})
-	p.scroll = giode.Scroll(p.content, giode.Styles{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}})
+	p.scroll = newPrototypeTabScroll(p)
 	return p
 }
 
@@ -115,7 +117,7 @@ func (p *PrototypeTab) get(i int) model.Interaction {
 func (p *PrototypeTab) row(i int) giode.Element {
 	dl, dv := p.destinations()
 	sel := func(scope string, labels, values []string, get func(model.Interaction) string, set func(*model.Interaction, string)) giode.Element {
-		return giode.Keyed(scope, scope+joinKeys(i, values), func() *widgets.SelectField {
+		return giode.Keyed(scope, interactionKey(i, labels, values), func() *widgets.SelectField {
 			return widgets.NewSelectField(labels, values, func() string { return get(p.get(i)) },
 				func(v string) { p.edit(i, func(x *model.Interaction) { set(x, v) }) })
 		})
@@ -129,46 +131,44 @@ func (p *PrototypeTab) row(i int) giode.Element {
 			}, "interactions")
 		}).Size(22)
 	})
-	return giode.Stack(giode.Styles{Width: -1, Gap: 6, Padding: giode.SymmetricInset(0, 6)},
-		giode.Row(giode.Styles{Width: -1, Gap: 6, Align: giode.AlignCenter, Wrap: giode.WrapNoWrap},
-			giode.Box(giode.Styles{FlexGrow: 1, Width: -1}, sel("proto-trigger", triggerLabels, triggerValues,
-				func(x model.Interaction) string { return string(x.Trigger) },
-				func(x *model.Interaction, v string) { x.Trigger = model.Trigger(v) })),
-			remove),
-		widgets.Labeled("Action", sel("proto-action", actionLabels, actionValues,
-			func(x model.Interaction) string { return string(x.Action) },
-			func(x *model.Interaction, v string) { x.Action = model.ActionKind(v) })),
-		widgets.Labeled("Destination", sel("proto-dest", dl, dv,
-			func(x model.Interaction) string { return x.DestinationID },
-			func(x *model.Interaction, v string) { x.DestinationID = v })),
-		widgets.Labeled("Animation", sel("proto-trans", transLabels, transValues,
-			func(x model.Interaction) string { return string(x.Transition) },
-			func(x *model.Interaction, v string) { x.Transition = model.TransitionKind(v) })),
-	)
+	trigger := sel("proto-trigger", triggerLabels, triggerValues,
+		func(x model.Interaction) string { return string(x.Trigger) },
+		func(x *model.Interaction, v string) { x.Trigger = model.Trigger(v) })
+	action := sel("proto-action", actionLabels, actionValues,
+		func(x model.Interaction) string { return string(x.Action) },
+		func(x *model.Interaction, v string) { x.Action = model.ActionKind(v) })
+	destination := sel("proto-dest", dl, dv,
+		func(x model.Interaction) string { return x.DestinationID },
+		func(x *model.Interaction, v string) { x.DestinationID = v })
+	animation := sel("proto-trans", transLabels, transValues,
+		func(x model.Interaction) string { return string(x.Transition) },
+		func(x *model.Interaction, v string) { x.Transition = model.TransitionKind(v) })
+	return interactionRow(trigger, remove, action, destination, animation)
 }
 
 func (p *PrototypeTab) content() giode.Element {
 	sel := p.s.Editor.SelectedNodes()
 	if len(sel) == 0 {
-		return widgets.Empty("Select a layer to add interactions: what a click, hover or delay does in a prototype.")
+		return p.noSelection()
 	}
 	var rows []giode.Element
 	for i := range sel[0].Interactions {
 		rows = append(rows, p.row(i))
 	}
-	if len(rows) == 0 {
-		rows = append(rows, giode.Text("No interactions yet.", theme.Subtle))
-	}
-	return widgets.Section("Interactions", []giode.Element{p.flow, p.add}, rows...)
+	return p.interactionList(rows)
 }
 
 // Layout draws the tab.
 func (p *PrototypeTab) Layout(gtx giode.Context) giode.Dimensions { return p.scroll.Layout(gtx) }
 
-func joinKeys(i int, values []string) string {
-	s := string(rune('0' + i%10))
-	for _, v := range values {
-		s += "|" + v
+// Each selector captures its row index and options at creation. Renaming a
+// destination must refresh its label even when the underlying ID is unchanged.
+func interactionKey(index int, labels, values []string) string {
+	var key strings.Builder
+	key.WriteString(strconv.Itoa(index))
+	for i, value := range values {
+		key.WriteString(strconv.Quote(value))
+		key.WriteString(strconv.Quote(labels[i]))
 	}
-	return s
+	return key.String()
 }

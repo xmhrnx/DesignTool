@@ -1,0 +1,11 @@
+package widgets
+
+import (
+	"designtool/ui/theme"
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+)
+
+func newTextInput(placeholder string) *input.Input {
+	return <giode.Input.Text props={placeholder, theme.Field} />
+}

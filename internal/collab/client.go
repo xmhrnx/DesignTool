@@ -1,15 +1,10 @@
 package collab
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -18,7 +13,6 @@ import (
 	"designtool/internal/activity"
 	"designtool/internal/editor"
 	"designtool/internal/fileio"
-	"designtool/internal/geom"
 	"designtool/internal/team"
 )
 
@@ -48,22 +42,24 @@ type ClientOptions struct {
 
 // Client is this app joined to someone else's session.
 type Client struct {
-	opts   ClientOptions
-	base   *url.URL
-	ed     *editor.Editor
-	rec    *activity.Recorder
-	Team   *team.Registry
-	me     team.Participant
-	seq    atomic.Uint64
-	http   *http.Client
-	stream *http.Client
-	queue  chan editor.Change
-	ctx    context.Context
-	cancel context.CancelFunc
-	presMu sync.Mutex
-	pres   *team.Participant
-	presCh chan struct{}
-	joined atomic.Bool
+	opts       ClientOptions
+	base       *url.URL
+	ed         *editor.Editor
+	rec        *activity.Recorder
+	Team       *team.Registry
+	seq        atomic.Uint64
+	http       *http.Client
+	stream     *http.Client
+	queue      chan editor.Change
+	ctx        context.Context
+	cancel     context.CancelFunc
+	unregister func()
+	mu         sync.Mutex // identity and presence
+	me         team.Participant
+	pres       team.Participant
+	dirty      bool
+	joined     bool
+	started    bool
 }
 
 // NewClient prepares a client for ed; Join connects it.
@@ -83,13 +79,17 @@ func NewClient(ed *editor.Editor, rec *activity.Recorder, opts ClientOptions) (*
 	}
 	c := &Client{opts: opts, base: u, ed: ed, rec: rec, Team: reg,
 		http: &http.Client{Timeout: 60 * time.Second}, stream: &http.Client{},
-		queue: make(chan editor.Change, 1024), ctx: ctx, cancel: cancel, presCh: make(chan struct{}, 1)}
-	ed.OnCommit(c.send)
+		queue: make(chan editor.Change, 1024), ctx: ctx, cancel: cancel}
+	c.unregister = ed.OnCommit(c.send)
 	return c, nil
 }
 
 // Me is this client's participant.
-func (c *Client) Me() team.Participant { return c.me }
+func (c *Client) Me() team.Participant {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.me.Clone()
+}
 
 // MCPURL is where agents of this session connect.
 func (c *Client) MCPURL() string { return c.base.String() + "/mcp" }
@@ -100,49 +100,23 @@ func (c *Client) status(s Status, err error) {
 	}
 }
 
-// request sends one authorized request.
-func (c *Client) request(ctx context.Context, method, path string, body any, out any) error {
-	var rd io.Reader
-	if body != nil {
-		data, err := json.Marshal(body)
-		if err != nil {
-			return err
-		}
-		rd = bytes.NewReader(data)
-	}
-	req, err := http.NewRequestWithContext(ctx, method, c.base.String()+path, rd)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Authorization", "Bearer "+c.opts.Token)
-	req.Header.Set("Content-Type", "application/json")
-	if c.me.ID != "" {
-		req.Header.Set("X-Participant", c.me.ID)
-	}
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode >= 300 {
-		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return fmt.Errorf("%s: %s", resp.Status, strings.TrimSpace(string(msg)))
-	}
-	if out != nil {
-		return json.NewDecoder(resp.Body).Decode(out)
-	}
-	return nil
-}
-
 // Join connects, loads the shared document into the editor and starts
 // following the session.
 func (c *Client) Join() error {
+	c.mu.Lock()
+	if c.started {
+		c.mu.Unlock()
+		return fmt.Errorf("session client already started")
+	}
+	c.started = true
+	c.mu.Unlock()
 	c.status(Connecting, nil)
 	if err := c.load(); err != nil {
+		c.unregister()
+		c.cancel()
 		c.status(Disconnected, err)
 		return err
 	}
-	c.joined.Store(true)
 	go c.follow()
 	go c.sender()
 	go c.presenceLoop()
@@ -151,6 +125,9 @@ func (c *Client) Join() error {
 
 // load fetches the document and swaps it in.
 func (c *Client) load() error {
+	if c.opts.Post == nil {
+		return fmt.Errorf("join session: missing editor dispatcher")
+	}
 	var resp joinResponse
 	ctx, cancel := context.WithTimeout(c.ctx, 30*time.Second)
 	defer cancel()
@@ -161,185 +138,46 @@ func (c *Client) load() error {
 	if err != nil {
 		return err
 	}
-	c.me = resp.Participant
-	c.seq.Store(resp.Seq)
+	if len(resp.Participant.ID) < 4 {
+		return fmt.Errorf("join session: invalid participant ID")
+	}
 	done := make(chan struct{})
 	c.opts.Post(func() {
+		defer close(done)
+		c.mu.Lock()
+		if c.ctx.Err() != nil {
+			c.mu.Unlock()
+			return
+		}
+		c.me = resp.Participant
+		c.pres = c.me
+		c.dirty = false
+		c.joined = true
+		c.mu.Unlock()
+		c.seq.Store(resp.Seq)
 		c.ed.Replace(doc, "")
-		c.ed.Doc.SetIDTag(c.me.ID[:4])
-		c.ed.SetMe(c.me.Author())
-		close(done)
+		c.ed.Doc.SetIDTag(resp.Participant.ID[:4])
+		c.ed.SetMe(resp.Participant.Author())
 	})
 	select {
 	case <-done:
 	case <-c.ctx.Done():
-		return c.ctx.Err()
 	}
-	return nil
-}
-
-// send queues a local change for the server, in order.
-func (c *Client) send(ch editor.Change) {
-	if !c.joined.Load() {
-		return
-	}
-	ch.Origin = c.me.ID
-	select {
-	case c.queue <- ch:
-	default:
-		c.status(Reconnecting, errors.New("too many unsent changes"))
-	}
-}
-
-// sender posts queued changes one by one, retrying until they land.
-func (c *Client) sender() {
-	for {
-		select {
-		case <-c.ctx.Done():
-			return
-		case ch := <-c.queue:
-			for backoff := 500 * time.Millisecond; ; backoff = min(backoff*2, 10*time.Second) {
-				err := c.request(c.ctx, http.MethodPost, "/v1/changes", ch, &changeResponse{})
-				if err == nil || c.ctx.Err() != nil {
-					break
-				}
-				c.status(Reconnecting, err)
-				select {
-				case <-time.After(backoff):
-				case <-c.ctx.Done():
-					return
-				}
-			}
-		}
-	}
-}
-
-// follow reads the event stream, reconnecting after errors.
-func (c *Client) follow() {
-	for backoff := time.Second; c.ctx.Err() == nil; {
-		err := c.stream1()
-		if c.ctx.Err() != nil {
-			return
-		}
-		if errors.Is(err, errReset) {
-			if lerr := c.load(); lerr != nil {
-				err = lerr
-			} else {
-				continue
-			}
-		}
-		c.status(Reconnecting, err)
-		select {
-		case <-time.After(backoff):
-		case <-c.ctx.Done():
-			return
-		}
-		backoff = min(backoff*2, 15*time.Second)
-	}
-}
-
-var errReset = errors.New("session reset")
-
-// stream1 reads one connection of the event stream.
-func (c *Client) stream1() error {
-	q := url.Values{"since": {strconv.FormatUint(c.seq.Load(), 10)}, "token": {c.opts.Token}}
-	req, err := http.NewRequestWithContext(c.ctx, http.MethodGet, c.base.String()+"/v1/events?"+q.Encode(), nil)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Authorization", "Bearer "+c.opts.Token)
-	resp, err := c.stream.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("event stream: %s", resp.Status)
-	}
-	c.status(Connected, nil)
-	return readEvents(resp.Body, c.handle)
-}
-
-// handle applies one event.
-func (c *Client) handle(ev sseEvent) error {
-	switch ev.kind {
-	case EventChange:
-		var ch editor.Change
-		if err := json.Unmarshal(ev.data, &ch); err != nil {
-			return err
-		}
-		c.seq.Store(ch.Seq)
-		c.opts.Post(func() {
-			_ = c.ed.ApplyRemote(ch)
-			if ch.Origin != c.me.ID {
-				c.rec.Record(ch)
-			}
-		})
-	case EventPresence:
-		var p presenceEvent
-		if err := json.Unmarshal(ev.data, &p); err != nil {
-			return err
-		}
-		c.Team.Replace(p.Participants)
-	case EventReset:
-		return errReset
-	}
-	return nil
-}
-
-// SetPresence updates where this participant is; it's sent at most ten
-// times a second.
-func (c *Client) SetPresence(page string, cursor *geom.Vec, selection []string) {
-	c.presMu.Lock()
-	p := c.me
-	p.Page, p.Cursor, p.Selection = page, cursor, selection
-	c.pres = &p
-	c.presMu.Unlock()
-	select {
-	case c.presCh <- struct{}{}:
-	default:
-	}
-}
-
-func (c *Client) presenceLoop() {
-	tick := time.NewTicker(100 * time.Millisecond)
-	defer tick.Stop()
-	heartbeat := time.NewTicker(10 * time.Second)
-	defer heartbeat.Stop()
-	for {
-		select {
-		case <-c.ctx.Done():
-			return
-		case <-heartbeat.C:
-		case <-tick.C:
-			c.presMu.Lock()
-			pending := c.pres != nil
-			c.presMu.Unlock()
-			if !pending {
-				continue
-			}
-		}
-		c.presMu.Lock()
-		p := c.pres
-		c.pres = nil
-		c.presMu.Unlock()
-		if p == nil {
-			cur := c.me
-			p = &cur
-		}
-		if err := c.request(c.ctx, http.MethodPost, "/v1/presence", p, nil); err != nil && strings.Contains(err.Error(), "410") {
-			c.status(Reconnecting, err)
-		}
-	}
+	return c.ctx.Err()
 }
 
 // Leave disconnects. The editor keeps the document as a local copy.
 func (c *Client) Leave() {
-	if c.joined.Swap(false) {
+	c.cancel()
+	c.unregister()
+	c.mu.Lock()
+	joined := c.joined
+	c.joined = false
+	c.mu.Unlock()
+	if joined {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		_ = c.request(ctx, http.MethodPost, "/v1/leave", nil, nil)
 		cancel()
 	}
-	c.cancel()
 	c.status(Disconnected, nil)
 }

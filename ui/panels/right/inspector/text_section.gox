@@ -1,0 +1,37 @@
+package inspector
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/segmented"
+
+	"designtool/ui/widgets"
+)
+
+func alignmentPicker() *segmented.Control {
+	return <Input.Segmented props={"Left", "Center", "Right", "Justify"} styles={{Width: "fill", FontSize: 11}} />
+}
+
+func resizePicker() *segmented.Control {
+	return <Input.Segmented props={"Hug", "Wrap", "Fixed"} styles={{Width: "fill", FontSize: 11}} />
+}
+
+func (t *textSection) view() giode.Element {
+	return <widgets.Section title="Text" actions={nil}>
+		       {t.style.view()}
+		       {t.family}
+		       <widgets.Grid2>
+			       {t.weight}
+			       {t.size}
+		       </widgets.Grid2>
+		       <widgets.Grid2>
+			       {t.line}
+			       {t.spacing}
+		       </widgets.Grid2>
+		       {t.align}
+		       <widgets.Grid2>
+			       {t.deco}
+			       {t.tcase}
+		       </widgets.Grid2>
+		       {t.resize}
+	       </widgets.Section>
+}

@@ -1,0 +1,39 @@
+package shell
+
+import "github.com/xmhrnx/giode/v2"
+
+func (t *TopBar) titleBar() *giode.TitleBarElement {
+	return <TitleBar props={t.s.App, ""} style={{Background: "theme.chrome", BorderWidth: 1, BorderColor: "theme.border"}} variant={frameVariant()} nativeButtons={}>
+		       <leading>
+			       {t.menus}
+			       <Box style={{Width: 1, Height: 18, Background: "theme.divider"}} />
+			       {t.tools}
+		       </leading>
+		       <trailing>
+			       {t.name}
+			       <Raw props={t.dirtyIndicator} />
+			       <Raw props={t.participants} />
+			       {t.ai}
+			       {t.zoom}
+			       {t.export}
+			       {t.share}
+		       </trailing>
+	       </TitleBar>
+}
+
+func aiBadge(addr string) giode.Element {
+	return <visible if={addr != ""}>
+		       <Tooltip props={<Row style={{Gap: 4, Align: "center", Padding: 6, BorderRadius: 12}}>
+			                       <Icon style={{Width: 15, Height: 15, Color: "theme.muted"}}>robot</Icon>
+			                       <Box style={{Width: 6, Height: 6, BorderRadius: 3, Background: "theme.success"}} />
+		                       </Row>, "AI agents can edit this file over MCP at http://"+addr+"/mcp"} />
+	       </visible>
+}
+
+func dirtyDot(dirty bool) giode.Element {
+	return <Box style={{Width: 6}}>
+		       <visible if={dirty}>
+			       <Tooltip props={<Box style={{Width: 6, Height: 6, BorderRadius: 3, Background: "theme.muted"}} />, "Unsaved changes"} />
+		       </visible>
+	       </Box>
+}

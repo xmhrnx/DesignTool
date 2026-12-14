@@ -2,8 +2,7 @@
 package widgets
 
 import (
-	"github.com/xmhrnx/giode"
-	"github.com/xmhrnx/giode/ui/styles/properties"
+	"github.com/xmhrnx/giode/v2"
 )
 
 // IconButton is a square, borderless button showing an icon, with a
@@ -21,12 +20,12 @@ type IconButton struct {
 // tooltip and accessible name.
 func NewIconButton(icon, label string, onClick func()) *IconButton {
 	b := &IconButton{icon: icon, size: 28, onClick: onClick}
-	b.press = giode.Pressable(b.content).Label(label).OnClick(func(giode.ClickEvent) {
+	b.press = newIconButtonPressable(b).Label(label).OnClick(func(giode.ClickEvent) {
 		if b.onClick != nil {
 			b.onClick()
 		}
 	})
-	b.tip = giode.Tooltip(b.press, label)
+	b.tip = newIconButtonTooltip(b, label)
 	return b
 }
 
@@ -57,9 +56,7 @@ func (b *IconButton) content(s giode.PressState) giode.Element {
 		bg = "theme.hover"
 	}
 	icon := b.size * 4 / 7
-	return giode.Box(giode.Styles{Width: properties.Width(b.size), Height: properties.Height(b.size), BorderRadius: 6, Background: bg,
-		Align: giode.AlignCenter, Justify: giode.JustifyCenter},
-		giode.Icon(b.icon, giode.Styles{Width: properties.Width(icon), Height: properties.Height(icon), Color: fg}))
+	return b.contentView(bg, icon, fg)
 }
 
 // Layout draws the button.

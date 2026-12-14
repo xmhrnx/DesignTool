@@ -31,7 +31,7 @@ func Open(path string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+
 	if importer.Detect(path, head) == importer.KindDtool {
 		// Native files are decoded as they're read, never held whole.
 		d, err := fileio.Load(path)
@@ -44,7 +44,19 @@ func Open(path string) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
+	return OpenData(path, data)
+}
+
+// OpenData decodes a file picker result with no local path.
+func OpenData(path string, data []byte) (*Result, error) {
+	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 	switch importer.Detect(path, data) {
+	case importer.KindDtool:
+		d, err := fileio.Decode(data)
+		if err != nil {
+			return nil, err
+		}
+		return &Result{Doc: d, Native: true}, nil
 	case importer.KindFigma:
 		r, err := figma.Import(data)
 		if err != nil {

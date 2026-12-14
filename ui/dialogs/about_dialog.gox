@@ -1,0 +1,19 @@
+package dialogs
+
+import (
+	"github.com/xmhrnx/giode/v2"
+)
+
+func (d *About) content() giode.Element {
+	return <Stack style={{Width: 380, Gap: 12, Align: "center"}}>
+		       <Row style={{Width: "fill", Justify: "end"}}>
+			       {d.close}
+		       </Row>
+		       <IconImage props={d.logo} style={{Width: 96, Height: 96}} />
+		       <Text style={{Color: "theme.text", FontSize: 20, FontWeight: "bold"}}>Design Tool</Text>
+		       <Text style={{Color: "theme.muted", FontSize: 12}}>Version 0.1 · built with Giode</Text>
+		       <Box style={{Padding: "4 8"}}>
+			       <note>{d.agentHelp()}</note>
+		       </Box>
+	       </Stack>
+}

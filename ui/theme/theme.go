@@ -2,7 +2,7 @@
 // style values the panels use.
 package theme
 
-import "github.com/xmhrnx/giode"
+import "github.com/xmhrnx/giode/v2"
 
 // Accent is the selection and focus color, the same in both modes.
 const Accent = "#5546ff"
