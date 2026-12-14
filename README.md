@@ -39,6 +39,13 @@ Use the Giode CLI for builds and tests. It translates the `.gox` views through a
 Go compiler overlay. Plain `go run` and `go test` skip those views. Use `giode dev` for live reload.
 Ctrl/⌘+scroll zooms everywhere. Giode also enables trackpad pinches on macOS and Linux.
 
+## Desktop releases
+
+Push a version tag such as `v1.0.2` to run the [desktop release workflow](.github/workflows/release.yml).
+It tests the tagged commit and builds Linux x86-64 DEB and RPM packages, a Windows x64
+installer and a universal macOS DMG. The packages are unsigned. After both jobs succeed,
+the workflow creates the GitHub release or updates its matching assets on a rerun.
+
 ## Working together
 
 **Share** (top bar) hosts the open file: other people join with the address and token it shows

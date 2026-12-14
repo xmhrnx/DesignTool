@@ -11,7 +11,7 @@ func (d *About) content() giode.Element {
 		       </Row>
 		       <IconImage props={d.logo} style={{Width: 96, Height: 96}} />
 		       <Text style={{Color: "theme.text", FontSize: 20, FontWeight: "bold"}}>Design Tool</Text>
-		       <Text style={{Color: "theme.muted", FontSize: 12}}>Version 0.1 · built with Giode</Text>
+		       <Text style={{Color: "theme.muted", FontSize: 12}}>Version {giode.AppVersion} · built with Giode</Text>
 		       <Box style={{Padding: "4 8"}}>
 			       <note>{d.agentHelp()}</note>
 		       </Box>

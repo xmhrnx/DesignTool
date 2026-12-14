@@ -1,0 +1,78 @@
+name: Desktop release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      GIODE_VERSION: ${{ github.ref_name }}
+      GIODE_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Install Gio headers and NSIS
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc pkg-config libwayland-dev libx11-dev libx11-xcb-dev \
+            libxkbcommon-x11-dev libgles-dev libegl-dev libffi-dev libxcursor-dev libvulkan-dev nsis
+      - name: Install the project's Giode CLI
+        run: |
+          version=$(go list -m -f '{{.Version}}' github.com/xmhrnx/giode/v2)
+          go install "github.com/xmhrnx/giode/v2/cli/cmd/giode@$version"
+      - name: Test and package Linux and Windows
+        if: runner.os == 'Linux'
+        run: |
+          giode test -vet=all ./...
+          giode build deb rpm
+          giode build -arch amd64 windows-installer
+          mkdir packages
+          cp dist/linux/*.deb dist/linux/*.rpm dist/windows/*-setup.exe packages/
+      - name: Package universal macOS app
+        if: runner.os == 'macOS'
+        run: |
+          giode build dmg
+          mkdir packages
+          cp dist/macos/*.dmg packages/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: packages/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: packages
+      - name: Attach packages to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null; then
+            gh release upload "$TAG" packages/* --clobber
+          else
+            gh release create "$TAG" --verify-tag --generate-notes packages/*
+          fi
