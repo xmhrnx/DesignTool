@@ -65,7 +65,7 @@ func (d *Export) nodes() []*model.Node {
 
 func (d *Export) content() giode.Element {
 	what := "the whole page"
-	if n := len(d.s.Editor.Selection()); n > 0 {
+	if n := d.s.Editor.SelectionCount(); n > 0 {
 		what = fmt.Sprintf("%d selected layer(s)", n)
 	}
 	label := "Export…"

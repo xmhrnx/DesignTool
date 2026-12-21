@@ -1,0 +1,38 @@
+package left
+
+import (
+	"github.com/xmhrnx/giode/v2"
+	"github.com/xmhrnx/giode/v2/ui/components/input"
+
+	"designtool/ui/theme"
+	"designtool/ui/widgets"
+)
+
+func newLayerQuery() *input.Input {
+	return <giode.Input.Text placeholder="Find by name or text" label="Find layers" style={theme.Field} />
+}
+
+func (f *layerSearch) newResults() *giode.VirtualListElement {
+	return <virtualList count={f.count} itemHeight={44} item={f.result} style={{ScrollBar: giode.ScrollBar{AutoHide: true, Width: 6}}} />
+}
+
+func (f *layerSearch) view(count string) giode.Element {
+	return <Stack style={{Width: "fill", Height: "fill"}}>
+		       <Stack style={{Width: "fill", Padding: "8 4", Gap: 6}}>
+			       <Row style={{Width: "fill", Gap: 4, Align: "center", Wrap: "nowrap"}}>
+				       <Box style={{FlexGrow: 1, Width: "fill"}}>{f.field}</Box>
+				       {f.closeButton}
+			       </Row>
+			       <Row style={{Width: "fill", Gap: 8, Align: "center", Wrap: "nowrap"}}>
+				       <Box style={{FlexGrow: 1, Width: "fill"}}>{f.filter}</Box>
+				       <Text style={theme.Subtle}>{count}</Text>
+			       </Row>
+		       </Stack>
+		       <Box style={{Width: "fill", FlexGrow: 1}}>
+			       <visible if={f.count() > 0}>{f.list}</visible>
+			       <visible if={f.count() == 0}>
+				       <widgets.Empty props="No matching layers on this page." />
+			       </visible>
+		       </Box>
+	       </Stack>
+}

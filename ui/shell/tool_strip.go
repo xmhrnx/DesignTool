@@ -11,7 +11,7 @@ import (
 var toolGroups = [][]string{
 	{"tool.select", "tool.hand"},
 	{"tool.frame", "tool.section"},
-	{"shapes", "tool.pen", "tool.text"},
+	{"shapes", "tool.pen", "tool.text", "tool.eyedropper"},
 	{"tool.sticky", "tool.connector", "tool.comment"},
 	{"insert.component", "insert.autolayout"},
 	{"view.present"},

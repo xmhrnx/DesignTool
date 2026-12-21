@@ -40,3 +40,19 @@ func TestBoundsOfRotated(t *testing.T) {
 		t.Fatalf("bounds = %+v", b)
 	}
 }
+
+func TestAxisAlignedBoundsAndAppend(t *testing.T) {
+	m := Translate(8, 10).Mul(Scale(-2, 3))
+	if b := m.BoundsOf(R(1, 2, 4, 6)); b != R(-2, 16, 8, 18) {
+		t.Fatalf("reflected box = %v", b)
+	}
+	p, err := ParsePath("M1 2C1 0 2 3 5 8Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := p[0]
+	out := p.AppendTransform(Path{start}, m)
+	if len(out) != 4 || out[0] != start || out[2].End() != (Vec{-2, 34}) || p[0] != start {
+		t.Fatalf("bad transformed path %v", out)
+	}
+}

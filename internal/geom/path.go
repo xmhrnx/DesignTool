@@ -1,6 +1,7 @@
 package geom
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -65,14 +66,21 @@ func (p Path) Bounds() Rect {
 
 // Transform returns the path with every point transformed.
 func (p Path) Transform(m Affine) Path {
-	out := make(Path, len(p))
+	return p.AppendTransform(nil, m)
+}
+
+// AppendTransform adds a transformed copy of p directly to a shared buffer.
+func (p Path) AppendTransform(dst Path, m Affine) Path {
+	start := len(dst)
+	dst = slices.Grow(dst, len(p))[:start+len(p)]
+	out := dst[start:]
 	for i, s := range p {
 		out[i] = s
 		for j := range s.Pts {
 			out[i].Pts[j] = m.Apply(s.Pts[j])
 		}
 	}
-	return out
+	return dst
 }
 
 // String writes the path as SVG path data with absolute commands.

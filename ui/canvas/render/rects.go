@@ -10,22 +10,19 @@ import (
 // an axis-aligned transform needs neither, so plain rectangles, frame
 // clips and their straight strokes are drawn as rectangle clips.
 
-// isRectShape reports whether n's outline is its plain box.
-func isRectShape(n *model.Node) bool {
-	switch n.Type {
-	case model.TypeRectangle, model.TypeFrame, model.TypeComponent, model.TypeInstance,
-		model.TypeSection, model.TypeComponentSet:
-	default:
+// squareBox reports whether the layer is rectangular at this zoom.
+func squareBox(n *model.Node, scale float64) bool {
+	if !boxLike(n) {
 		return false
 	}
-	return n.Radii() == [4]float64{}
+	r := maxRadius(n)
+	return r == 0 || (scale > 0 && r*scale < 1)
 }
 
 // rectStrokeBands are the four sides of a rectangle's stroke, without
 // overlaps, or nil when the stroke isn't a plain rectangle's.
 func rectStrokeBands(n *model.Node, w, scale float64) []geom.Rect {
-	square := isRectShape(n) || (scale > 0 && boxLike(n) && maxRadius(n)*scale < 1)
-	if !square || len(n.Stroke.Dashes) > 0 || w <= 0 {
+	if !squareBox(n, scale) || len(n.Stroke.Dashes) > 0 || w <= 0 {
 		return nil
 	}
 	o := geom.Rect{W: n.W, H: n.H}

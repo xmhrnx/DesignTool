@@ -1,16 +1,30 @@
 package paint
 
-import "sync"
+import (
+	"container/list"
+	"sync"
+)
 
-// maxCached bounds the number of decoded images kept in memory.
-const maxCached = 64
+const (
+	maxCached       = 64
+	maxTextureBytes = 32 << 20
+)
 
-// ImageCache keeps decoded textures by image reference. Image references
-// are content hashes, so one cache can serve every document. It is safe
-// for concurrent use.
+// ImageCache keeps decoded textures by content hash. Only one caller
+// decodes each missing image, while unrelated images can load in parallel.
 type ImageCache struct {
-	mu   sync.Mutex
-	byID map[string]*Texture
+	mu     sync.Mutex
+	byID   map[string]*cacheEntry
+	recent list.List
+	bytes  int
+}
+
+type cacheEntry struct {
+	ref     string
+	texture *Texture
+	err     error
+	ready   chan struct{}
+	elem    *list.Element
 }
 
 // DefaultCache is the process-wide texture cache used by the renderer.
@@ -19,20 +33,37 @@ var DefaultCache = &ImageCache{}
 // Get returns the texture for ref, decoding data on first use.
 func (c *ImageCache) Get(ref string, data []byte) (*Texture, error) {
 	c.mu.Lock()
-	t, ok := c.byID[ref]
+	if e := c.byID[ref]; e != nil {
+		if e.elem != nil {
+			c.recent.MoveToFront(e.elem)
+			c.mu.Unlock()
+		} else {
+			c.mu.Unlock()
+			<-e.ready
+		}
+		return e.texture, e.err
+	}
+	if c.byID == nil {
+		c.byID = make(map[string]*cacheEntry)
+	}
+	e := &cacheEntry{ref: ref, ready: make(chan struct{})}
+	c.byID[ref] = e
 	c.mu.Unlock()
-	if ok {
-		return t, nil
-	}
-	t, err := DecodeTexture(data)
-	if err != nil {
-		return nil, err
-	}
+
+	e.texture, e.err = DecodeTexture(data)
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.byID == nil || len(c.byID) >= maxCached {
-		c.byID = make(map[string]*Texture)
+	defer close(e.ready)
+	if e.err != nil || len(e.texture.Img.Pix) > maxTextureBytes {
+		delete(c.byID, ref)
+		return e.texture, e.err
 	}
-	c.byID[ref] = t
-	return t, nil
+	e.elem = c.recent.PushFront(e)
+	c.bytes += len(e.texture.Img.Pix)
+	for c.recent.Len() > maxCached || c.bytes > maxTextureBytes {
+		old := c.recent.Remove(c.recent.Back()).(*cacheEntry)
+		c.bytes -= len(old.texture.Img.Pix)
+		delete(c.byID, old.ref)
+	}
+	return e.texture, nil
 }

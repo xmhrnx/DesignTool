@@ -18,6 +18,7 @@ type painter struct {
 	ops      *op.Ops
 	doc      *model.Document
 	images   *imageCache
+	refs     []*cachedImage
 	hairline float64 // outline mode: stroke width in document units
 
 	// What the recording is for, so it leaves out what can't be seen.
@@ -144,7 +145,7 @@ func lerpColor(a, b model.Color, t float64) model.Color {
 
 // image paints an image fill scaled to the box.
 func (pt *painter) image(p model.Paint, w, h, a float64) {
-	img, size, ok := pt.images.get(p.ImageRef, pt.doc.Images[p.ImageRef])
+	img, size, ok := pt.imageOp(p.ImageRef)
 	if !ok || size.X == 0 || size.Y == 0 {
 		paint.ColorOp{Color: nrgba(model.MustColor("#d0d0d0"), a)}.Add(pt.ops)
 		paint.PaintOp{}.Add(pt.ops)

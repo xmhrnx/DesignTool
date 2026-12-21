@@ -14,7 +14,8 @@ func (e *Editor) Copy() ([]byte, error) {
 	if len(sel) == 0 {
 		return nil, fmt.Errorf("nothing selected")
 	}
-	e.clipboard = e.clipboard[:0]
+	// A smaller copy must release all previously copied subtrees.
+	e.clipboard = make([]*model.Node, 0, len(sel))
 	for _, n := range sel {
 		c := n.Clone()
 		// Keep the page position so pasting elsewhere lands in place.

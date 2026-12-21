@@ -25,6 +25,11 @@ func DecodeTexture(data []byte) (*Texture, error) {
 	if b.Empty() {
 		return nil, fmt.Errorf("decode image: empty image")
 	}
+	// Opaque PNGs already decode to the premultiplied, origin-based
+	// format the sampler needs. Reuse their pixels instead of copying.
+	if rgba, ok := src.(*image.RGBA); ok && b.Min == (image.Point{}) {
+		return &Texture{Img: rgba}, nil
+	}
 	dst := image.NewRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
 	draw.Draw(dst, dst.Bounds(), src, b.Min, draw.Src)
 	return &Texture{Img: dst}, nil

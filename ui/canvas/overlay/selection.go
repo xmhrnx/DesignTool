@@ -30,7 +30,11 @@ func selection(c *Context) {
 	if len(sel) == 0 {
 		return
 	}
+	vis := c.View.Visible().Inset(float64(c.Px) / c.View.Scale())
 	for _, n := range sel {
+		if len(sel) > 1 && !vis.Intersects(n.WorldBounds()) {
+			continue
+		}
 		col := accent
 		if isComponentish(n) {
 			col = compColor

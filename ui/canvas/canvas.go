@@ -26,15 +26,16 @@ import (
 
 // Canvas is the design canvas element. Create it once.
 type Canvas struct {
-	ed       *editor.Editor
-	vp       *viewport.Viewport
-	scene    *render.Scene
-	kind     tools.Kind
-	tool     tools.Tool
-	feedback tools.Feedback
-	scope    *model.Node
-	text     *textEditor
-	onTool   func(tools.Kind)
+	ed            *editor.Editor
+	vp            *viewport.Viewport
+	scene         *render.Scene
+	kind          tools.Kind
+	tool          tools.Tool
+	feedback      tools.Feedback
+	scope         *model.Node
+	text          *textEditor
+	onTool        func(tools.Kind)
+	onColorPicked func(hex string, applied bool, err error)
 
 	placed    bool
 	pageShown string

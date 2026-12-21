@@ -27,6 +27,7 @@ type Context struct {
 	View     *viewport.Viewport
 	Feedback *tools.Feedback
 	Text     *render.TextEngine
+	Visible  []*model.Node // top-level layers intersecting the viewport
 	Scope    *model.Node
 	Editing  *model.Node
 	Dark     bool

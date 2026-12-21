@@ -30,7 +30,7 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 - [x] Pixel grid from 800 % up
 - [x] Snapping to the edges and centers of siblings and the parent, with guides; whole-pixel positions
 - [x] Frame names above top-level frames, sections and components
-- [x] Rendering: each top-level frame is recorded once and replayed until it changes; panning and zooming re-tessellate nothing; off-screen frames are culled (6,300 layers: about 3–4 ms of CPU per frame)
+- [x] Viewport culling and cached layer recordings, with [large-document benchmarks](DESIGN_REVIEW.md#stress-results)
 - [x] Hit testing that follows rotation, flips, clipping, locked and hidden layers
 - [x] Guides dragged out of the rulers; layers snap to them
 - [x] Outline view mode (Ctrl/⌘+Alt+O)
@@ -45,6 +45,7 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 - [x] Letter spacing, drawn on the canvas and exported
 - [x] Images as image fills (fill, fit, crop, tile, stretch), from file import, paste or drag and drop
 - [x] Layers panel: virtualized tree, rename (double click), show/hide, lock, select, reveal the canvas selection
+- [x] Find layers (Ctrl/⌘+F) searches names and text on the current page, filters by type and reveals nested results
 - [x] Reordering and reparenting on the canvas (drag into frames, auto-layout reordering), with the Arrange commands, and by drag and drop in the layers tree
 - [x] Copy, cut, paste (layers travel as JSON on the system clipboard; pasted SVG markup imports), duplicate, delete
 - [x] Bring forward / backward / to front / to back
@@ -66,7 +67,8 @@ Legend: **[x]** working · **[~]** partial (see note) · **[ ]** planned
 - [x] Color picker (saturation/brightness, hue, presets), hex and opacity fields
 - [x] Shared fill, text and effect styles: create and apply from the inspector or the Assets tab (and the AI tools); edits update every layer using them
 - [x] Document colors in the color picker
-- [ ] Eyedropper
+- [x] Eyedropper (I) samples a rendered color for fills or open-path strokes and copies hex when nothing is selected
+- [x] Copy style (Ctrl/⌘+Shift+C) and paste style (Ctrl/⌘+Shift+V) across multiple layers in one undo step
 
 ## 5. Auto layout and constraints
 - [x] Auto layout: vertical or horizontal, gap, padding, main- and cross-axis alignment, space between, wrap (rows)

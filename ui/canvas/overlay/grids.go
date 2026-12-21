@@ -35,7 +35,7 @@ func pixelGrid(c *Context) {
 // layoutGrids draws the column, row and square grids of frames.
 func layoutGrids(c *Context) {
 	vis := c.View.Visible()
-	for _, n := range c.Editor.Page().Children {
+	for _, n := range c.Visible {
 		if n.Hidden || !n.WorldBounds().Intersects(vis) {
 			continue
 		}

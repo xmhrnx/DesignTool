@@ -40,7 +40,7 @@ func (c *Canvas) Escape() {
 	case c.scope != nil:
 		c.ed.Select(c.scope.ID)
 		c.scope = nil
-	case len(c.ed.Selection()) > 0:
+	case c.ed.SelectionCount() > 0:
 		sel := c.ed.SelectedNodes()
 		if p := sel[0].Parent(); p != nil && len(sel) == 1 && p.Parent() != nil {
 			c.ed.Select(p.ID)

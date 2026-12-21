@@ -36,7 +36,7 @@ func New(ed *editor.Editor) *Session {
 	s.Collab = &Collab{s: s}
 	s.Team.OnChange(s.invalidate)
 	s.Toaster = newToaster()
-	ed.OnChange(func() { s.Rev.Set(ed.Doc.Rev() + uint64(len(ed.Selection()))<<48) })
+	ed.OnChange(func() { s.Rev.Set(ed.Doc.Rev() + uint64(ed.SelectionCount())<<48) })
 	return s
 }
 

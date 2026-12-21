@@ -32,6 +32,7 @@ type Host interface {
 	ShowPalette()
 	ShowShortcuts()
 	ShowAbout()
+	FindLayers()
 	ToggleLeftPanel()
 	ToggleRightPanel()
 	CopyToSystem(data []byte)
@@ -122,9 +123,9 @@ func (r *Registry) Shortcuts() {
 }
 
 // hasSelection is an Enabled check.
-func (r *Registry) hasSelection() bool { return len(r.s.Editor.Selection()) > 0 }
+func (r *Registry) hasSelection() bool { return r.s.Editor.SelectionCount() > 0 }
 
-func (r *Registry) hasMany() bool { return len(r.s.Editor.Selection()) > 1 }
+func (r *Registry) hasMany() bool { return r.s.Editor.SelectionCount() > 1 }
 
 // OpenRecent opens a recent file through the host.
 func (r *Registry) OpenRecent(path string) { r.h.OpenRecent(path) }

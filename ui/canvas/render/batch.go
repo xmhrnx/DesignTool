@@ -18,9 +18,10 @@ import (
 
 // batch is the merged path waiting to be filled.
 type batch struct {
-	color color.NRGBA
-	path  geom.Path
-	boxes []geom.Rect
+	color  color.NRGBA
+	path   geom.Path
+	boxes  []geom.Rect
+	blocks []geom.Rect
 }
 
 // maxBatch caps how many shapes one path holds.
@@ -40,11 +41,12 @@ func (pt *painter) batched(n *model.Node) bool {
 	m := pt.cur()
 	box := m.BoundsOf(geom.Rect{W: n.W, H: n.H})
 	b := &pt.batch
-	if len(b.boxes) > 0 && (b.color != c || len(b.boxes) >= maxBatch || overlapsAny(box, b.boxes)) {
+	if len(b.boxes) > 0 && (b.color != c || len(b.boxes) >= maxBatch || b.overlaps(box)) {
 		pt.flush()
 	}
 	b.color = c
-	b.path = append(b.path, shape.Transform(m)...)
+	b.path = shape.AppendTransform(b.path, m)
+	b.blocks = addBounds(b.blocks, len(b.boxes), box)
 	b.boxes = append(b.boxes, box)
 	return true
 }
@@ -59,7 +61,7 @@ func (pt *painter) flush() {
 	paint.ColorOp{Color: b.color}.Add(pt.ops)
 	paint.PaintOp{}.Add(pt.ops)
 	st.Pop()
-	b.path, b.boxes = b.path[:0], b.boxes[:0]
+	b.path, b.boxes, b.blocks = b.path[:0], b.boxes[:0], b.blocks[:0]
 }
 
 // plainFill is the color of a leaf shape drawn with one solid fill and
@@ -94,10 +96,16 @@ func plainFill(n *model.Node) (color.NRGBA, bool) {
 	return nrgba(fill.Color, fill.EffectiveOpacity()), true
 }
 
-func overlapsAny(r geom.Rect, list []geom.Rect) bool {
-	for _, o := range list {
-		if r.Intersects(o) {
-			return true
+func (b *batch) overlaps(r geom.Rect) bool {
+	for i, block := range b.blocks {
+		if !block.Intersects(r) {
+			continue
+		}
+		start := i * blockSize
+		for _, box := range b.boxes[start:min(start+blockSize, len(b.boxes))] {
+			if r.Intersects(box) {
+				return true
+			}
 		}
 	}
 	return false

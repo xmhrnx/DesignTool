@@ -1,6 +1,8 @@
 package left
 
 import (
+	"github.com/xmhrnx/giode/v2"
+
 	"designtool/internal/model"
 )
 
@@ -16,20 +18,23 @@ type flatRow struct {
 // flatten lists the visible rows (topmost layer first), following which
 // rows are expanded.
 func (t *LayersTree) flatten() {
+	prev := t.rows
 	t.rows = t.rows[:0]
-	t.index = map[string]int{}
-	var walk func(list []*model.Node, depth int)
-	walk = func(list []*model.Node, depth int) {
-		for i := len(list) - 1; i >= 0; i-- {
-			n := list[i]
-			t.index[n.ID] = len(t.rows)
-			t.rows = append(t.rows, flatRow{n, depth})
-			if len(n.Children) > 0 && t.tree.Expanded(n.ID) {
-				walk(n.Children, depth+1)
+	var walk func(list []giode.TreeNode, depth int)
+	walk = func(list []giode.TreeNode, depth int) {
+		for _, node := range list {
+			n := node.(*layerNode)
+			n.index = len(t.rows)
+			t.rows = append(t.rows, flatRow{n.n, depth})
+			if n.HasChildren() && t.tree.Expanded(n.Key()) {
+				walk(n.Children(), depth+1)
 			}
 		}
 	}
-	walk(t.s.Editor.Page().Children, 0)
+	walk(t.roots(), 0)
+	if len(t.rows) < len(prev) {
+		clear(prev[len(t.rows):])
+	}
 }
 
 // dropAt moves a layer to list slot k: under an expanded container's

@@ -79,6 +79,9 @@ designtool join -name Grace -token TOKEN 192.168.1.20:7700     # the app, joined
 | Navigate | scroll to pan, space+drag or middle drag, Ctrl/⌘+scroll to zoom, Shift+1 fit, Shift+2 selection, Ctrl/⌘+0 100 % |
 | Select | click, Shift+click, drag a marquee, double click to go inside groups or edit text, Ctrl/⌘+click to pick the innermost layer, Esc to go back out |
 | Edit | drag to move (into frames too), Alt+drag duplicates, handles resize (Shift keeps ratio, Alt from center), drag just outside a corner to rotate, arrows nudge |
+| Find layers | Ctrl/⌘+F searches the page by name or text, with a layer type filter. Use ↑/↓ to preview and Enter to reveal. |
+| Match styles | Ctrl/⌘+Shift+C copies one layer’s style. Ctrl/⌘+Shift+V applies it to the selection. |
+| Sample color | I then click to apply a color to selected layers or copy its hex value with no selection. |
 | Structure | Ctrl/⌘+G group, Ctrl/⌘+Alt+G frame, Shift+A auto layout, Ctrl/⌘+Alt+K component, Alt+Shift+U/S/I/X boolean union/subtract/intersect/exclude |
 | Vectors | Enter edits points, Ctrl/⌘+E flattens a shape to a vector |
 | View | Ctrl+⌘+F (macOS) or F11 full screen, Ctrl/⌘+Alt+O outline, Shift+M minimap, Shift+R rulers (drag guides out of them), Ctrl/⌘+Alt+Enter present |
@@ -133,3 +136,5 @@ giode test -race -short ./...
 ```
 
 The full suite checks geometry performance. The race run uses short mode to skip timing checks.
+
+See the [design app comparison and stress tests](docs/DESIGN_REVIEW.md) for benchmark results and reproduction steps.
