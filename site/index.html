@@ -1,341 +1,105 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Design Tool · From wireframe to working prototype.</title>
-    <meta
-      name="description"
-      content="Draw screens, build components and connect a working prototype. Export the design as code."
-    />
-    <link rel="icon" href="icon.png" />
-    <link rel="stylesheet" href="site.css" />
-    <script defer src="demo.js"></script>
-  </head>
-  <body>
-    <nav>
-      <a class="logo" href="#"><img src="icon.png" alt="" />Design Tool</a
-      ><a class="optional" href="#features">Features</a
-      ><a href="#privacy">Privacy</a
-      ><a href="https://github.com/xmhrnx/DesignTool">GitHub</a>
-    </nav>
-    <main>
-      <header>
-        <h1>Draw it. <em>Try it.</em> Ship it.</h1>
-        <p>
-          Design screens together, play through a prototype and export your work
-          as React, HTML or Giode Go.
-        </p>
-        <a class="action" href="#download">Get Design Tool ↓</a>
-      </header>
-      <figure aria-label="Interactive poster design example">
-        <div class="row toolbar">
-          <strong>✳ &nbsp; Studio.dtool</strong
-          ><span>Design &nbsp; / &nbsp; Poster</span><small>DEMO</small>
-        </div>
-        <div class="desk">
-          <aside>
-            <b>Layers</b>
-            <p>▾ &nbsp; Cover</p>
-            <p>　 T &nbsp; Headline</p>
-            <p class="active">　 ◇ &nbsp; Artwork</p>
-            <p>　 T &nbsp; Edition</p>
-          </aside>
-          <div class="field">
-            <div class="print">
-              <div class="row">
-                <strong>Forma</strong><span>Arts Festival<br />June 12—14</span>
-              </div>
-              <svg viewBox="0 0 600 225" aria-hidden="true">
-                <defs>
-                  <g id="flower">
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(0)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(30)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(60)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(90)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(120)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(150)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(180)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(210)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(240)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(270)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(300)"
-                    />
-                    <ellipse
-                      cx="0"
-                      cy="-53"
-                      rx="25"
-                      ry="56"
-                      transform="rotate(330)"
-                    />
-                  </g>
-                </defs>
-                <g fill="var(--a)">
-                  <use href="#flower" transform="translate(110 112)" />
-                </g>
-                <g fill="var(--b)">
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="105"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="91"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="77"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="63"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="49"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="35"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="21"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                  <circle
-                    cx="300"
-                    cy="112"
-                    r="7"
-                    stroke="var(--b)"
-                    stroke-width="8"
-                    fill="none"
-                  />
-                </g>
-                <g fill="var(--c)">
-                  <use
-                    href="#flower"
-                    transform="translate(490 112) rotate(15)"
-                  />
-                </g>
-              </svg>
-              <div class="row">
-                <span>Graphic Design<br />Music &amp; Print</span><b>Vol. 04</b>
-              </div>
-              <i>✦</i>
-            </div>
-          </div>
-          <aside>
-            <b>Properties</b>
-            <p>Frame &nbsp; 01</p>
-            <p>W &nbsp; 600　 H &nbsp; 450</p>
-            <b>Color palette</b>
-            <div class="swatches">
-              <button aria-pressed="true" aria-label="Citrus"></button
-              ><button aria-pressed="false" aria-label="Dusk"></button
-              ><button aria-pressed="false" aria-label="Ocean"></button>
-            </div>
-            <small aria-live="polite">Citrus</small>
-          </aside>
-        </div>
-      </figure>
-      <section id="features">
-        <h2>On the canvas.</h2>
-        <div class="tiles">
-          <article>
-            <small>01</small>
-            <h3>An open canvas</h3>
-            <p>
-              Sketch a flow with sticky notes and connectors, then turn it into
-              screens with the wireframe kit.
-            </p>
-          </article>
-          <article>
-            <small>02</small>
-            <h3>Auto layout</h3>
-            <p>
-              Arrange frames so buttons and labels adapt as the content changes.
-            </p>
-          </article>
-          <article>
-            <small>03</small>
-            <h3>Components and variants</h3>
-            <p>
-              Reuse controls across pages. Define their states as variants and
-              switch themes with variable modes.
-            </p>
-          </article>
-          <article>
-            <small>04</small>
-            <h3>Play mode</h3>
-            <p>
-              Connect frames and follow each interaction to see how the screens
-              fit together.
-            </p>
-          </article>
-          <article>
-            <small>05</small>
-            <h3>Live sessions</h3>
-            <p>
-              Host the open file to share cursors, selections, edits and
-              comments with teammates.
-            </p>
-          </article>
-          <article>
-            <small>06</small>
-            <h3>Import and export</h3>
-            <p>
-              Bring in Figma, Sketch or SVG files. Export React, HTML and CSS,
-              Giode Go, design tokens, images or PDF.
-            </p>
-          </article>
-        </div>
-      </section>
-      <section id="download">
-        <h2>Start a new file.</h2>
-        <p class="lead">
-          Choose the Windows x64 installer, universal macOS disk image or Linux
-          x86-64 package from GitHub Releases. These packages are unsigned.
-        </p>
-        <a
-          class="action"
-          href="https://github.com/xmhrnx/DesignTool/releases/latest"
-          >Download for desktop</a
-        >
-        <a href="https://github.com/xmhrnx/DesignTool#run">Build from source</a>
-      </section>
-      <section id="privacy">
-        <h2>Privacy &amp; sharing</h2>
-        <div>
-          <details>
-            <summary>Sharing</summary>
-            <p>
-              Share hosts the open document. Anyone with access to the session
-              address and token can join and edit. Keep the token private.
-            </p>
-          </details>
-          <details>
-            <summary>Agent access</summary>
-            <p>
-              An authorized MCP client can inspect and change your design. Check
-              the client’s data policy before connecting it to sensitive work.
-            </p>
-          </details>
-          <details>
-            <summary>Remote sessions</summary>
-            <p>
-              Use HTTPS for remote collaboration. The standalone server accepts
-              a TLS certificate and key. See the repository for configuration
-              details.
-            </p>
-          </details>
-          <details>
-            <summary>This website</summary>
-            <p>
-              Fonts and images load from this site. The hosting provider
-              receives request details such as your IP address. GitHub receives
-              requests when you follow a repository or release link.
-            </p>
-          </details>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <a href="LICENSE.txt">Apache 2.0</a
-      ><a href="site-notices.txt">Site notices</a
-      ><a href="https://github.com/xmhrnx/DesignTool/issues">Report an issue</a>
-    </footer>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interface design and prototyping for the desktop · Design Tool</title>
+  <meta name="description" content="Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.">
+  <meta property="og:title" content="Design Tool · Interface design and prototyping for the desktop">
+  <meta property="og:description" content="Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.">
+  <meta property="og:image" content="https://designtool.giode.dev/designtool.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="30" height="30">Design Tool</a>
+    <a class="features-link" href="./#features">Features</a>
+    <a href="./#download">Download</a>
+    <a href="./privacy.html">Privacy</a>
+    <a class="git" href="https://github.com/xmhrnx/DesignTool">GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+  </nav>
+</header>
+<main>
+<section class="wrap hero">
+  <div class="intro">
+    <div class="eyebrow">Free &amp; open source</div>
+    <h1>From wireframe<br>to <em>prototype.</em></h1>
+    <p>Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.</p>
+    <div class="actions">
+      <a class="btn primary" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg>Download</a>
+      <a class="btn" href="https://github.com/xmhrnx/DesignTool"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21v-4c-3.6.3-5.8-1.5-6-5-.1-1.5.2-3 1.4-4.2Q3.8 6 4.6 4q2 0 4.2 1.4a13 13 0 0 1 6.4 0Q17.4 4 19.4 4q.8 2 .2 3.8C20.8 9 21.1 10.5 21 12c-.2 3.5-2.4 5.3-6 5v4M9 19q-3 1.5-4-.5L3 17"/></svg>Source on GitHub</a>
+    </div>
+    <small>Windows · macOS · Linux</small>
+  </div>
+  <div class="art" aria-hidden="true">
+  <div class="flower">✽</div><div class="circles"></div><div class="pointer"></div><div class="swatch"></div>
+</div>
+</section>
+<figure class="wrap">
+  <a href="designtool.png"><img class="screen" src="designtool.png" alt="Design Tool editing a sample festival website imported from SVG."></a>
+  <figcaption>Design Tool editing a sample festival website imported from SVG. <a href="designtool.png">Full size <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a></figcaption>
+</figure>
+<section class="wrap block" id="features">
+  <h2>Inside the editor</h2>
+  <div class="grid">
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M9 9v11"/></svg>
+      <h3>Frames and auto layout</h3>
+      <p>Arrange a row of buttons or a whole page. Set spacing and padding once so the layout adapts when the text changes.</p>
+    </article>
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>
+      <h3>Components and variants</h3>
+      <p>Turn a selection into a reusable component. Give it states and use variables to switch between color modes.</p>
+    </article>
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M10 8l6 4-6 4z"/></svg>
+      <h3>Interactive prototypes</h3>
+      <p>Connect frames, set a starting point and step through the flow in play mode before writing code.</p>
+    </article>
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l16 5-3 8-8 3z M3 3l7 7 M16 16l5 5 M11 10a1 1 0 1 0 0 2 1 1 0 1 0 0-2"/></svg>
+      <h3>Wireframes and sketches</h3>
+      <p>Drag controls from the wireframe kit, sketch a path with the pen or map out a flow with sticky notes and connectors.</p>
+    </article>
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 20a7 6 0 1 1 14 0 M17 4q6 4 0 8 M18 15q4 1 4 5"/></svg>
+      <h3>Live collaboration</h3>
+      <p>Host a session from the editor. Teammates can see your cursor, edit the same file and leave comments on the canvas.</p>
+    </article>
+    <article>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18"/></svg>
+      <h3>Import and export</h3>
+      <p>Start from SVG, Figma or Sketch. Export graphics as PNG, SVG or PDF, or generate code and design tokens.</p>
+    </article>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>Work with an agent</h2>
+    <div><p>Use the Model Context Protocol (MCP) to let a coding assistant inspect layers, edit a layout or respond to comments. Connect to the open editor or run against a file from the command line.</p><a href="https://github.com/xmhrnx/DesignTool/blob/main/docs/AI.md">Read the agent guide <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a></div>
+  </div>
+</section>
+<section class="wrap block" id="download">
+  <h2>Download Design Tool</h2>
+  <div class="packages">
+    <div><h3>macOS</h3><p>Universal DMG for Apple silicon and Intel Macs.</p></div>
+    <div><h3>Windows</h3><p>Setup EXE for 64-bit Windows on x64 PCs.</p></div>
+    <div><h3>Linux</h3><p>DEB and RPM packages for x86-64 Linux.</p></div>
+  </div>
+  <a class="btn primary" href="https://github.com/xmhrnx/DesignTool/releases/latest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg>Latest release on GitHub</a>
+  <p class="fine">The desktop packages are unsigned. Download them from the project’s GitHub releases.</p>
+</section>
+</main>
+<footer><div class="wrap">
+  <span>Design Tool · Built with <a href="https://giode.dev/">Giode</a></span>
+  <a href="./privacy.html">Privacy</a>
+  <a href="LICENSE.txt">Apache 2.0</a>
+  <a href="site-notices.txt">Notices</a>
+  <a href="https://github.com/xmhrnx/DesignTool/issues">Issues <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+</div></footer>
+</body>
 </html>
