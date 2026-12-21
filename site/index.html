@@ -11,6 +11,7 @@
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="site.css">
+  <script src="download.js" defer></script>
 </head>
 <body>
 <header>
@@ -29,10 +30,10 @@
     <h1>From wireframe<br>to <em>prototype.</em></h1>
     <p>Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.</p>
     <div class="actions">
-      <a class="btn primary" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg>Download</a>
+      <a id="primary-download" class="btn primary" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg><span>Download</span></a>
       <a class="btn" href="https://github.com/xmhrnx/DesignTool"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21v-4c-3.6.3-5.8-1.5-6-5-.1-1.5.2-3 1.4-4.2Q3.8 6 4.6 4q2 0 4.2 1.4a13 13 0 0 1 6.4 0Q17.4 4 19.4 4q.8 2 .2 3.8C20.8 9 21.1 10.5 21 12c-.2 3.5-2.4 5.3-6 5v4M9 19q-3 1.5-4-.5L3 17"/></svg>Source on GitHub</a>
     </div>
-    <small>Windows · macOS · Linux</small>
+    <small id="download-hint" aria-live="polite">Windows · macOS · Linux</small>
   </div>
   <div class="art" aria-hidden="true">
   <div class="flower">✽</div><div class="circles"></div><div class="pointer"></div><div class="swatch"></div>
@@ -83,14 +84,27 @@
     <div><p>Use the Model Context Protocol (MCP) to let a coding assistant inspect layers, edit a layout or respond to comments. Connect to the open editor or run against a file from the command line.</p><a href="https://github.com/xmhrnx/DesignTool/blob/main/docs/AI.md">Read the agent guide <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a></div>
   </div>
 </section>
-<section class="wrap block" id="download">
+<section class="wrap block" id="download" data-repository="xmhrnx/DesignTool">
   <h2>Download Design Tool</h2>
+  <p id="release-status" role="status">Get the latest desktop release from GitHub.</p>
   <div class="packages">
-    <div><h3>macOS</h3><p>Universal DMG for Apple silicon and Intel Macs.</p></div>
-    <div><h3>Windows</h3><p>Setup EXE for 64-bit Windows on x64 PCs.</p></div>
-    <div><h3>Linux</h3><p>DEB and RPM packages for x86-64 Linux.</p></div>
+    <div id="macos" data-os="macos">
+      <h3>macOS</h3>
+      <p>Universal DMG for Apple silicon and Intel Macs.</p>
+      <div class="files"></div>
+    </div>
+    <div id="windows" data-os="windows">
+      <h3>Windows</h3>
+      <p>Setup EXE for 64-bit Windows on x64 PCs.</p>
+      <div class="files"></div>
+    </div>
+    <div id="linux" data-os="linux">
+      <h3>Linux</h3>
+      <p>DEB and RPM packages for x86-64 Linux.</p>
+      <div class="files"></div>
+    </div>
   </div>
-  <a class="btn primary" href="https://github.com/xmhrnx/DesignTool/releases/latest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg>Latest release on GitHub</a>
+  <a href="https://github.com/xmhrnx/DesignTool/releases">All releases on GitHub</a>
   <p class="fine">The desktop packages are unsigned. Download them from the project’s GitHub releases.</p>
 </section>
 </main>
