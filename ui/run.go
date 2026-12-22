@@ -3,6 +3,7 @@ package ui
 
 import (
 	"bytes"
+	"designtool/internal/selfupdate"
 	"image"
 	_ "image/png" // the app icon
 	"os"
@@ -97,6 +98,7 @@ func Run(o Options) error {
 	}
 	root.startAutosave()
 	root.installTools()
+	defer selfupdate.Config().Start().Stop()
 	return app.Run(root.view)
 }
 
