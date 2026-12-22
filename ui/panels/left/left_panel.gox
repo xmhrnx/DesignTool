@@ -14,11 +14,17 @@ func newPanelTabs() *segmented.Control {
 func (p *Panel) layerBrowser() giode.Element {
 	return <Stack style={{Width: "fill", Height: "fill"}}>
 		       {p.pages}
-		       <Box style={{Width: "fill", Padding: giode.Inset{Top: 8, Left: 12, Bottom: 4}}}>
-			       <Text style={theme.Strong}>Layers</Text>
-		       </Box>
+		       <visible if={!p.search.open}>
+			       <Row style={{Width: "fill", Height: 32, Align: "center", Padding: "0 6 0 12", Wrap: "nowrap"}}>
+				       <Box style={{FlexGrow: 1, Width: "fill"}}>
+					       <Text style={theme.Strong}>Layers</Text>
+				       </Box>
+				       {p.find}
+			       </Row>
+		       </visible>
 		       <Box style={{Width: "fill", FlexGrow: 1, Padding: "0 6"}}>
-			       {p.Layers}
+			       <visible if={p.search.open}>{p.search}</visible>
+			       <visible if={!p.search.open}>{p.Layers}</visible>
 		       </Box>
 	       </Stack>
 }

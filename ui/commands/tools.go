@@ -19,6 +19,7 @@ var toolDefs = []struct {
 	{tools.Star, "Star", "Shift+X", "star"},
 	{tools.Pen, "Pen", "P", "pen"},
 	{tools.Text, "Text", "T", "text"},
+	{tools.Eyedropper, "Eyedropper", "I", "eyedropper"},
 	{tools.Hand, "Hand", "H", "hand"},
 	{tools.Sticky, "Sticky note", "S", "sticky"},
 	{tools.Connector, "Connector (Shift: elbow)", "X", "connector"},
@@ -27,6 +28,19 @@ var toolDefs = []struct {
 
 func (r *Registry) toolCommands() {
 	c := r.s.Canvas
+	c.OnColorPicked(func(hex string, applied bool, err error) {
+		switch {
+		case err != nil:
+			r.s.Error(err)
+		case applied:
+			r.s.Notify("Applied " + hex)
+		case r.hasSelection():
+			r.s.Notify("Select an unlocked shape or text layer to apply a color")
+		default:
+			r.h.CopyToSystem([]byte(hex))
+			r.s.Notify("Copied " + hex)
+		}
+	})
 	for _, d := range toolDefs {
 		k := d.kind
 		r.add(&Command{ID: "tool." + string(k), Label: d.label, Group: "Tools", Shortcut: d.key, Icon: d.icon,

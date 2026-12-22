@@ -19,8 +19,11 @@ type Scene struct {
 	// Density is screen pixels per dp, so the level of detail follows
 	// the zoom the user sees, whatever the display.
 	Density  float64
-	images   *imageCache
+	images   imageCache
 	paths    pathCache
+	scratch  batch
+	doc      *model.Document
+	index    pageIndex
 	entries  map[*model.Node]*entry
 	frame    int
 	zoom     float64   // the last zoom drawn at
@@ -29,25 +32,28 @@ type Scene struct {
 
 // entry is the cached recording of one top-level layer.
 type entry struct {
-	rev       uint64
-	skip      *model.Node
-	ops       op.Ops
-	call      op.CallOp
-	used      int
-	bounds    geom.Rect
-	boundsRev uint64
-	hasBounds bool
-	outline   float64   // the hairline width it was recorded with, 0 for normal
-	scale     float64   // device pixels per unit it was recorded at
-	region    geom.Rect // the page area it holds, empty for all of it
+	rev     uint64
+	skip    *model.Node
+	ops     op.Ops
+	call    op.CallOp
+	used    int
+	refs    []*cachedImage
+	outline float64   // the hairline width it was recorded with, 0 for normal
+	scale   float64   // device pixels per unit it was recorded at
+	region  geom.Rect // the page area it holds, empty for all of it
 }
 
-// evictAfter is how many frames an unused recording is kept.
-const evictAfter = 300
+// Keep nearby layers for backtracking, without retaining an entire
+// zoomed-out page after zooming in to a small selection.
+const (
+	evictAfter   = 48
+	maxOffscreen = 4096
+	imageBudget  = 32 << 20
+)
 
 // NewScene returns an empty scene.
 func NewScene() *Scene {
-	return &Scene{Text: NewTextEngine(), images: newImageCache(), entries: map[*model.Node]*entry{}}
+	return &Scene{Text: NewTextEngine()}
 }
 
 // settleAfter is how long the zoom must stay put before recordings are
@@ -60,7 +66,7 @@ const settleAfter = 120 * time.Millisecond
 // edited. It returns how many layers it drew and, while recordings
 // wait for the zoom to settle, when to draw again.
 func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view geom.Affine, visible geom.Rect, skip *model.Node) (int, time.Time) {
-	s.frame++
+	s.begin(doc)
 	now := time.Now()
 	if view.A != s.zoom {
 		s.zoom, s.zoomedAt = view.A, now
@@ -68,21 +74,13 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 	settled := now.Sub(s.zoomedAt) >= settleAfter
 	var again time.Time
 	drawn := 0
-	for _, n := range page.Children {
-		if n.Hidden {
-			continue
-		}
+	s.index.update(page)
+	padded := visible.Inset(max(visible.W, visible.H) / 2)
+	for n, bounds := range s.index.inView(visible) {
 		e := s.entries[n]
 		if e == nil {
 			e = &entry{}
 			s.entries[n] = e
-		}
-		if !e.hasBounds || e.boundsRev != n.Rev() {
-			e.bounds, e.boundsRev, e.hasBounds = paintBounds(n), n.Rev(), true
-		}
-		e.used = s.frame
-		if !e.bounds.Intersects(visible) {
-			continue
 		}
 		sk := skip
 		if sk != nil && sk != n && !model.IsAncestor(n, sk) {
@@ -93,11 +91,11 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 			hair = 1 / math.Max(view.A, 1e-6)
 		}
 		region := geom.Rect{}
-		if pad := max(visible.W, visible.H) / 2; !visible.Inset(pad).ContainsRect(e.bounds) {
-			region = visible.Inset(pad)
+		if !padded.ContainsRect(bounds) {
+			region = padded
 		}
-		moved := e.region.W > 0 && !e.region.ContainsRect(visible.Intersect(e.bounds))
-		stale := e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk || moved
+		moved := e.region.W > 0 && !e.region.ContainsRect(visible.Intersect(bounds))
+		stale := e.call == (op.CallOp{}) || e.rev != n.Rev() || e.skip != sk || moved || (e.outline != 0) != s.Outline
 		rezoom := e.scale != view.A
 		switch {
 		case stale || (rezoom && settled):
@@ -114,7 +112,7 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 		e.used = s.frame
 		drawn++
 	}
-	s.evict()
+	s.evict(drawn)
 	return drawn, again
 }
 
@@ -123,11 +121,20 @@ func (s *Scene) Draw(ops *op.Ops, doc *model.Document, page *model.Page, view ge
 func (s *Scene) record(e *entry, doc *model.Document, n *model.Node, skip *model.Node, hair, scale float64, region geom.Rect) {
 	e.ops.Reset()
 	m := op.Record(&e.ops)
-	pt := painter{ops: &e.ops, doc: doc, images: s.images, hairline: hair, scale: scale, region: region,
-		m: parentWorld(n), dev: geom.Scale(scale, scale), paths: &s.paths}
+	pt := painter{ops: &e.ops, doc: doc, images: &s.images, hairline: hair, scale: scale, region: region,
+		m: parentWorld(n), dev: geom.Scale(scale, scale), paths: &s.paths, batch: s.scratch}
 	pt.skipPx, pt.boxPx = cutoffs(scale / s.pxPerDp())
 	pt.drawNode(n, s.Text, skip)
 	pt.flush()
+	// Gio has copied the path into ops. Reuse the scratch slices on the
+	// next recording, but don't pin a very large one-off illustration.
+	if cap(pt.batch.path) <= 16384 {
+		s.scratch = pt.batch
+	}
+	// Acquire before releasing so edits to the only user of an image
+	// don't decode that same image again on every drag.
+	s.images.release(e.refs)
+	e.refs = pt.refs
 	e.call = m.Stop()
 	e.rev, e.skip, e.outline, e.scale, e.region = n.Rev(), skip, hair, scale, region
 }
@@ -140,19 +147,41 @@ func parentWorld(n *model.Node) geom.Affine {
 	return geom.Identity
 }
 
-func (s *Scene) evict() {
-	if s.frame%60 != 0 {
+func (s *Scene) begin(doc *model.Document) {
+	if s.doc != doc {
+		s.doc = doc
+		s.Invalidate()
+		s.paths = pathCache{}
+	}
+	s.frame++
+}
+
+func (s *Scene) evict(drawn int) {
+	// Keep a short backtracking window. Under memory pressure release
+	// offscreen image recordings immediately, including their Gio ops.
+	pressure := s.images.bytes > imageBudget
+	overflow := len(s.entries)-drawn > maxOffscreen
+	if !overflow && !pressure && s.frame%8 != 0 {
 		return
 	}
 	for n, e := range s.entries {
-		if s.frame-e.used > evictAfter {
+		age := s.frame - e.used
+		if age == 0 {
+			continue
+		}
+		if overflow || age > evictAfter || (len(e.refs) > 0 && (age > 8 || pressure)) {
+			s.images.release(e.refs)
 			delete(s.entries, n)
 		}
 	}
 }
 
 // Invalidate drops every recording, after the fonts changed.
-func (s *Scene) Invalidate() { s.entries = map[*model.Node]*entry{} }
+func (s *Scene) Invalidate() {
+	s.entries = map[*model.Node]*entry{}
+	s.index = pageIndex{}
+	s.images = imageCache{}
+}
 
 // paintBounds is a layer's page box grown by its shadows and strokes.
 func paintBounds(n *model.Node) geom.Rect {
@@ -182,7 +211,7 @@ func abs(f float64) float64 {
 // coordinates to screen pixels), using the same cached recording as the
 // page. For presenting single frames.
 func (s *Scene) DrawNode(ops *op.Ops, doc *model.Document, n *model.Node, view geom.Affine) {
-	s.frame++
+	s.begin(doc)
 	e := s.entries[n]
 	if e == nil {
 		e = &entry{}
@@ -192,6 +221,7 @@ func (s *Scene) DrawNode(ops *op.Ops, doc *model.Document, n *model.Node, view g
 		s.record(e, doc, n, nil, 0, view.A, geom.Rect{})
 	}
 	e.used = s.frame
+	s.evict(1)
 	t := op.Affine(affine(geom.Affine{A: 1, D: 1, E: view.E, F: view.F})).Push(ops)
 	e.call.Add(ops)
 	t.Pop()

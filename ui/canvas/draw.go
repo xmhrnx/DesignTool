@@ -12,7 +12,6 @@ import (
 	"github.com/xmhrnx/giode/v2/ui/elements"
 
 	"designtool/internal/geom"
-	"designtool/internal/model"
 	"designtool/ui/canvas/overlay"
 	"designtool/ui/theme"
 )
@@ -38,10 +37,7 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 	c.handlePointer(gtx)
 
 	page := c.ed.Page()
-	bg := page.Background
-	if theme.Dark() && bg == model.DefaultCanvas {
-		bg = darkCanvas
-	}
+	bg := c.Background()
 	paint.ColorOp{Color: toNRGBA(bg)}.Add(gtx.Ops)
 	paint.PaintOp{}.Add(gtx.Ops)
 	c.scene.Density = c.vp.PxPerDp
@@ -51,7 +47,8 @@ func (c *Canvas) Layout(gtx giode.Context) giode.Dimensions {
 		gtx.Execute(op.InvalidateCmd{At: again})
 	}
 	overlay.Draw(&overlay.Context{
-		Ops: gtx.Ops, Editor: c.ed, View: c.vp, Feedback: &c.feedback, Text: c.scene.Text,
+		Visible: c.scene.VisibleLayers(),
+		Ops:     gtx.Ops, Editor: c.ed, View: c.vp, Feedback: &c.feedback, Text: c.scene.Text,
 		Scope: c.scope, Editing: c.text.editing, Dark: theme.Dark(), Px: gtx.Metric.PxPerDp,
 		Rulers: c.rulers, Grids: c.grids,
 		ShowComments: c.comments.Show, ActiveThread: c.comments.Active, Draft: c.draftPoint(),

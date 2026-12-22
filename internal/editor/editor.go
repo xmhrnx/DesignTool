@@ -13,24 +13,26 @@ import (
 
 // Editor is the editing session of one document.
 type Editor struct {
-	Doc       *model.Document
-	PageID    string
-	Path      string // file the document was loaded from or saved to
-	Dirty     bool
-	Measurer  autolayout.Measurer
-	selection []string
-	history   history
-	tx        *txn
-	listeners []func()
-	clipboard []*model.Node
-	me        model.Author
-	actor     *model.Author
-	commitMu  sync.Mutex
-	commits   []*commitListener
-	remote    []remoteChange // arrived during an open transaction
-	last      Change         // the last change made here, for agents
-	changes   uint64
-	replaced  []func()
+	Doc        *model.Document
+	PageID     string
+	Path       string // file the document was loaded from or saved to
+	Dirty      bool
+	Measurer   autolayout.Measurer
+	selection  []string
+	selected   map[string]bool // membership index for large selections
+	history    history
+	tx         *txn
+	listeners  []func()
+	clipboard  []*model.Node
+	appearance *appearance
+	me         model.Author
+	actor      *model.Author
+	commitMu   sync.Mutex
+	commits    []*commitListener
+	remote     []remoteChange // arrived during an open transaction
+	last       Change         // the last change made here, for agents
+	changes    uint64
+	replaced   []func()
 }
 
 // New starts editing doc.
@@ -73,7 +75,8 @@ func (e *Editor) Node(id string) *model.Node { return e.Doc.Node(id) }
 func (e *Editor) Replace(doc *model.Document, path string) {
 	e.Doc, e.Path, e.Dirty = doc, path, false
 	e.tx, e.remote, e.last = nil, nil, Change{}
-	e.selection = nil
+	e.selection, e.selected = nil, nil
+	e.appearance = nil
 	e.history = history{limit: e.history.limit}
 	e.PageID = ""
 	e.Page()

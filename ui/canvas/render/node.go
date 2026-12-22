@@ -6,6 +6,7 @@ import (
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 
+	"designtool/internal/geom"
 	"designtool/internal/model"
 )
 
@@ -39,14 +40,23 @@ func (pt *painter) drawNode(n *model.Node, text *TextEngine, skip *model.Node) {
 	if pt.speck(n, world) {
 		return
 	}
-	pt.inLayer(func() { pt.dropShadows(n) })
+	if len(n.Effects) > 0 {
+		pt.inLayer(func() { pt.dropShadows(n) })
+	}
 	if n.Type == model.TypeText {
 		pt.inLayer(func() { pt.drawText(n, text) })
 		pt.strokes(n)
 		return
 	}
-	shape := pt.outline(n, 0)
-	if len(shape) > 0 && !IsOpenPath(n) && len(n.Fills) > 0 {
+	// Rectangular clips go directly to Gio without constructing a path.
+	var shape geom.Path
+	rect := squareBox(n, pt.scale)
+	fill := len(n.Fills) > 0 && !IsOpenPath(n)
+	if !rect && (fill || (n.ClipContent && len(n.Children) > 0)) {
+		shape = pt.outline(n, 0)
+	}
+	hasShape := rect || len(shape) > 0
+	if fill && hasShape {
 		st := pt.pushShape(n, shape)
 		for _, f := range n.Fills {
 			if f.Visible() {
@@ -55,17 +65,19 @@ func (pt *painter) drawNode(n *model.Node, text *TextEngine, skip *model.Node) {
 		}
 		st.Pop()
 	}
-	pt.inLayer(func() { pt.innerShadows(n) })
+	if len(n.Effects) > 0 {
+		pt.inLayer(func() { pt.innerShadows(n) })
+	}
 	if len(n.Children) > 0 {
 		var cl clip.Stack
-		if n.ClipContent && len(shape) > 0 {
+		if n.ClipContent && hasShape {
 			cl = pt.pushShape(n, shape)
 		}
 		for _, c := range n.Children {
 			pt.drawNode(c, text, skip)
 		}
 		pt.flush()
-		if n.ClipContent && len(shape) > 0 {
+		if n.ClipContent && hasShape {
 			cl.Pop()
 		}
 	}

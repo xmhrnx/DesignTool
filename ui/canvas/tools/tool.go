@@ -16,21 +16,22 @@ type Kind string
 
 // Tools.
 const (
-	Select    Kind = "select"
-	FrameTool Kind = "frame"
-	Section   Kind = "section"
-	Rect      Kind = "rect"
-	Ellipse   Kind = "ellipse"
-	Line      Kind = "line"
-	Polygon   Kind = "polygon"
-	Star      Kind = "star"
-	Pen       Kind = "pen"
-	Text      Kind = "text"
-	Hand      Kind = "hand"
-	Comment   Kind = "comment"
-	Sticky    Kind = "sticky"
-	Connector Kind = "connector"
-	Vector    Kind = "vector" // editing a vector's points
+	Select     Kind = "select"
+	FrameTool  Kind = "frame"
+	Section    Kind = "section"
+	Rect       Kind = "rect"
+	Ellipse    Kind = "ellipse"
+	Line       Kind = "line"
+	Polygon    Kind = "polygon"
+	Star       Kind = "star"
+	Pen        Kind = "pen"
+	Text       Kind = "text"
+	Hand       Kind = "hand"
+	Eyedropper Kind = "eyedropper"
+	Comment    Kind = "comment"
+	Sticky     Kind = "sticky"
+	Connector  Kind = "connector"
+	Vector     Kind = "vector" // editing a vector's points
 )
 
 // Pointer is one pointer event as tools see it.
@@ -54,6 +55,8 @@ type Env interface {
 	Feedback() *Feedback
 	NewComment(at geom.Vec, anchor *model.Node)
 	EditPath() bool
+	Background() model.Color
+	ColorPicked(c model.Color, applied bool, err error)
 }
 
 // Tool handles the pointer for one tool.
@@ -102,6 +105,8 @@ func New(k Kind, env Env) Tool {
 		return &textTool{env: env}
 	case Pen:
 		return &penTool{env: env}
+	case Eyedropper:
+		return &eyedropper{env: env}
 	case Hand:
 		return &handTool{env: env}
 	case Comment:

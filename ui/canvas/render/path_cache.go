@@ -1,52 +1,70 @@
 package render
 
 import (
+	"container/list"
 	"math"
 
 	"designtool/internal/geom"
 	"designtool/internal/model"
 )
 
-// pathCache keeps vectors' parsed (and, zoomed out, simplified) paths,
-// so recording a page again after a zoom or pan doesn't parse its path
-// text again. It holds up to maxCachedSegments, then starts over.
-type pathCache struct {
-	paths    map[pathKey]cachedPath
-	segments int
-}
-
+// A vector's local outline depends only on the path data and tolerance.
+// Copies of an icon can share it, and deleted nodes and their parents
+// aren't kept alive by cache keys.
 type pathKey struct {
-	node *model.Node
-	tol  float64 // the simplification tolerance, 0 for the exact path
+	data string
+	tol  float64
 }
 
 type cachedPath struct {
-	rev  uint64
+	key  pathKey
 	path geom.Path
 }
 
-// maxCachedSegments bounds the cache to about 200 MB.
-const maxCachedSegments = 4 << 20
+type pathCache struct {
+	paths  map[pathKey]*list.Element
+	recent list.List
+	bytes  int
+}
 
-// get returns n's outline simplified to tol (document units, 0 for
-// exact), parsing it only when n changed.
+// Bound both the payload and map/list overhead (including malformed paths).
+const (
+	maxPathBytes = 32 << 20
+	maxPaths     = 32768
+)
+
+func (p cachedPath) size() int {
+	// A segment is a kind and three pairs of float64 coordinates, aligned.
+	return len(p.key.data) + cap(p.path)*56
+}
+
 func (c *pathCache) get(n *model.Node, tol float64) geom.Path {
 	if tol > 0 {
 		// Round to a power of two so nearby zooms share entries.
 		tol = math.Pow(2, math.Floor(math.Log2(tol)))
 	}
-	k := pathKey{n, tol}
-	if e, ok := c.paths[k]; ok && e.rev == n.Rev() {
-		return e.path
+	key := pathKey{n.PathData, tol}
+	if elem := c.paths[key]; elem != nil {
+		c.recent.MoveToFront(elem)
+		return elem.Value.(cachedPath).path
 	}
 	p := Outline(n, 0)
 	if tol > 0 {
 		p = geom.Simplify(p, tol)
 	}
-	if c.paths == nil || c.segments+len(p) > maxCachedSegments {
-		c.paths, c.segments = map[pathKey]cachedPath{}, 0
+	item := cachedPath{key, p}
+	if item.size() > maxPathBytes {
+		return p
 	}
-	c.paths[k] = cachedPath{rev: n.Rev(), path: p}
-	c.segments += len(p)
+	if c.paths == nil {
+		c.paths = make(map[pathKey]*list.Element)
+	}
+	for len(c.paths) >= maxPaths || c.bytes+item.size() > maxPathBytes {
+		old := c.recent.Remove(c.recent.Back()).(cachedPath)
+		delete(c.paths, old.key)
+		c.bytes -= old.size()
+	}
+	c.paths[key] = c.recent.PushFront(item)
+	c.bytes += item.size()
 	return p
 }

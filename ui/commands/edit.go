@@ -21,6 +21,7 @@ func (r *Registry) editCommands() {
 			h.CopyToSystem(data)
 		}})
 	r.add(&Command{ID: "edit.paste", Label: "Paste", Group: g, Shortcut: "Mod+V", Run: h.PasteFromSystem})
+	r.styleCommands()
 	r.add(&Command{ID: "edit.duplicate", Label: "Duplicate", Group: g, Shortcut: "Mod+D", Enabled: r.hasSelection,
 		Run: func() { e.Duplicate(10, 10) }})
 	del := func() {
@@ -38,6 +39,7 @@ func (r *Registry) editCommands() {
 		Run: func() { e.Flatten(e.Selection()...) }})
 	r.add(&Command{ID: "edit.selectAll", Label: "Select all", Group: g, Shortcut: "Mod+A", Run: e.SelectAll})
 	r.add(&Command{ID: "edit.deselect", Label: "Deselect / leave", Group: g, Shortcut: "Esc", Run: s.Canvas.Escape})
+	r.add(&Command{ID: "edit.findLayers", Label: "Find layers…", Group: g, Shortcut: "Mod+F", Icon: "search", Run: h.FindLayers})
 	r.add(&Command{ID: "edit.palette", Label: "Command palette…", Group: g, Shortcut: "Mod+K", Icon: "search", Run: h.ShowPalette})
 	r.add(&Command{ID: "edit.variables", Label: "Variables…", Group: g, Shortcut: "Mod+Alt+V", Icon: "variable", Run: h.ShowVariables})
 	nudge := func(id, label, key string, dx, dy float64) {

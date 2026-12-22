@@ -13,7 +13,7 @@ func (e *Editor) SetPage(id string) {
 	}
 	e.Commit()
 	e.PageID = id
-	e.selection = nil
+	e.selection, e.selected = nil, nil
 	e.notify()
 }
 
@@ -28,7 +28,7 @@ func (e *Editor) AddPage(name string) *model.Page {
 	p := &model.Page{ID: e.Doc.NewID("page"), Name: name, Background: model.DefaultCanvas, Children: []*model.Node{}}
 	e.Doc.Pages = append(e.Doc.Pages, p)
 	e.PageID = p.ID
-	e.selection = nil
+	e.selection, e.selected = nil, nil
 	return p
 }
 
@@ -72,7 +72,7 @@ func (e *Editor) DeletePage(id string) error {
 	}
 	if e.PageID == id {
 		e.PageID = e.Doc.Pages[0].ID
-		e.selection = nil
+		e.selection, e.selected = nil, nil
 	}
 	return nil
 }

@@ -14,9 +14,10 @@ import (
 
 // renderer walks a node tree and draws it; one is used per render.
 type renderer struct {
-	doc   *model.Document
-	scale float64
-	rast  scan.Rasterizer
+	doc      *model.Document
+	scale    float64
+	rast     scan.Rasterizer
+	sampling bool
 }
 
 // newRenderer prepares a renderer for a document at a device scale.
@@ -37,6 +38,9 @@ func (r *renderer) images() map[string][]byte {
 // shadows or a layer blur are drawn into an offscreen layer first.
 func (r *renderer) drawNode(n *model.Node, m geom.Affine, dst *canvas.Canvas, clip *mask.Mask) error {
 	if n.Hidden || n.EffectiveOpacity() <= 0 {
+		return nil
+	}
+	if r.sampling && !touchesSample(n, m, dst.Rect, r.scale) {
 		return nil
 	}
 	if err := r.backgroundBlur(n, m, dst, clip); err != nil {

@@ -7,11 +7,8 @@ import "maps"
 func (n *Node) Clone() *Node {
 	c := *n
 	c.parent = nil
-	c.Fills = cloneSlice(n.Fills)
-	for i := range c.Fills {
-		c.Fills[i].Stops = cloneSlice(n.Fills[i].Stops)
-	}
-	c.Strokes = cloneSlice(n.Strokes)
+	c.Fills = clonePaints(n.Fills)
+	c.Strokes = clonePaints(n.Strokes)
 	c.Stroke.Dashes = cloneSlice(n.Stroke.Dashes)
 	c.Effects = cloneSlice(n.Effects)
 	c.LayoutGrids = cloneSlice(n.LayoutGrids)
@@ -74,4 +71,12 @@ func cloneSlice[T any](s []T) []T {
 		return nil
 	}
 	return append([]T(nil), s...)
+}
+
+func clonePaints(src []Paint) []Paint {
+	paints := cloneSlice(src)
+	for i := range paints {
+		paints[i].Stops = cloneSlice(src[i].Stops)
+	}
+	return paints
 }

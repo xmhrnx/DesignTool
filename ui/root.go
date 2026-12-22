@@ -139,6 +139,12 @@ func (r *root) ShowAbout() { r.about.Show() }
 // Export opens the export dialog.
 func (r *root) Export() { r.export.Show() }
 
+// FindLayers reveals the Layers tab and focuses its search field.
+func (r *root) FindLayers() {
+	r.showLeft = true
+	r.left.FindLayers()
+}
+
 // ToggleLeftPanel shows or hides the left panel.
 func (r *root) ToggleLeftPanel() { r.showLeft = !r.showLeft }
 

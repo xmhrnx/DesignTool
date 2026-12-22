@@ -12,14 +12,13 @@ import (
 // frameLabels names top-level frames, sections and components above
 // their top left corner.
 func frameLabels(c *Context) {
-	page := c.Editor.Page()
 	vis := c.View.Visible()
 	muted := color.NRGBA{R: 0x77, G: 0x77, B: 0x82, A: 0xff}
 	if c.Dark {
 		muted = color.NRGBA{R: 0xa0, G: 0xa0, B: 0xaa, A: 0xff}
 	}
 	size := 11 * c.Px
-	for _, n := range page.Children {
+	for _, n := range c.Visible {
 		if n.Hidden || !labelled(n) {
 			continue
 		}

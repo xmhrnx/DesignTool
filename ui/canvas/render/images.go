@@ -9,31 +9,55 @@ import (
 	"gioui.org/op/paint"
 )
 
-// imageCache decodes document images once and keeps their Gio upload.
+// Gio embeds decoded pixels in recordings. Keep one upload per image
+// for exactly as long as at least one recording refers to it.
 type imageCache struct {
-	ops map[string]paint.ImageOp
-	bad map[string]bool
+	ops   map[string]*cachedImage
+	bytes int64
 }
 
-func newImageCache() *imageCache {
-	return &imageCache{ops: map[string]paint.ImageOp{}, bad: map[string]bool{}}
+type cachedImage struct {
+	hash  string
+	op    paint.ImageOp
+	bytes int64
+	refs  int
 }
 
-// get returns the image op for hash, decoding data the first time.
-func (c *imageCache) get(hash string, data []byte) (paint.ImageOp, image.Point, bool) {
-	if op, ok := c.ops[hash]; ok {
-		return op, op.Size(), true
+func (pt *painter) imageOp(hash string) (paint.ImageOp, image.Point, bool) {
+	c := pt.images
+	img := c.ops[hash]
+	if img == nil {
+		data := pt.doc.Images[hash]
+		if len(data) == 0 {
+			return paint.ImageOp{}, image.Point{}, false
+		}
+		img = &cachedImage{hash: hash}
+		if decoded, _, err := image.Decode(bytes.NewReader(data)); err == nil {
+			img.op = paint.NewImageOp(decoded)
+			img.op.Filter = paint.FilterLinear
+			size := img.op.Size()
+			img.bytes = int64(size.X) * int64(size.Y) * 4
+			c.bytes += img.bytes
+		}
+		if c.ops == nil {
+			c.ops = make(map[string]*cachedImage)
+		}
+		c.ops[hash] = img
 	}
-	if c.bad[hash] || len(data) == 0 {
+	img.refs++
+	pt.refs = append(pt.refs, img)
+	if img.bytes == 0 {
 		return paint.ImageOp{}, image.Point{}, false
 	}
-	img, _, err := image.Decode(bytes.NewReader(data))
-	if err != nil {
-		c.bad[hash] = true
-		return paint.ImageOp{}, image.Point{}, false
+	return img.op, img.op.Size(), true
+}
+
+func (c *imageCache) release(refs []*cachedImage) {
+	for _, img := range refs {
+		img.refs--
+		if img.refs == 0 {
+			delete(c.ops, img.hash)
+			c.bytes -= img.bytes
+		}
 	}
-	op := paint.NewImageOp(img)
-	op.Filter = paint.FilterLinear
-	c.ops[hash] = op
-	return op, op.Size(), true
 }

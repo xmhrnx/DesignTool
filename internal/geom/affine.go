@@ -63,6 +63,10 @@ func (m Affine) Invert() Affine {
 
 // BoundsOf returns the axis-aligned bounds of r after the transform.
 func (m Affine) BoundsOf(r Rect) Rect {
+	// Translation and axis-aligned scaling dominate canvas layout.
+	if m.B == 0 && m.C == 0 {
+		return RectFromPoints(m.Apply(r.Min()), m.Apply(r.Max()))
+	}
 	pts := [4]Vec{
 		m.Apply(Vec{r.X, r.Y}), m.Apply(Vec{r.X + r.W, r.Y}),
 		m.Apply(Vec{r.X, r.Y + r.H}), m.Apply(Vec{r.X + r.W, r.Y + r.H}),

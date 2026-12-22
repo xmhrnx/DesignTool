@@ -58,9 +58,9 @@ func (pt *painter) pushStroke(spec func() clip.PathSpec, w float64) clip.Stack {
 }
 
 // pushShape clips to n's outline: as a rectangle when it is one, or
-// when its corners round by less than a pixel at the recording's zoom.
+// when its corners round by less than a pixel (both pass a nil path).
 func (pt *painter) pushShape(n *model.Node, shape geom.Path) clip.Stack {
-	if isRectShape(n) || (pt.scale > 0 && boxLike(n) && maxRadius(n)*pt.scale < 1) {
+	if len(shape) == 0 {
 		return pt.pushRect(geom.Rect{W: n.W, H: n.H})
 	}
 	return pt.pushPath(shape)

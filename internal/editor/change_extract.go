@@ -22,7 +22,7 @@ func (e *Editor) changeTo(target, other state, label string) Change {
 		if e.Doc.Node(live.ID) != live {
 			continue
 		}
-		if rec, ok := e.record(live); ok {
+		if rec, ok := e.record(live, saved); ok {
 			c.Nodes = append(c.Nodes, rec)
 			if other.nodes[live] == nil {
 				e.recordChildren(&c, live, target)
@@ -66,16 +66,17 @@ func (e *Editor) recordChildren(c *Change, parent *model.Node, target state) {
 		if _, recorded := target.nodes[child]; recorded {
 			continue
 		}
-		if rec, ok := e.record(child); ok {
+		if rec, ok := e.record(child, child.CloneShallow()); ok {
 			c.Nodes = append(c.Nodes, rec)
 			e.recordChildren(c, child, target)
 		}
 	}
 }
 
-// record captures a live layer for a change.
-func (e *Editor) record(n *model.Node) (NodeRecord, bool) {
-	data, err := json.Marshal(n.CloneShallow())
+// record uses the transaction's childless snapshot for JSON and the live
+// node for its location. This avoids cloning each layer a third time.
+func (e *Editor) record(n, fields *model.Node) (NodeRecord, bool) {
+	data, err := json.Marshal(fields)
 	if err != nil {
 		return NodeRecord{}, false
 	}

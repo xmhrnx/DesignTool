@@ -17,7 +17,10 @@ type history struct {
 func (h *history) push(s step) {
 	h.undo = append(h.undo, s)
 	if h.limit > 0 && len(h.undo) > h.limit {
-		h.undo = h.undo[len(h.undo)-h.limit:]
+		// Reslicing alone keeps each discarded snapshot reachable.
+		expired := len(h.undo) - h.limit
+		clear(h.undo[:expired])
+		h.undo = h.undo[expired:]
 	}
 	h.redo = nil
 }
@@ -44,8 +47,10 @@ func (e *Editor) Undo() bool {
 	if len(e.history.undo) == 0 {
 		return false
 	}
-	s := e.history.undo[len(e.history.undo)-1]
-	e.history.undo = e.history.undo[:len(e.history.undo)-1]
+	last := len(e.history.undo) - 1
+	s := e.history.undo[last]
+	e.history.undo[last] = step{}
+	e.history.undo = e.history.undo[:last]
 	e.history.redo = append(e.history.redo, s)
 	e.restore(s.before, s.after, s, "Undo "+s.label)
 	return true
@@ -57,8 +62,10 @@ func (e *Editor) Redo() bool {
 	if len(e.history.redo) == 0 {
 		return false
 	}
-	s := e.history.redo[len(e.history.redo)-1]
-	e.history.redo = e.history.redo[:len(e.history.redo)-1]
+	last := len(e.history.redo) - 1
+	s := e.history.redo[last]
+	e.history.redo[last] = step{}
+	e.history.redo = e.history.redo[:last]
 	e.history.undo = append(e.history.undo, s)
 	e.restore(s.after, s.before, s, "Redo "+s.label)
 	return true
@@ -79,12 +86,7 @@ func (e *Editor) restore(st, other state, s step, label string) {
 	if e.Doc.Page(s.page) != nil {
 		e.PageID = s.page
 	}
-	e.selection = e.selection[:0]
-	for _, id := range s.sel {
-		if e.Doc.Node(id) != nil {
-			e.selection = append(e.selection, id)
-		}
-	}
+	e.setSelection(s.sel, false)
 	e.Dirty = true
 	e.emit(e.changeTo(st, other, label))
 	e.notify()
