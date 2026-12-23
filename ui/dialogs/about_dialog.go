@@ -9,11 +9,12 @@ import (
 
 // About shows the app's name, icon and how AI agents connect.
 type About struct {
-	open   bool
-	dialog *giode.DialogElement
-	close  *widgets.IconButton
-	logo   image.Image
-	addr   string
+	open     bool
+	settings bool
+	dialog   *giode.DialogElement
+	close    *widgets.IconButton
+	logo     image.Image
+	addr     string
 }
 
 // NewAbout builds the dialog once.
@@ -25,7 +26,8 @@ func NewAbout(logo image.Image, mcpAddr string) *About {
 }
 
 // Show opens the dialog.
-func (d *About) Show() { d.open = true }
+func (d *About) Show()         { d.settings = false; d.open = true }
+func (d *About) ShowSettings() { d.settings = true; d.open = true }
 
 func (d *About) agentHelp() string {
 	ai := "The MCP server is off (DESIGNTOOL_MCP=0)."

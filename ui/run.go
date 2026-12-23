@@ -98,8 +98,7 @@ func Run(o Options) error {
 	}
 	root.startAutosave()
 	root.installTools()
-	defer selfupdate.Config().Start().Stop()
-	return app.Run(root.view)
+	return selfupdate.Updates.Run(app, root.view)
 }
 
 // mcpEnabled is on unless DESIGNTOOL_MCP=0.

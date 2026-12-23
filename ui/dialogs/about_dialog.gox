@@ -1,10 +1,20 @@
 package dialogs
 
 import (
+	"designtool/internal/selfupdate"
 	"github.com/xmhrnx/giode/v2"
 )
 
 func (d *About) content() giode.Element {
+	if d.settings {
+		return <Stack style={{Width: 380, Gap: 12}}>
+			       <Row style={{Width: "fill", Align: "center", Justify: "space-between"}}>
+				       <Text style={{Color: "theme.text", FontSize: 20, FontWeight: "bold"}}>Settings</Text>
+				       {d.close}
+			       </Row>
+			       {selfupdate.Updates.Panel()}
+		       </Stack>
+	}
 	return <Stack style={{Width: 380, Gap: 12, Align: "center"}}>
 		       <Row style={{Width: "fill", Justify: "end"}}>
 			       {d.close}

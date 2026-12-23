@@ -32,6 +32,7 @@ type Host interface {
 	ShowPalette()
 	ShowShortcuts()
 	ShowAbout()
+	ShowSettings()
 	FindLayers()
 	ToggleLeftPanel()
 	ToggleRightPanel()

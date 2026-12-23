@@ -133,6 +133,8 @@ func (r *root) ShowComments() {
 	r.right.ShowTab(right.TabComments)
 }
 
+func (r *root) ShowSettings() { r.about.ShowSettings() }
+
 // ShowAbout opens the about dialog.
 func (r *root) ShowAbout() { r.about.Show() }
 
