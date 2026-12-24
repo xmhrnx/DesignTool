@@ -3,52 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Privacy policy · Design Tool</title>
   <meta name="description" content="Design Tool edits documents on your computer. Sharing a session or connecting an agent gives other people or software access to your work.">
+  <link rel="canonical" href="https://designtool.giode.dev/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://designtool.giode.dev/privacy.html">
   <meta property="og:title" content="Design Tool · Privacy policy">
   <meta property="og:description" content="Design Tool edits documents on your computer. Sharing a session or connecting an agent gives other people or software access to your work.">
   <meta property="og:image" content="https://designtool.giode.dev/designtool.png">
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121218" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-256.png">
+  <link rel="preload" href="fonts/mona-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
   <nav class="wrap" aria-label="Main">
-    <a class="brand" href="./"><img src="icon.png" alt="" width="30" height="30">Design Tool</a>
-    <a class="features-link" href="./#features">Features</a>
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Design Tool</a>
+    <a class="optional" href="./#features">Features</a>
+    <a class="optional" href="./#agents">Agents</a>
+    <a class="optional" href="./privacy.html" aria-current="page">Privacy</a>
     <a href="./#download">Download</a>
-    <a href="./privacy.html" aria-current="page">Privacy</a>
-    <a class="git" href="https://github.com/xmhrnx/DesignTool">GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+    <a href="https://github.com/xmhrnx/DesignTool">GitHub</a>
   </nav>
 </header>
-<main class="wrap policy">
-  <a href="./">Back to Design Tool</a>
+<main id="main" class="wrap policy">
   <h1>Privacy policy</h1>
-  <p class="lead">Design Tool edits documents on your computer. Sharing a session or connecting an agent gives other people or software access to your work.</p>
-  <h2>Documents and recent files</h2>
-  <p>Your designs, imports and exports are files on your computer. The editor also keeps preferences, recent file references and autosave data locally. If you save to a synced folder, your sync provider may receive those files.</p>
-  <h2>Shared sessions</h2>
-  <p>Share hosts the open document. Anyone who has the session address and token and can reach the host can join and edit. Participants see names, cursors, selections, comments and edits. Treat the token like a password and stop sharing when finished.</p>
-  <h2>Remote collaboration</h2>
-  <p>The standalone server can save changes to the hosted file as participants work. Use HTTPS for remote sessions. The server accepts a TLS certificate and key. Keep access to the host and saved documents restricted.</p>
-  <h2>AI tools</h2>
-  <p>The editor’s local MCP server lets connected tools inspect and change designs. Set DESIGNTOOL_MCP=0 before starting the app to disable the built-in server. A client may send document content to its model provider. Check the client’s data policy before using it on sensitive work.</p>
-  <h2>Exported designs</h2>
-  <p>Shared documents, exported code, images and PDFs can contain text and assets from your project. Review files before sending them. Ending a session does not remove copies that someone has already saved.</p>
-  <h2>App updates</h2>
-  <p>The app checks GitHub for releases. GitHub receives your IP address and the name of the project. You can turn off automatic checks in Settings. For direct installs, choose Download update to fetch the verified package, then Install update to install it. Store copies only check for updates.</p>
-  <h2>This website</h2>
-  <p>Design Tool’s website serves its own fonts and images. It uses no analytics scripts or tracking cookies. Cloudflare hosts the site and receives request information such as your IP address and browser headers. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>. The home page checks GitHub’s public API for the latest installers. GitHub receives your IP address and standard browser headers. The page chooses a suggested download using your browser’s platform information locally. Following an external link, such as a GitHub download, sends a request to that service.</p>
-  <h2>Questions</h2>
-  <p>For general questions, <a href="https://github.com/xmhrnx/DesignTool/issues">open a GitHub issue</a>. Issues are public. Leave out private files, links, tokens and passwords.</p>
+  <p class="lede">Design Tool edits documents on your computer. Sharing a session or connecting an agent gives other people or software access to your work.</p>
+  <section>
+    <h2>Documents and recent files</h2>
+    <p>Your designs, imports and exports are files on your computer. The editor also keeps preferences, recent file references and autosave data locally. If you save to a synced folder, your sync provider may receive those files.</p>
+  </section>
+  <section>
+    <h2>Shared sessions</h2>
+    <p>Share hosts the open document. Anyone who has the session address and token and can reach the host can join and edit. Participants see names, cursors, selections, comments and edits. Treat the token like a password and stop sharing when finished.</p>
+  </section>
+  <section>
+    <h2>Remote collaboration</h2>
+    <p>The standalone server can save changes to the hosted file as participants work. Use HTTPS for remote sessions. The server accepts a TLS certificate and key. Keep access to the host and saved documents restricted.</p>
+  </section>
+  <section>
+    <h2>AI tools</h2>
+    <p>The editor’s local MCP server lets connected tools inspect and change designs. Set DESIGNTOOL_MCP=0 before starting the app to disable the built-in server. A client may send document content to its model provider. Check the client’s data policy before using it on sensitive work.</p>
+  </section>
+  <section>
+    <h2>Exported designs</h2>
+    <p>Shared documents, exported code, images and PDFs can contain text and assets from your project. Review files before sending them. Ending a session does not remove copies that someone has already saved.</p>
+  </section>
+  <section>
+    <h2>App updates</h2>
+    <p>The app checks GitHub for releases. GitHub receives your IP address and the name of the project. You can turn off automatic checks in Settings. For direct installs, choose Download update to fetch the verified package, then Install update to install it. Store copies only check for updates.</p>
+  </section>
+  <section>
+    <h2>This website</h2>
+    <p>Design Tool’s website serves its own fonts and images. It uses no analytics scripts or tracking cookies. Cloudflare hosts the site and receives request information such as your IP address and browser headers. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>. The home page checks GitHub’s public API for the latest installers. GitHub receives your IP address and standard browser headers. The page chooses a suggested download using your browser’s platform information locally. Following an external link, such as a GitHub download, sends a request to that service.</p>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <p>For general questions, <a href="https://github.com/xmhrnx/DesignTool/issues">open a GitHub issue</a>. Issues are public. Leave out private files, links, tokens and passwords.</p>
+  </section>
 </main>
-<footer><div class="wrap">
-  <span>Design Tool · Built with <a href="https://giode.dev/">Giode</a></span>
+<footer class="site-footer"><div class="wrap">
+  <span>Design Tool, built with <a href="https://giode.dev/">Giode</a></span>
   <a href="./privacy.html">Privacy</a>
   <a href="LICENSE.txt">Apache 2.0</a>
   <a href="site-notices.txt">Notices</a>
-  <a href="https://github.com/xmhrnx/DesignTool/issues">Issues <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+  <a href="https://github.com/xmhrnx/DesignTool/issues">Issues</a>
 </div></footer>
 </body>
 </html>

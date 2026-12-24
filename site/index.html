@@ -3,103 +3,274 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interface design and prototyping for the desktop · Design Tool</title>
+  <meta name="color-scheme" content="light dark">
+  <title>Design Tool · Interface design and prototyping for the desktop</title>
   <meta name="description" content="Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.">
+  <link rel="canonical" href="https://designtool.giode.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://designtool.giode.dev/">
   <meta property="og:title" content="Design Tool · Interface design and prototyping for the desktop">
   <meta property="og:description" content="Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.">
   <meta property="og:image" content="https://designtool.giode.dev/designtool.png">
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121218" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-256.png">
+  <link rel="preload" href="fonts/mona-sans-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
   <script src="download.js" defer></script>
+  <script src="demo.js" defer></script>
 </head>
 <body>
-<header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
   <nav class="wrap" aria-label="Main">
-    <a class="brand" href="./"><img src="icon.png" alt="" width="30" height="30">Design Tool</a>
-    <a class="features-link" href="./#features">Features</a>
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Design Tool</a>
+    <a class="optional" href="./#features">Features</a>
+    <a class="optional" href="./#agents">Agents</a>
+    <a class="optional" href="./privacy.html">Privacy</a>
     <a href="./#download">Download</a>
-    <a href="./privacy.html">Privacy</a>
-    <a class="git" href="https://github.com/xmhrnx/DesignTool">GitHub <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+    <a href="https://github.com/xmhrnx/DesignTool">GitHub</a>
   </nav>
 </header>
-<main>
-<section class="wrap hero">
-  <div class="intro">
-    <div class="eyebrow">Free &amp; open source</div>
-    <h1>From wireframe<br>to <em>prototype.</em></h1>
-    <p>Draw screens, build reusable components and try the flow in play mode. Export your design to React, HTML and CSS, or native Go with Giode.</p>
-    <div class="actions">
-      <a id="primary-download" class="btn primary" href="#download"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M3 15v5h18v-5"/></svg><span>Download</span></a>
-      <a class="btn" href="https://github.com/xmhrnx/DesignTool"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21v-4c-3.6.3-5.8-1.5-6-5-.1-1.5.2-3 1.4-4.2Q3.8 6 4.6 4q2 0 4.2 1.4a13 13 0 0 1 6.4 0Q17.4 4 19.4 4q.8 2 .2 3.8C20.8 9 21.1 10.5 21 12c-.2 3.5-2.4 5.3-6 5v4M9 19q-3 1.5-4-.5L3 17"/></svg>Source on GitHub</a>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-text">
+    <h1>Draw the interface, export the code</h1>
+    <p class="lede">Design Tool is a free, open source desktop app for drawing screens, building components and trying the flow. It writes React, HTML and CSS, or native Go.</p>
+    <div>
+      <div class="actions">
+        <a id="primary-download" class="btn primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>Download</span></a>
+        <a class="btn" href="https://github.com/xmhrnx/DesignTool">View source</a>
+      </div>
+      <p id="download-hint" class="hint" aria-live="polite">Windows · macOS · Linux</p>
     </div>
-    <small id="download-hint" aria-live="polite">Windows · macOS · Linux</small>
   </div>
-  <div class="art" aria-hidden="true">
-  <div class="flower">✽</div><div class="circles"></div><div class="pointer"></div><div class="swatch"></div>
-</div>
+  <div class="stage">
+    <div class="tiles" aria-hidden="true">
+      <div class="tile on-cobalt"><img class="drift" src="art/rings.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-lilac"><img class="turn" src="art/flower.svg" alt="" width="240" height="240"><span class="selected-dot"><span class="selection"><i></i><i></i><i></i><i></i></span></span></div>
+      <div class="tile on-night"><img src="art/saw.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-cream"><img src="art/chevrons.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-coral"><img src="art/arcs.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-sun"><img src="art/halves.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-coral"><img src="art/arcs.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-sun"><img src="art/halves.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-cobalt"><img class="drift" src="art/rings.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-lilac"><img class="turn" src="art/flower.svg" alt="" width="240" height="240"><span class="selected-dot"></span></div>
+      <div class="tile on-night"><img src="art/saw.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-cream"><img src="art/chevrons.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-cream"><img src="art/chevrons.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-cobalt"><img class="drift" src="art/rings.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-sun"><img src="art/halves.svg" alt="" width="240" height="240"></div>
+      <div class="tile on-night"><img src="art/saw.svg" alt="" width="240" height="240"></div>
+    </div>
+    <figure class="wrap shot">
+      <a href="designtool.png">
+        <picture>
+          <source media="(max-width: 47.99rem)" type="image/avif" srcset="designtool-canvas.avif" width="892" height="700">
+          <source media="(max-width: 47.99rem)" type="image/webp" srcset="designtool-canvas.webp" width="892" height="700">
+          <source type="image/avif" srcset="designtool.avif">
+          <source type="image/webp" srcset="designtool.webp">
+          <img src="designtool.png" alt="Design Tool with a festival website open on the canvas and one circle selected. Layers are listed beside it, with position, fill and export settings for the selection." width="1440" height="900" fetchpriority="high">
+        </picture>
+      </a>
+      <figcaption>A sample festival website, imported from SVG. <a href="designtool.png">Open the full screenshot</a></figcaption>
+    </figure>
+  </div>
 </section>
-<figure class="wrap">
-  <a href="designtool.png"><img class="screen" src="designtool.png" alt="Design Tool editing a sample festival website imported from SVG."></a>
-  <figcaption>Design Tool editing a sample festival website imported from SVG. <a href="designtool.png">Full size <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a></figcaption>
-</figure>
-<section class="wrap block" id="features">
-  <h2>Inside the editor</h2>
-  <div class="grid">
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3z M3 9h18 M9 9v11"/></svg>
-      <h3>Frames and auto layout</h3>
-      <p>Arrange a row of buttons or a whole page. Set spacing and padding once so the layout adapts when the text changes.</p>
-    </article>
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>
-      <h3>Components and variants</h3>
-      <p>Turn a selection into a reusable component. Give it states and use variables to switch between color modes.</p>
-    </article>
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M10 8l6 4-6 4z"/></svg>
-      <h3>Interactive prototypes</h3>
-      <p>Connect frames, set a starting point and step through the flow in play mode before writing code.</p>
-    </article>
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l16 5-3 8-8 3z M3 3l7 7 M16 16l5 5 M11 10a1 1 0 1 0 0 2 1 1 0 1 0 0-2"/></svg>
+
+<section class="wrap section" aria-labelledby="layout-title">
+  <div class="section-head">
+    <h2 id="layout-title">Change the layout and the code follows</h2>
+    <p class="lede">Auto layout keeps spacing and padding consistent as content changes. Adjust this frame to see what Design Tool would export for it.</p>
+  </div>
+  <div class="playground">
+    <div class="play-canvas">
+      <div class="ticket-box">
+        <span class="layer-name" aria-hidden="true">Ticket</span>
+        <div id="ticket" class="ticket"><span class="sun"></span><span class="info"><strong>Forma</strong><span>12–14 June, Porto</span></span><span class="cta">Get tickets</span></div>
+        <span class="selection" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="ticket-size" class="layer-size" aria-hidden="true"></span>
+      </div>
+    </div>
+    <form id="layout-controls" class="controls" autocomplete="off">
+      <fieldset>
+        <legend>Direction</legend>
+        <div class="segmented">
+          <label><input type="radio" name="direction" value="row" checked>Row</label>
+          <label><input type="radio" name="direction" value="column">Column</label>
+        </div>
+      </fieldset>
+      <div><label class="range" for="gap">Gap <output name="gap-value" for="gap">24</output></label><input id="gap" name="gap" type="range" min="0" max="40" step="4" value="24"></div>
+      <div><label class="range" for="padding">Padding <output name="padding-value" for="padding">20</output></label><input id="padding" name="padding" type="range" min="8" max="40" step="4" value="20"></div>
+      <div><label class="range" for="radius">Corner radius <output name="radius-value" for="radius">24</output></label><input id="radius" name="radius" type="range" min="0" max="48" step="4" value="24"></div>
+      <fieldset>
+        <legend>Fill</legend>
+        <div class="swatches">
+          <label style="--c:#c3b1ff"><input type="radio" name="fill" value="#c3b1ff" aria-label="Lilac" checked></label>
+          <label style="--c:#ffcd1c"><input type="radio" name="fill" value="#ffcd1c" aria-label="Yellow"></label>
+          <label style="--c:#fffaee"><input type="radio" name="fill" value="#fffaee" aria-label="Cream"></label>
+          <label style="--c:#8fe3c4"><input type="radio" name="fill" value="#8fe3c4" aria-label="Mint"></label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="play-code">
+      <div class="tabs" role="tablist" aria-label="Export format">
+        <button type="button" role="tab" id="tab-html" aria-controls="panel-html" aria-selected="true">HTML and CSS</button>
+        <button type="button" role="tab" id="tab-react" aria-controls="panel-react" aria-selected="false" tabindex="-1">React</button>
+        <button type="button" role="tab" id="tab-giode" aria-controls="panel-giode" aria-selected="false" tabindex="-1">Go</button>
+      </div>
+      <div role="tabpanel" id="panel-html" aria-labelledby="tab-html"><pre tabindex="0"><code id="code-html"></code></pre></div>
+      <div role="tabpanel" id="panel-react" aria-labelledby="tab-react" hidden><pre tabindex="0"><code id="code-react"></code></pre></div>
+      <div role="tabpanel" id="panel-giode" aria-labelledby="tab-giode" hidden><pre tabindex="0"><code id="code-giode"></code></pre></div>
+      <p>Shortened to the outer frame. In the app, the Code tab shows the full output for your selection.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="features" aria-labelledby="features-title">
+  <div class="section-head"><h2 id="features-title">From first sketch to clickable flow</h2></div>
+  <div class="features">
+    <article class="feature wide">
+      <div class="scene on-sun">
+        <svg viewBox="80 56 540 288" aria-hidden="true">
+          <rect x="96" y="72" width="330" height="256" rx="10" fill="#fff"/>
+          <g fill="#d9d9e0"><circle cx="122" cy="96" r="8"/><rect x="290" y="92" width="34" height="8" rx="4"/><rect x="334" y="92" width="34" height="8" rx="4"/><rect x="378" y="92" width="30" height="8" rx="4"/><rect x="114" y="184" width="116" height="8" rx="4"/><rect x="114" y="200" width="92" height="8" rx="4"/><rect x="262" y="132" width="146" height="110" rx="6"/><rect x="114" y="262" width="90" height="48" rx="6"/><rect x="216" y="262" width="90" height="48" rx="6"/><rect x="318" y="262" width="90" height="48" rx="6"/></g>
+          <path d="M96 118H426" stroke="#d9d9e0"/><path d="m262 132 146 110M408 132 262 242" stroke="#fff" stroke-width="2"/>
+          <g fill="#6d6c79"><rect x="114" y="140" width="126" height="13" rx="4"/><rect x="114" y="160" width="84" height="13" rx="4"/><rect x="114" y="220" width="70" height="24" rx="6"/></g>
+          <path d="M476 178C444 178 452 232 190 232" fill="none" stroke="#171720" stroke-width="2"/><path d="m199 225-9 7 9 7" fill="none" stroke="#171720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="476" y="112" width="126" height="126" rx="4" fill="#c3b1ff"/><g fill="#171720" font-size="16"><text x="492" y="144">Does this go</text><text x="492" y="166">to sign-in or</text><text x="492" y="188">straight to</text><text x="492" y="210">the program?</text></g>
+        </svg>
+      </div>
       <h3>Wireframes and sketches</h3>
       <p>Drag controls from the wireframe kit, sketch a path with the pen or map out a flow with sticky notes and connectors.</p>
     </article>
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M2 20a7 6 0 1 1 14 0 M17 4q6 4 0 8 M18 15q4 1 4 5"/></svg>
+    <article class="feature">
+      <div class="scene on-lilac">
+        <svg viewBox="66 38 368 268" aria-hidden="true">
+          <rect x="82" y="66" width="316" height="228" rx="14" fill="#fff" fill-opacity=".35" stroke="#4b3bee" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="82" y="54" font-size="13" fill="#3526c4">Button</text>
+          <g font-size="16" text-anchor="middle">
+            <rect x="108" y="98" width="122" height="48" rx="24" fill="#171720"/><text x="169" y="128" fill="#fff">Tickets</text>
+            <rect x="250" y="98" width="122" height="48" rx="24" fill="#ff4f28"/><text x="311" y="128" fill="#171720">Tickets</text>
+            <rect x="109" y="201" width="120" height="46" rx="23" fill="none" stroke="#171720" stroke-width="2"/><text x="169" y="230" fill="#171720">Tickets</text>
+            <rect x="250" y="200" width="122" height="48" rx="24" fill="#171720" fill-opacity=".18"/><text x="311" y="230" fill="#171720" fill-opacity=".6">Tickets</text>
+          </g>
+          <g font-size="12" fill="#171720" text-anchor="middle"><text x="169" y="168">Default</text><text x="311" y="168">Hover</text><text x="169" y="270">Outline</text><text x="311" y="270">Disabled</text></g>
+        </svg>
+      </div>
+      <h3>Components and variants</h3>
+      <p>Turn a selection into a reusable component. Give it states and use variables to switch between color modes.</p>
+    </article>
+    <article class="feature">
+      <div class="scene on-coral">
+        <svg viewBox="66 38 368 268" aria-hidden="true">
+          <rect x="104" y="78" width="230" height="204" rx="12" fill="#fffaee"/>
+          <circle cx="219" cy="146" r="44" fill="#2440ea"/><circle cx="219" cy="146" r="28" fill="none" stroke="#c3b1ff" stroke-width="7"/><circle cx="219" cy="146" r="7" fill="#c3b1ff"/>
+          <text x="124" y="230" font-size="20" fill="#171720">Workshops</text><rect x="124" y="244" width="130" height="8" rx="4" fill="#171720" opacity=".2"/>
+          <g stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="m276 236 7 24 6-10 11-3z" fill="#171720"/><path d="m84 88 7 24 6-10 11-3z" fill="#2440ea"/></g>
+          <g font-size="13" fill="#fff"><rect x="298" y="258" width="58" height="25" rx="6" fill="#171720"/><text x="327" y="275" text-anchor="middle">Grace</text><rect x="106" y="110" width="58" height="25" rx="6" fill="#2440ea"/><text x="135" y="127" text-anchor="middle">Claude</text></g>
+          <path d="M296 104h108a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H282v-50a14 14 0 0 1 14-14Z" fill="#fff"/>
+          <text x="298" y="131" font-size="13" fill="#4433e0">@Claude</text><text x="298" y="152" font-size="13" fill="#171720">more space here</text>
+        </svg>
+      </div>
       <h3>Live collaboration</h3>
       <p>Host a session from the editor. Teammates can see your cursor, edit the same file and leave comments on the canvas.</p>
     </article>
-    <article>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-6 6 6 6 M17 6l6 6-6 6 M14 3l-4 18"/></svg>
-      <h3>Import and export</h3>
-      <p>Start from SVG, Figma or Sketch. Export graphics as PNG, SVG or PDF, or generate code and design tokens.</p>
+    <article class="feature wide">
+      <div class="scene on-cobalt">
+        <svg viewBox="76 40 528 306" aria-hidden="true">
+          <g fill="#c3b1ff" font-size="13"><text x="92" y="62">Program</text><text x="272" y="62">Artist</text><text x="452" y="62">Checkout</text></g>
+          <g fill="#fffaee"><rect x="92" y="74" width="136" height="260" rx="14"/><rect x="272" y="74" width="136" height="260" rx="14"/><rect x="452" y="74" width="136" height="260" rx="14"/></g>
+          <g fill="#171720"><text x="106" y="106" font-size="17">Friday</text>
+            <rect x="106" y="122" width="108" height="54" rx="8" fill="#c3b1ff"/><rect x="106" y="184" width="108" height="54" rx="8" fill="#ffcd1c"/><rect x="106" y="246" width="108" height="54" rx="8" fill="#ff4f28"/>
+            <circle cx="340" cy="142" r="42" fill="#ff4f28"/><circle cx="340" cy="142" r="17" fill="#ffcd1c"/>
+            <text x="286" y="216" font-size="17">Live set</text><rect x="286" y="228" width="92" height="7" rx="3.5" opacity=".2"/><rect x="286" y="242" width="70" height="7" rx="3.5" opacity=".2"/>
+            <rect x="286" y="282" width="108" height="34" rx="17"/><text x="340" y="304" fill="#fff" font-size="13" text-anchor="middle">Get tickets</text>
+            <text x="466" y="106" font-size="17">2 tickets</text><rect x="466" y="124" width="108" height="30" rx="6" fill="none" stroke="#171720" stroke-opacity=".3"/><rect x="466" y="162" width="108" height="30" rx="6" fill="none" stroke="#171720" stroke-opacity=".3"/>
+            <rect x="466" y="282" width="108" height="34" rx="17" fill="#2440ea"/><text x="520" y="304" fill="#fff" font-size="13" text-anchor="middle">Pay</text></g>
+          <g fill="none" stroke="#ffcd1c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M214 149C246 149 238 200 268 200M260 193l8 7-8 7M394 299C430 299 418 200 448 200M440 193l8 7-8 7"/></g>
+          <g fill="#ffcd1c" stroke="#2440ea" stroke-width="2"><circle cx="214" cy="149" r="6"/><circle cx="394" cy="299" r="6"/></g>
+        </svg>
+      </div>
+      <h3>Interactive prototypes</h3>
+      <p>Connect frames, set a starting point and step through the flow in play mode before writing code.</p>
     </article>
   </div>
 </section>
-<section class="band">
-  <div class="wrap">
-    <h2>Work with an agent</h2>
-    <div><p>Use the Model Context Protocol (MCP) to let a coding assistant inspect layers, edit a layout or respond to comments. Connect to the open editor or run against a file from the command line.</p><a href="https://github.com/xmhrnx/DesignTool/blob/main/docs/AI.md">Read the agent guide <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a></div>
+
+<section class="wrap section" aria-labelledby="formats-title">
+  <div class="section-head"><h2 id="formats-title">Bring your files, leave with any format</h2></div>
+  <div class="formats">
+    <div>
+      <h3>Import</h3>
+      <ul>
+        <li><strong>SVG</strong><span>Paths, text, gradients and embedded images</span></li>
+        <li><strong>Figma</strong><span>REST API JSON, with image fills as placeholders</span></li>
+        <li><strong>Sketch</strong><span>Pages, symbols, shared styles and smart layout</span></li>
+        <li><strong>PNG and JPEG</strong><span>By dialog, paste or drag and drop</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Export</h3>
+      <ul>
+        <li><strong>React</strong><span>TSX components with props</span></li>
+        <li><strong>HTML and CSS</strong><span>Flexbox and grid, with variables as custom properties</span></li>
+        <li><strong>Go</strong><span>Native interface code for Giode</span></li>
+        <li><strong>SVG, PNG, PDF</strong><span>PNG up to 4×, PDF with real text</span></li>
+        <li><strong>Design tokens</strong><span>JSON in the W3C draft format</span></li>
+      </ul>
+    </div>
   </div>
 </section>
-<section class="wrap block" id="download" data-repository="xmhrnx/DesignTool">
-  <h2>Download Design Tool</h2>
-  <p id="release-status" role="status">Get the latest desktop release from GitHub.</p>
+
+<section class="agents" id="agents" aria-labelledby="agents-title">
+  <div class="wrap">
+    <div>
+      <h2 id="agents-title">Let an agent work in the same file</h2>
+      <p class="lede">Over the Model Context Protocol (MCP), a coding assistant can inspect layers, build screens and answer comments while you watch. With the app open, connect Claude Code with one command:</p>
+      <div class="command">
+        <code id="mcp-command">claude mcp add --transport http designtool http://127.0.0.1:7600/mcp</code>
+        <span class="copy"><span id="copy-status" role="status"></span><button type="button" id="copy-command" aria-label="Copy command">Copy</button></span>
+      </div>
+      <p><a href="https://github.com/xmhrnx/DesignTool/blob/main/docs/AI.md">Read the agent guide</a></p>
+    </div>
+    <div class="spec">
+      <pre tabindex="0" aria-label="Layer spec an agent sends"><code>{
+  "type": "frame", "name": "Live sets",
+  "width": 260, "layout": "column",
+  "gap": 6, "padding": 24,
+  "fill": "#ffcd1c", "radius": 20,
+  "children": [
+    {"type": "text", "text": "Live sets",
+     "fontSize": 28, "fontWeight": "bold"},
+    {"type": "text", "text": "Friday, doors at 21:00",
+     "fontSize": 15}
+  ]
+}</code></pre>
+      <div class="result"><strong>Live sets</strong><span>Friday, doors at 21:00</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="download" data-repository="xmhrnx/DesignTool" aria-labelledby="download-title">
+  <h2 id="download-title">Download Design Tool</h2>
+  <p id="release-status" class="lede" role="status">Get the latest desktop release from GitHub.</p>
   <div class="packages">
-    <div id="macos" data-os="macos">
-      <h3>macOS</h3>
+    <div class="package" id="macos" data-os="macos">
+      <h3>macOS <span class="here">Your system</span></h3>
       <p>Universal DMG for Apple silicon and Intel Macs.</p>
       <div class="files"></div>
     </div>
-    <div id="windows" data-os="windows">
-      <h3>Windows</h3>
+    <div class="package" id="windows" data-os="windows">
+      <h3>Windows <span class="here">Your system</span></h3>
       <p>Setup EXE for 64-bit Windows on x64 PCs.</p>
       <div class="files"></div>
     </div>
-    <div id="linux" data-os="linux">
-      <h3>Linux</h3>
+    <div class="package" id="linux" data-os="linux">
+      <h3>Linux <span class="here">Your system</span></h3>
       <p>DEB and RPM packages for x86-64 Linux.</p>
       <div class="files"></div>
     </div>
@@ -108,12 +279,12 @@
   <p class="fine">The desktop packages are unsigned. Download them from the project’s GitHub releases.</p>
 </section>
 </main>
-<footer><div class="wrap">
-  <span>Design Tool · Built with <a href="https://giode.dev/">Giode</a></span>
+<footer class="site-footer"><div class="wrap">
+  <span>Design Tool, built with <a href="https://giode.dev/">Giode</a></span>
   <a href="./privacy.html">Privacy</a>
   <a href="LICENSE.txt">Apache 2.0</a>
   <a href="site-notices.txt">Notices</a>
-  <a href="https://github.com/xmhrnx/DesignTool/issues">Issues <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 10 10 2M2 2h8v8"/></svg></a>
+  <a href="https://github.com/xmhrnx/DesignTool/issues">Issues</a>
 </div></footer>
 </body>
 </html>
